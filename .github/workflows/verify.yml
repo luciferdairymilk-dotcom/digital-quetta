@@ -1,81 +1,81 @@
 name: Verify Digital Quetta
 
 on:
-push:
-branches:
-- main
-pull_request:
-branches:
-- main
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
 
 jobs:
-web:
-name: Build Website
-runs-on: ubuntu-latest
-steps:
-- name: Checkout repository
-uses: actions/checkout@v4
+  web:
+    name: Build Website
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-  - name: Setup Node.js
-    uses: actions/setup-node@v4
-    with:
-      node-version-file: web/.node-version
-      cache: npm
-      cache-dependency-path: web/package-lock.json
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: web/.node-version
+          cache: npm
+          cache-dependency-path: web/package-lock.json
 
-  - name: Install website dependencies
-    run: npm ci
-    working-directory: web
+      - name: Install website dependencies
+        run: npm ci
+        working-directory: web
 
-  - name: Typecheck website
-    run: npm run typecheck
-    working-directory: web
+      - name: Typecheck website
+        run: npm run typecheck
+        working-directory: web
 
-  - name: Build website
-    run: npm run build
-    working-directory: web
+      - name: Build website
+        run: npm run build
+        working-directory: web
 
-android:
-name: Build Android App
-runs-on: ubuntu-latest
-steps:
-- name: Checkout repository
-uses: actions/checkout@v4
+  android:
+    name: Build Android App
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-  - name: Setup Java
-    uses: actions/setup-java@v4
-    with:
-      distribution: temurin
-      java-version: '17'
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
 
-  - name: Setup Gradle
-    uses: gradle/actions/setup-gradle@v4
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
 
-  - name: Make Gradle executable
-    run: chmod +x ./gradlew
+      - name: Make Gradle executable
+        run: chmod +x ./gradlew
 
-  - name: Generate Debug Keystore
-    run: |
-      keytool -genkeypair \
-        -v \
-        -keystore debug.keystore \
-        -storepass android \
-        -alias androiddebugkey \
-        -keypass android \
-        -dname "CN=Android Debug,O=Android,C=US" \
-        -keyalg RSA \
-        -keysize 2048 \
-        -validity 10000
+      - name: Generate Debug Keystore
+        run: |
+          keytool -genkeypair \
+            -v \
+            -keystore debug.keystore \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -dname "CN=Android Debug,O=Android,C=US" \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000
 
-  - name: Run Android Unit Tests
-    run: ./gradlew :app:testDebugUnitTest --tests com.example.CityDirectoryUnitTest --tests com.example.ExampleUnitTest
+      - name: Run Android Unit Tests
+        run: ./gradlew :app:testDebugUnitTest --tests com.example.CityDirectoryUnitTest --tests com.example.ExampleUnitTest
 
-  - name: Build Android Debug APK
-    run: ./gradlew :app:assembleDebug
+      - name: Build Android Debug APK
+        run: ./gradlew :app:assembleDebug
 
-  - name: Upload Digital Quetta APK
-    uses: actions/upload-artifact@v4
-    with:
-      name: Digital-Quetta-Debug-APK
-      path: app/build/outputs/apk/debug/*.apk
-      if-no-files-found: error
+      - name: Upload Digital Quetta APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Digital-Quetta-Debug-APK
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
