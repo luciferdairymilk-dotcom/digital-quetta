@@ -2,18 +2,45 @@ import { useMemo, useState } from 'react';
 import { AlertTriangle, ExternalLink, MapPin, Phone } from 'lucide-react';
 import { PageHero } from '../components/PageHero';
 import { VerificationBadge } from '../components/VerificationBadge';
+import { buildEmergencySchemas } from '../config/seo';
 import { EMERGENCY_CATEGORIES } from '../data/sampleCityData';
 import { useCityDirectory } from '../hooks/useCityDirectory';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { EmergencyCategory } from '../types/city';
 
 export function EmergencyPage() {
-  usePageMeta(
-    'Emergency & Healthcare — Hospitals, Rescue 1122 & Police | Digital Quetta',
-    'Verified public hospitals, MERC/Rescue 1122, trauma care, and Balochistan Police citizen helplines in Quetta.',
-  );
-
   const { bundle } = useCityDirectory();
+
+  usePageMeta(
+    'Quetta Emergency Numbers & Hospitals — Rescue 1122, BMCH & Police 15 | Digital Quetta',
+    '24/7 emergency contacts in Quetta: Rescue 1122, Sandeman Provincial Civil Hospital, Bolan Medical Complex (BMCH), Trauma Center, and Balochistan Police 15.',
+    {
+      path: '/emergency',
+      keywords: [
+        'Quetta emergency numbers',
+        'Rescue 1122 Quetta',
+        'Quetta hospitals',
+        'Sandeman Hospital Quetta',
+        'BMCH Quetta',
+        'Police 15 Quetta',
+        'Digital Quetta',
+      ],
+      ogImage: '/images/quetta-hero.jpg',
+      ogImageAlt: 'Quetta valley view — 24/7 Emergency and Healthcare Directory',
+      breadcrumbs: [
+        { name: 'Home', path: '/' },
+        { name: 'Emergency & Healthcare', path: '/emergency' },
+      ],
+      jsonLd: [
+        {
+          '@type': 'WebPage',
+          name: 'Quetta Emergency & Healthcare Helplines',
+          description: 'Verified emergency services and public hospitals in Quetta, Balochistan.',
+        },
+        ...buildEmergencySchemas(bundle.emergencyFacilities),
+      ],
+    },
+  );
   const [selectedCategory, setSelectedCategory] = useState<EmergencyCategory>('All');
 
   const filtered = useMemo(() => {

@@ -30,17 +30,50 @@ import { usePageMeta } from '../hooks/usePageMeta';
 const SAVED_VERSION_STORAGE_KEY = 'dq_known_app_version';
 
 export function GetAppPage() {
-  usePageMeta(
-    'Download Digital Quetta App — Official Android Release & Guide',
-    'Official download hub for the Digital Quetta Android app. Check app version, file size, release notes, Android install guide, and web access.',
-  );
-
   const [searchParams] = useSearchParams();
   const detectedPlatform = useMemo<VisitorPlatform>(() => detectVisitorPlatform(), []);
   const [selectedPlatform, setSelectedPlatform] = useState<VisitorPlatform>(detectedPlatform);
   const [releaseInfo, setReleaseInfo] = useState<AppReleaseInfo>(CENTRAL_APP_RELEASE_DEFAULT);
   const [checkingRelease, setCheckingRelease] = useState(true);
   const [copiedUrl, setCopiedUrl] = useState(false);
+
+  usePageMeta(
+    'Download Digital Quetta Android App — Official Release & Install Guide',
+    'Official download page for the Digital Quetta Android app. Check release version, APK size, install instructions, and web access for iOS and desktop.',
+    {
+      path: '/get-app',
+      keywords: [
+        'Digital Quetta app',
+        'Digital Quetta APK',
+        'Quetta Android app',
+        'Download Digital Quetta',
+      ],
+      ogImage: '/images/quetta-murdar.jpg',
+      ogImageAlt: 'Digital Quetta Android App and official release hub',
+      breadcrumbs: [
+        { name: 'Home', path: '/' },
+        { name: 'Get Android App', path: '/get-app' },
+      ],
+      jsonLd: [
+        {
+          '@type': 'SoftwareApplication',
+          name: 'Digital Quetta',
+          operatingSystem: 'Android',
+          applicationCategory: 'UtilitiesApplication',
+          softwareVersion: releaseInfo.latestVersion,
+          offers: {
+            '@type': 'Offer',
+            price: '0',
+            priceCurrency: 'PKR',
+          },
+          author: {
+            '@type': 'Person',
+            name: FOUNDER_PROFILE.name,
+          },
+        },
+      ],
+    },
+  );
 
   const origin =
     typeof window !== 'undefined' ? window.location.origin : 'https://digitalquetta.pages.dev';
@@ -187,11 +220,11 @@ export function GetAppPage() {
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
                         <a
                           href={releaseInfo.apkUrl}
-                          download="digital-quetta-latest.apk"
+                          download="DigitalQuetta.apk"
                           onClick={handleTrackDownloadedVersion}
                           className="btn btn-primary"
                         >
-                          <Download size={18} /> Download Android App (v{releaseInfo.latestVersion})
+                          <Download size={18} /> Download Digital Quetta APK (v{releaseInfo.latestVersion})
                         </a>
                         <button
                           type="button"
@@ -218,10 +251,10 @@ export function GetAppPage() {
                       >
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700, color: 'var(--navy-deep)' }}>
                           <Clock size={18} color="var(--mountain-blue)" />
-                          <span>Public Signed APK Release — Coming Soon</span>
+                          <span>Signed Release APK Pending Upload</span>
                         </div>
                         <p style={{ fontSize: '0.9rem', color: 'var(--ink-secondary)', lineHeight: 1.6 }}>
-                          The signed public APK package for Digital Quetta v{releaseInfo.latestVersion} is preparing for release. To protect your device security, direct download links only activate once a signed production APK is verified on the central release server.
+                          The native Android project (<code>v{releaseInfo.latestVersion}</code>) compiles cleanly, but direct APK downloads activate only once a production release APK signed with the owner&apos;s private upload keystore (<code>my-upload-key.jks</code>) is hosted at <code>/downloads/DigitalQuetta.apk</code> or <code>VITE_ANDROID_APK_URL</code>. Digital Quetta never serves debug or unsigned APKs as production downloads.
                         </p>
                       </div>
 

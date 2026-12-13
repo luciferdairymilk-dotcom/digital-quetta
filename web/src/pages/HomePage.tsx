@@ -4,12 +4,17 @@ import {
   ArrowRight,
   Award,
   Briefcase,
+  CalendarDays,
+  Car,
   CloudSun,
   Compass,
+  Cpu,
   Download,
   Droplets,
   ExternalLink,
+  Flame,
   Hospital,
+  Landmark,
   MapPin,
   MessageCircle,
   Navigation,
@@ -24,11 +29,18 @@ import {
   Store,
   Users,
   Wind,
+  Zap,
 } from 'lucide-react';
 import { AndroidShowcase } from '../components/AndroidShowcase';
 import { ContactWhatsAppSection } from '../components/ContactWhatsAppSection';
 import { QuettaPulseSection } from '../components/QuettaPulseSection';
+import { SponsoredBanner } from '../components/SponsoredBanner';
 import { VerificationBadge } from '../components/VerificationBadge';
+import {
+  buildNewsSchemas,
+  buildPlaceSchemas,
+  DEFAULT_OG_IMAGE_ALT,
+} from '../config/seo';
 import {
   CITY_QUICK_FACTS,
   FOUNDER_PROFILE,
@@ -36,6 +48,7 @@ import {
 } from '../data/sampleCityData';
 import { useCityDirectory } from '../hooks/useCityDirectory';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { useSponsoredCampaigns } from '../hooks/useSponsoredCampaigns';
 import { searchCityDirectory } from '../services/cityRepository';
 import {
   BASELINE_WEATHER_FALLBACK,
@@ -66,13 +79,52 @@ const UPCOMING_FEATURES = [
   },
 ];
 
+const QUICK_SHORTCUTS = [
+  { label: 'Quetta News', to: '/news', icon: Newspaper },
+  { label: 'BPSC & FPSC Jobs', to: '/jobs', icon: Briefcase },
+  { label: 'Universities', to: '/education', icon: School },
+  { label: 'Scholarships', to: '/scholarships', icon: Award },
+  { label: 'Gov Notices', to: '#quetta-pulse', icon: Landmark },
+  { label: 'Traffic & Highways', to: '#city-operations', icon: Car },
+  { label: 'Weather', to: '#city-operations', icon: CloudSun },
+  { label: 'QESCO & Water', to: '#city-operations', icon: Zap },
+  { label: 'Emergency 1122', to: '/emergency', icon: ShieldAlert },
+  { label: 'Businesses', to: '/businesses', icon: Store },
+  { label: 'Technology', to: '#quetta-pulse', icon: Cpu },
+  { label: 'Explore Quetta', to: '/explore', icon: Compass },
+];
+
 export function HomePage() {
+  const { bundle, loading, reload } = useCityDirectory();
+  const { campaigns, getByPlacement } = useSponsoredCampaigns();
+
   usePageMeta(
-    'Digital Quetta — Your City. One Digital Platform. | Built by Harsh Sanam',
-    'Building a Connected Digital Future for Quetta. Live Quetta Pulse, BPSC & ASF jobs, BUITEMS & UoB admissions, BEEF scholarships, Rescue 1122, local businesses, and landmark photography.',
+    'Digital Quetta — Quetta News, Jobs, Education, Businesses & City Guide',
+    'Digital Quetta is the official civic platform for Quetta, Balochistan: live Quetta news, Quetta jobs (BPSC, FPSC & ASF), education, BEEF scholarships, local businesses, Rescue 1122 & Quetta city guide.',
+    {
+      path: '/',
+      keywords: [
+        'Digital Quetta',
+        'Quetta news',
+        'Quetta jobs',
+        'Quetta education',
+        'Quetta businesses',
+        'Quetta city guide',
+        'Balochistan',
+        'Harsh Sanam',
+        'Hanna Lake',
+        'BUITEMS',
+        'BPSC',
+      ],
+      ogImage: '/images/quetta-murdar.jpg',
+      ogImageAlt: DEFAULT_OG_IMAGE_ALT,
+      jsonLd: [
+        ...buildPlaceSchemas(bundle.locations.slice(0, 4)),
+        ...buildNewsSchemas(bundle.updates.slice(0, 4)),
+      ],
+    },
   );
 
-  const { bundle, loading, reload } = useCityDirectory();
   const [quickQuery, setQuickQuery] = useState('');
   const [weather, setWeather] = useState<QuettaWeatherSnapshot>(BASELINE_WEATHER_FALLBACK);
   const navigate = useNavigate();
@@ -88,10 +140,14 @@ export function HomePage() {
   }, []);
 
   const quickResults = quickQuery.trim() ? searchCityDirectory(quickQuery, bundle).slice(0, 5) : [];
-  const jobsList = bundle.updates.filter((u) => u.kind === 'job');
-  const scholarshipsList = bundle.updates.filter((u) => u.kind === 'scholarship');
-  const educationUpdates = bundle.updates.filter((u) => u.kind === 'education');
-  const newsUpdates = bundle.updates.filter((u) => u.kind === 'news' || u.kind === 'announcement');
+
+  const activeUpdates = bundle.updates.filter((u) => u.verificationStatus !== 'expired');
+  const trendingUpdates = activeUpdates.filter((u) => u.isTrending).slice(0, 4);
+  const jobsList = activeUpdates.filter((u) => u.kind === 'job');
+  const scholarshipsList = activeUpdates.filter((u) => u.kind === 'scholarship');
+  const educationUpdates = activeUpdates.filter((u) => u.kind === 'education');
+  const newsUpdates = activeUpdates.filter((u) => u.kind === 'news' || u.kind === 'announcement');
+  const sponsoredBusinessCards = getByPlacement('sponsored_business');
 
   const categoryCards = [
     {
@@ -103,8 +159,8 @@ export function HomePage() {
       badge: `${bundle.locations.length} Landmarks`,
     },
     {
-      title: 'News & Pulse',
-      desc: 'CDWP flyovers, provincial announcements, QESCO & road advisories.',
+      title: 'News & Official Wire',
+      desc: 'CDWP flyovers, Dawn/Tribune regional wire, QESCO & Balochistan notices.',
       image: '/images/quetta-murdar.jpg',
       icon: Newspaper,
       to: '/news',
@@ -112,15 +168,15 @@ export function HomePage() {
     },
     {
       title: 'Jobs & Careers',
-      desc: 'BPSC provincial recruitment, ASF portals & verified Balochistan vacancies.',
+      desc: 'BPSC, FPSC, National Job Portal (NJP), ASF & Balochistan recruitment.',
       image: '/images/explore-heritage.jpg',
       icon: Briefcase,
       to: '/jobs',
-      badge: `${jobsList.length} Recruitment Portals`,
+      badge: `${jobsList.length} Active Portals`,
     },
     {
       title: 'Universities & Education',
-      desc: 'BUITEMS, University of Balochistan, SBKWU, BUMHS & OAS portals.',
+      desc: 'BUITEMS, University of Balochistan, SBKWU, BUMHS & OAS admissions.',
       image: '/images/education-civic.jpg',
       icon: School,
       to: '/education',
@@ -136,7 +192,7 @@ export function HomePage() {
     },
     {
       title: 'Emergency & Hospitals',
-      desc: 'Rescue 1122, Sandeman Civil Hospital, BMCH, Trauma Center & Police 15.',
+      desc: 'Rescue 1122, MERC 1122, Sandeman Civil Hospital, BMCH & Police 15.',
       image: '/images/quetta-hero.jpg',
       icon: Hospital,
       to: '/emergency',
@@ -167,6 +223,10 @@ export function HomePage() {
         <img
           src="/images/quetta-murdar.jpg"
           alt="Quetta boulevards nestled beneath Murdar and Chiltan mountain peaks at golden dusk"
+          width={1376}
+          height={768}
+          fetchPriority="high"
+          decoding="async"
           className="hero-bg-img"
         />
         <div className="hero-scrim" aria-hidden="true" />
@@ -179,7 +239,12 @@ export function HomePage() {
               <span className="badge" style={{ background: 'rgba(21,128,61,0.38)', color: '#dcfce7' }}>
                 {bundle.dataSourceMode}
               </span>
-              <span lang="ur" dir="rtl" className="urdu-inline" style={{ fontSize: '0.88rem', color: '#FDE68A', fontWeight: 600 }}>
+              <span
+                lang="ur"
+                dir="rtl"
+                className="urdu-inline"
+                style={{ fontSize: '0.88rem', color: '#FDE68A', fontWeight: 600 }}
+              >
                 خوش آمدید · کوئٹہ
               </span>
             </div>
@@ -187,12 +252,12 @@ export function HomePage() {
             <h1 className="hero-title">QUETTA, CONNECTED.</h1>
             <p className="hero-subtitle">One City. One Platform. Endless Possibilities.</p>
             <p className="hero-copy">
-              <strong>{FOUNDER_PROFILE.tagline}</strong> Explore verified Quetta news, BPSC &amp; ASF jobs, BUITEMS &amp; UoB admissions, BEEF scholarships, 24/7 Rescue 1122 healthcare, local businesses, and iconic mountain landmarks.
+              <strong>{FOUNDER_PROFILE.tagline}</strong> Verified Quetta news, BPSC/FPSC/NJP jobs, BUITEMS &amp; UoB admissions, BEEF scholarships, traffic &amp; QESCO advisories, 24/7 Rescue 1122 healthcare, local businesses, and mountain landmarks.
             </p>
 
             <div className="hero-cta-row">
               <Link to="/get-app" className="btn btn-gold">
-                <Download size={17} /> Download Android App
+                <Download size={17} /> Get Android App
               </Link>
               <a href="#quetta-pulse" className="btn btn-accent">
                 Explore Quetta Pulse <ArrowRight size={17} />
@@ -212,7 +277,7 @@ export function HomePage() {
                 <div className="hero-stat-label">Major Universities</div>
               </div>
               <div className="hero-stat-pill">
-                <div className="hero-stat-value">12</div>
+                <div className="hero-stat-value">14</div>
                 <div className="hero-stat-label">Quetta Pulse Feeds</div>
               </div>
               <div className="hero-stat-pill">
@@ -226,11 +291,13 @@ export function HomePage() {
           <div className="card" style={{ padding: 22, color: 'var(--ink-primary)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
               <span className="badge badge-navy">Instant City Search</span>
-              <span style={{ fontSize: '0.74rem', color: 'var(--ink-muted)', fontWeight: 600 }}>Android &amp; Web Sync</span>
+              <span style={{ fontSize: '0.74rem', color: 'var(--ink-muted)', fontWeight: 600 }}>
+                Android &amp; Web Sync
+              </span>
             </div>
             <h2 style={{ fontSize: '1.24rem', marginBottom: 6 }}>Search across Quetta</h2>
             <p style={{ fontSize: '0.86rem', color: 'var(--ink-secondary)', marginBottom: 14 }}>
-              Find BPSC jobs, BUITEMS, BEEF scholarships, Rescue 1122, Hanna Lake, Ziarat, or Liaquat Bazaar.
+              Find BPSC/FPSC jobs, BUITEMS, BEEF scholarships, Rescue 1122, Hanna Lake, Ziarat, or Liaquat Bazaar.
             </p>
             <div className="search-bar-wrap">
               <Search
@@ -285,7 +352,9 @@ export function HomePage() {
                       <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--mountain-blue)' }}>
                         {res.type}
                       </div>
-                      <div style={{ fontWeight: 600, fontSize: '0.88rem', color: 'var(--ink-primary)' }}>{res.title}</div>
+                      <div style={{ fontWeight: 600, fontSize: '0.88rem', color: 'var(--ink-primary)' }}>
+                        {res.title}
+                      </div>
                     </button>
                   ))
                 )}
@@ -315,103 +384,83 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Live City Conditions: Weather + Emergency + Utilities Strip */}
-      <section className="section section-tight section-muted" aria-label="Quetta live weather and emergency conditions">
-        <div className="container grid-3">
-          {/* Weather Card */}
-          <div className="card" style={{ padding: 20 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-              <span className="badge badge-navy">
-                <CloudSun size={14} /> Quetta Weather
-              </span>
-              <span className={`badge ${weather.isLive ? 'badge-verified' : 'badge-sample'}`}>
-                {weather.isLive ? 'Live Telemetry' : 'Elevation Baseline'}
-              </span>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, marginTop: 12 }}>
-              <div style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', fontWeight: 700, color: 'var(--navy-deep)' }}>
-                {weather.temperatureC !== null ? `${weather.temperatureC}°C` : '1,680 m'}
-              </div>
-              <div style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--ink-secondary)' }}>
-                {weather.conditionLabel}
-              </div>
-            </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, marginTop: 10, fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
-              {weather.minC !== null && weather.maxC !== null && (
-                <span>Today: {weather.minC}°C – {weather.maxC}°C</span>
-              )}
-              {weather.humidityPct !== null && (
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                  <Droplets size={13} /> {weather.humidityPct}%
-                </span>
-              )}
-              {weather.windKmh !== null && (
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                  <Wind size={13} /> {weather.windKmh} km/h
-                </span>
-              )}
-            </div>
-            <div style={{ marginTop: 12, fontSize: '0.78rem', color: 'var(--ink-muted)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-              <span>{weather.sourceLabel}</span>
-              <a href={weather.sourceUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--mountain-blue)', fontWeight: 600 }}>
-                PMD Forecast →
-              </a>
-            </div>
-          </div>
-
-          {/* 24/7 Emergency Quick Dispatch Card */}
-          <div className="card" style={{ padding: 20 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-              <span className="badge badge-urgent">
-                <ShieldAlert size={14} /> 24/7 Emergency Helplines
-              </span>
-              <span className="badge badge-verified">Quetta</span>
-            </div>
-            <p className="card-text" style={{ marginTop: 10 }}>
-              Immediate access to Rescue 1122 ambulance, Balochistan Police (15), Civil Hospital, and BMCH emergency wings.
-            </p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>
-              <a href="tel:1122" className="btn btn-crimson" style={{ minHeight: 40, padding: '7px 14px', fontSize: '0.84rem' }}>
-                <Phone size={14} /> Call 1122
-              </a>
-              <a href="tel:15" className="btn btn-primary" style={{ minHeight: 40, padding: '7px 14px', fontSize: '0.84rem' }}>
-                <Phone size={14} /> Police 15
-              </a>
-              <Link to="/emergency" className="btn btn-outline" style={{ minHeight: 40, padding: '7px 14px', fontSize: '0.84rem' }}>
-                All Hospitals
-              </Link>
-            </div>
-          </div>
-
-          {/* Utilities, Roads & Community Desk Card */}
-          <div className="card" style={{ padding: 20 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-              <span className="badge badge-gold">Utilities, Roads &amp; Lost/Found</span>
-              <span className="badge badge-navy">Civic Links</span>
-            </div>
-            <p className="card-text" style={{ marginTop: 10 }}>
-              Check QESCO electricity portals, CDWP Quetta flyover routes, WASA notices, or submit Lost &amp; Found reports for verification.
-            </p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>
-              <a
-                href="https://www.qesco.com.pk/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-outline"
-                style={{ minHeight: 40, padding: '7px 13px', fontSize: '0.84rem' }}
-              >
-                <ExternalLink size={14} /> QESCO Portal
-              </a>
-              <Link to="/contact" className="btn btn-accent" style={{ minHeight: 40, padding: '7px 13px', fontSize: '0.84rem' }}>
-                Lost &amp; Found / Tips
-              </Link>
-            </div>
+      {/* Quick Category Shortcut Rail */}
+      <section className="section section-tight" aria-label="Quick city category shortcuts" style={{ borderBottom: '1px solid var(--border-subtle)', background: 'var(--pure-white)' }}>
+        <div className="container">
+          <div className="shortcut-rail">
+            {QUICK_SHORTCUTS.map((sc) => {
+              const Icon = sc.icon;
+              if (sc.to.startsWith('#')) {
+                return (
+                  <a key={sc.label} href={sc.to} className="shortcut-pill">
+                    <Icon size={16} color="var(--mountain-blue)" />
+                    <span>{sc.label}</span>
+                  </a>
+                );
+              }
+              return (
+                <Link key={sc.label} to={sc.to} className="shortcut-pill">
+                  <Icon size={16} color="var(--mountain-blue)" />
+                  <span>{sc.label}</span>
+                </Link>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* Signature Quetta Pulse 12-Channel Feed */}
+      {/* Trending Announcements Strip */}
+      {trendingUpdates.length > 0 && (
+        <section className="section section-tight section-muted" aria-label="Trending updates in Quetta">
+          <div className="container">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 14 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span className="badge badge-trending">
+                  <Flame size={13} /> Trending Now
+                </span>
+                <h2 style={{ fontSize: '1.12rem' }}>Important Announcements &amp; Active Notices</h2>
+              </div>
+              <Link to="/news" style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--mountain-blue)' }}>
+                Full News Wire →
+              </Link>
+            </div>
+            <div className="grid-4">
+              {trendingUpdates.map((item) => (
+                <a
+                  key={item.id}
+                  href={item.sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="card card-interactive"
+                  style={{ padding: 16, gap: 8 }}
+                >
+                  <div className="card-meta-row" style={{ justifyContent: 'space-between' }}>
+                    <span className="badge badge-navy">{item.category}</span>
+                    <VerificationBadge status={item.verificationStatus} />
+                  </div>
+                  <h3 style={{ fontSize: '0.96rem', lineHeight: 1.35, color: 'var(--ink-primary)' }}>
+                    {item.title}
+                  </h3>
+                  <div style={{ marginTop: 'auto', fontSize: '0.76rem', color: 'var(--ink-muted)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
+                    <span>{item.sourceName}</span>
+                    <ExternalLink size={13} color="var(--mountain-blue)" />
+                  </div>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Signature Quetta Pulse 14-Category Feed */}
       <QuettaPulseSection bundle={bundle} loading={loading} onRefresh={() => void reload()} />
+
+      {/* Homepage Promotional / Sponsored Placement */}
+      <section className="section section-tight" aria-label="Homepage sponsored placement">
+        <div className="container">
+          <SponsoredBanner placement="homepage_banner" campaigns={campaigns} />
+        </div>
+      </section>
 
       {/* Featured Opportunities: Jobs + Scholarships + Admissions */}
       <section className="section section-muted" aria-labelledby="opportunities-heading">
@@ -420,10 +469,10 @@ export function HomePage() {
             <div>
               <span className="section-eyebrow">Careers &amp; Academic Growth</span>
               <h2 id="opportunities-heading" className="section-title">
-                Featured Opportunities in Quetta &amp; Balochistan
+                Latest Jobs, Education &amp; Scholarships
               </h2>
               <p className="section-desc">
-                Verified provincial recruitment portals, university admissions, and merit/need endowment scholarships synced from one shared source.
+                Active BPSC, FPSC, NJP, ASF recruitment portals, university admissions, and merit/need scholarships synced from one shared database.
               </p>
             </div>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
@@ -441,14 +490,14 @@ export function HomePage() {
             <div className="card" style={{ padding: 24 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
                 <span className="badge badge-navy">
-                  <Briefcase size={14} /> Government &amp; Forces Careers
+                  <Briefcase size={14} /> Government, Federal &amp; Forces Jobs
                 </span>
                 <Link to="/jobs" style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--mountain-blue)' }}>
                   View Portal →
                 </Link>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                {jobsList.slice(0, 3).map((job) => (
+                {jobsList.slice(0, 4).map((job) => (
                   <div
                     key={job.id}
                     style={{
@@ -462,13 +511,18 @@ export function HomePage() {
                       <span className="badge badge-latest">{job.category}</span>
                       <VerificationBadge status={job.verificationStatus} />
                     </div>
-                    <h3 className="card-title" style={{ fontSize: '1.03rem' }}>{job.title}</h3>
+                    <h3 className="card-title" style={{ fontSize: '1.02rem' }}>{job.title}</h3>
                     <p className="card-text" style={{ marginTop: 4 }}>{job.summary}</p>
                     <div style={{ marginTop: 10, display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', justifyContent: 'space-between' }}>
                       <span style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
-                        {job.organization ?? job.sourceName} · Checked {job.lastCheckedAt}
+                        {job.organization ?? job.sourceName} · Verified {job.lastCheckedAt}
                       </span>
-                      <a href={job.sourceUrl} target="_blank" rel="noopener noreferrer" style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--mountain-blue)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                      <a
+                        href={job.sourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--mountain-blue)', display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                      >
                         Official Link <ExternalLink size={13} />
                       </a>
                     </div>
@@ -488,7 +542,7 @@ export function HomePage() {
                 </Link>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                {[...scholarshipsList, ...educationUpdates].slice(0, 3).map((item) => (
+                {[...scholarshipsList, ...educationUpdates].slice(0, 4).map((item) => (
                   <div
                     key={item.id}
                     style={{
@@ -502,13 +556,18 @@ export function HomePage() {
                       <span className="badge badge-navy">{item.category}</span>
                       <VerificationBadge status={item.verificationStatus} />
                     </div>
-                    <h3 className="card-title" style={{ fontSize: '1.03rem' }}>{item.title}</h3>
+                    <h3 className="card-title" style={{ fontSize: '1.02rem' }}>{item.title}</h3>
                     <p className="card-text" style={{ marginTop: 4 }}>{item.summary}</p>
                     <div style={{ marginTop: 10, display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', justifyContent: 'space-between' }}>
                       <span style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
-                        {item.organization ?? item.sourceName} · Checked {item.lastCheckedAt}
+                        {item.organization ?? item.sourceName} · Verified {item.lastCheckedAt}
                       </span>
-                      <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer" style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--mountain-blue)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                      <a
+                        href={item.sourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--mountain-blue)', display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                      >
                         Apply / Verify <ExternalLink size={13} />
                       </a>
                     </div>
@@ -517,17 +576,200 @@ export function HomePage() {
               </div>
             </div>
           </div>
+
+          <div style={{ marginTop: 28 }}>
+            <SponsoredBanner placement="news_jobs_banner" campaigns={campaigns} />
+          </div>
+        </div>
+      </section>
+
+      {/* City Operations Hub: Weather, Traffic, QESCO Electricity, Water, Tech & Events */}
+      <section id="city-operations" className="section" aria-labelledby="city-ops-heading">
+        <div className="container">
+          <div className="section-header">
+            <div>
+              <span className="section-eyebrow">Live Civic Infrastructure</span>
+              <h2 id="city-ops-heading" className="section-title">
+                Weather, Traffic, Utilities, Tech &amp; Emergency Hub
+              </h2>
+              <p className="section-desc">
+                Daily Quetta conditions, official utility portals, highway advisories, university R&amp;D hubs, community events, and 24/7 dispatch lines.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid-3">
+            {/* Weather Card */}
+            <article className="ops-card">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                <span className="badge badge-navy">
+                  <CloudSun size={14} /> Quetta Weather
+                </span>
+                <span className={`badge ${weather.isLive ? 'badge-verified' : 'badge-sample'}`}>
+                  {weather.isLive ? 'Live Telemetry' : 'Elevation Baseline'}
+                </span>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: 12 }}>
+                <div style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', fontWeight: 700, color: 'var(--navy-deep)' }}>
+                  {weather.temperatureC !== null ? `${weather.temperatureC}°C` : '1,680 m'}
+                </div>
+                <div style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--ink-secondary)' }}>
+                  {weather.conditionLabel}
+                </div>
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
+                {weather.minC !== null && weather.maxC !== null && (
+                  <span>Today: {weather.minC}°C – {weather.maxC}°C</span>
+                )}
+                {weather.humidityPct !== null && (
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                    <Droplets size={13} /> {weather.humidityPct}%
+                  </span>
+                )}
+                {weather.windKmh !== null && (
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                    <Wind size={13} /> {weather.windKmh} km/h
+                  </span>
+                )}
+              </div>
+              <div style={{ marginTop: 'auto', fontSize: '0.78rem', color: 'var(--ink-muted)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                <span>{weather.sourceLabel}</span>
+                <a href={weather.sourceUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--mountain-blue)', fontWeight: 600 }}>
+                  PMD Forecast →
+                </a>
+              </div>
+            </article>
+
+            {/* Traffic & Highways Card */}
+            <article className="ops-card">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                <span className="badge badge-navy">
+                  <Car size={14} /> Traffic &amp; Highways
+                </span>
+                <span className="badge badge-verified">Official Portals</span>
+              </div>
+              <h3 className="card-title">Quetta Flyovers &amp; N-25 Advisories</h3>
+              <p className="card-text">
+                Track Sariab Road (Custom Chowk), Aalmo Chowk infrastructure works, and N-25 / Bolan / Lakpass winter highway travel advisories via NHMP and Balochistan Police.
+              </p>
+              <div style={{ marginTop: 'auto', display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                <a href="https://nhmp.gov.pk/" target="_blank" rel="noopener noreferrer" className="btn btn-outline" style={{ minHeight: 38, padding: '6px 12px', fontSize: '0.82rem' }}>
+                  <ExternalLink size={13} /> NHMP Advisories
+                </a>
+                <a href="https://pdma.gob.pk/" target="_blank" rel="noopener noreferrer" className="btn btn-outline" style={{ minHeight: 38, padding: '6px 12px', fontSize: '0.82rem' }}>
+                  <ExternalLink size={13} /> PDMA Alerts
+                </a>
+              </div>
+            </article>
+
+            {/* Electricity & Water Card */}
+            <article className="ops-card">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                <span className="badge badge-gold">
+                  <Zap size={14} /> Electricity &amp; Water
+                </span>
+                <span className="badge badge-navy">QESCO · WASA</span>
+              </div>
+              <h3 className="card-title">QESCO Feeders &amp; WASA Supply</h3>
+              <p className="card-text">
+                Access Quetta Electric Supply Company (QESCO) feeder maintenance schedules, online billing, and provincial WASA / Irrigation water conservation notices.
+              </p>
+              <div style={{ marginTop: 'auto', display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                <a href="https://www.qesco.com.pk/" target="_blank" rel="noopener noreferrer" className="btn btn-outline" style={{ minHeight: 38, padding: '6px 12px', fontSize: '0.82rem' }}>
+                  <ExternalLink size={13} /> QESCO Portal
+                </a>
+                <a href="https://balochistan.gov.pk/" target="_blank" rel="noopener noreferrer" className="btn btn-outline" style={{ minHeight: 38, padding: '6px 12px', fontSize: '0.82rem' }}>
+                  <ExternalLink size={13} /> Gov Notices
+                </a>
+              </div>
+            </article>
+
+            {/* 24/7 Emergency Quick Dispatch Card */}
+            <article className="ops-card">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                <span className="badge badge-urgent">
+                  <ShieldAlert size={14} /> 24/7 Emergency Services
+                </span>
+                <span className="badge badge-verified">Quetta</span>
+              </div>
+              <h3 className="card-title">Rescue 1122, Police 15 &amp; Trauma Hospitals</h3>
+              <p className="card-text">
+                Instant access to Rescue 1122 ambulance, MERC 1122 highway units, Police 15, Sandeman Civil Hospital, BMCH, and Quetta Trauma Center.
+              </p>
+              <div style={{ marginTop: 'auto', display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                <a href="tel:1122" className="btn btn-crimson" style={{ minHeight: 38, padding: '6px 12px', fontSize: '0.82rem' }}>
+                  <Phone size={13} /> Call 1122
+                </a>
+                <a href="tel:15" className="btn btn-primary" style={{ minHeight: 38, padding: '6px 12px', fontSize: '0.82rem' }}>
+                  <Phone size={13} /> Police 15
+                </a>
+                <Link to="/emergency" className="btn btn-outline" style={{ minHeight: 38, padding: '6px 12px', fontSize: '0.82rem' }}>
+                  Hospital Map
+                </Link>
+              </div>
+            </article>
+
+            {/* Technology & Innovation Card */}
+            <article className="ops-card">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                <span className="badge badge-navy">
+                  <Cpu size={14} /> Technology &amp; Startups
+                </span>
+                <span className="badge badge-verified">Quetta Ecosystem</span>
+              </div>
+              <h3 className="card-title">BUITEMS ORIC &amp; National Incubation Center</h3>
+              <p className="card-text">
+                Connect with BUITEMS ORIC research programs, NIC Quetta startup cohorts, and ProPakistani Pakistan technology coverage.
+              </p>
+              <div style={{ marginTop: 'auto', display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                <a href="https://www.buitms.edu.pk/" target="_blank" rel="noopener noreferrer" className="btn btn-outline" style={{ minHeight: 38, padding: '6px 12px', fontSize: '0.82rem' }}>
+                  <ExternalLink size={13} /> BUITEMS Portal
+                </a>
+                <a href="https://propakistani.pk/category/tech-and-telecom/" target="_blank" rel="noopener noreferrer" className="btn btn-outline" style={{ minHeight: 38, padding: '6px 12px', fontSize: '0.82rem' }}>
+                  <ExternalLink size={13} /> Tech Wire
+                </a>
+              </div>
+            </article>
+
+            {/* Community Events & Lost/Found Desk Card */}
+            <article className="ops-card">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                <span className="badge badge-gold">
+                  <CalendarDays size={14} /> Events &amp; Citizen Desk
+                </span>
+                <span className="badge badge-navy">Verified Tips</span>
+              </div>
+              <h3 className="card-title">Community Events, Tips &amp; Lost/Found</h3>
+              <p className="card-text">
+                Submit Quetta seminars, book fairs, Lost &amp; Found reports, or local breaking updates directly to our team for verification before publishing.
+              </p>
+              <div style={{ marginTop: 'auto', display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                <Link to="/contact" className="btn btn-accent" style={{ minHeight: 38, padding: '6px 12px', fontSize: '0.82rem' }}>
+                  Submit Community Tip
+                </Link>
+                <a
+                  href={FOUNDER_PROFILE.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-whatsapp"
+                  style={{ minHeight: 38, padding: '6px 12px', fontSize: '0.82rem' }}
+                >
+                  <MessageCircle size={13} /> WhatsApp Desk
+                </a>
+              </div>
+            </article>
+          </div>
         </div>
       </section>
 
       {/* Popular Places & Quetta Landmarks Gallery Carousel */}
-      <section className="section" aria-labelledby="landmarks-gallery-heading">
+      <section className="section section-muted" aria-labelledby="landmarks-gallery-heading">
         <div className="container">
           <div className="section-header">
             <div>
               <span className="section-eyebrow">Landmarks, Valleys &amp; Heritage</span>
               <h2 id="landmarks-gallery-heading" className="section-title">
-                Discover Quetta &amp; Surrounding Highlands
+                Popular Places &amp; City Guide
               </h2>
               <p className="section-desc">
                 From Hanna Lake and Hazarganji-Chiltan National Park to Liaquat Bazaar and Quaid-e-Azam Residency in Ziarat.
@@ -541,7 +783,15 @@ export function HomePage() {
           <div className="gallery-track" role="region" aria-label="Quetta landmarks gallery">
             {bundle.locations.map((loc) => (
               <article key={loc.id} className="card card-interactive gallery-slide">
-                <img src={loc.imageUrl} alt={loc.name} className="card-img" loading="lazy" />
+                <img
+                  src={loc.imageUrl}
+                  alt={`${loc.name} in ${loc.area}, Quetta — ${loc.category}`}
+                  width={1200}
+                  height={896}
+                  className="card-img"
+                  loading="lazy"
+                  decoding="async"
+                />
                 <div className="card-body">
                   <div className="card-meta-row">
                     <span className="badge badge-navy">{loc.category}</span>
@@ -573,7 +823,7 @@ export function HomePage() {
       </section>
 
       {/* Visual Image-Based Category Directory */}
-      <section className="section section-muted" aria-labelledby="city-pillars-heading">
+      <section className="section" aria-labelledby="city-pillars-heading">
         <div className="container">
           <div className="section-header">
             <div>
@@ -595,8 +845,11 @@ export function HomePage() {
                   <div style={{ position: 'relative', height: 142 }}>
                     <img
                       src={item.image}
-                      alt={item.title}
+                      alt={`${item.title} — Digital Quetta ${item.badge}`}
+                      width={1200}
+                      height={896}
                       loading="lazy"
+                      decoding="async"
                       style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                     />
                     <div
@@ -635,8 +888,8 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Local Businesses & Markets */}
-      <section className="section" aria-labelledby="businesses-home-heading">
+      {/* Local Businesses, Markets & Sponsored Partners */}
+      <section className="section section-muted" aria-labelledby="businesses-home-heading">
         <div className="container">
           <div className="section-header">
             <div>
@@ -653,10 +906,24 @@ export function HomePage() {
             </Link>
           </div>
 
+          {sponsoredBusinessCards.length > 0 && (
+            <div style={{ marginBottom: 22 }}>
+              <SponsoredBanner placement="sponsored_business" campaigns={campaigns} />
+            </div>
+          )}
+
           <div className="grid-3">
             {bundle.businesses.map((biz) => (
               <article key={biz.id} className="card card-interactive">
-                <img src={biz.imageUrl} alt={biz.name} className="card-img" loading="lazy" />
+                <img
+                  src={biz.imageUrl}
+                  alt={`${biz.name} — ${biz.category} in ${biz.address}, Quetta`}
+                  width={1200}
+                  height={896}
+                  className="card-img"
+                  loading="lazy"
+                  decoding="async"
+                />
                 <div className="card-body">
                   <div className="card-meta-row">
                     <span className="badge badge-navy">{biz.category}</span>

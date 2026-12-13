@@ -7,14 +7,54 @@ import { usePageMeta } from '../hooks/usePageMeta';
 
 export function FounderPage() {
   usePageMeta(
-    'Harsh Sanam — Founder & Creator of Digital Quetta',
-    'Building a Connected Digital Future for Quetta. Meet Harsh Sanam, Founder & Creator of Digital Quetta. Born in Quetta. Built for Quetta. Designed for the Future.',
+    'Harsh Sanam — Founder & Creator of Digital Quetta | Official Profile',
+    'Meet Harsh Sanam, Founder & Creator of Digital Quetta. Building a Connected Digital Future for Quetta, Balochistan — Android app and digital city platform.',
+    {
+      path: '/founder',
+      ogType: 'profile',
+      keywords: [
+        'Harsh Sanam',
+        'Digital Quetta founder',
+        'Digital Quetta creator',
+        'Quetta tech initiative',
+      ],
+      ogImage: '/images/quetta-murdar.jpg',
+      ogImageAlt: 'Quetta mountain skyline — Harsh Sanam, Founder & Creator of Digital Quetta',
+      breadcrumbs: [
+        { name: 'Home', path: '/' },
+        { name: 'Founder Profile', path: '/founder' },
+      ],
+      jsonLd: [
+        {
+          '@type': 'ProfilePage',
+          mainEntity: {
+            '@type': 'Person',
+            name: FOUNDER_PROFILE.name,
+            jobTitle: FOUNDER_PROFILE.title,
+            description: FOUNDER_PROFILE.bio,
+            homeLocation: {
+              '@type': 'Place',
+              name: 'Quetta, Balochistan, Pakistan',
+            },
+            sameAs: [FOUNDER_PROFILE.whatsappUrl],
+          },
+        },
+      ],
+    },
   );
 
   return (
     <>
       <section className="hero-banner" style={{ padding: '52px 0' }}>
-        <img src="/images/quetta-murdar.jpg" alt="Quetta mountain skyline" className="hero-bg-img" />
+        <img
+          src="/images/quetta-murdar.jpg"
+          alt="Quetta mountain skyline and Murdar peaks at dusk"
+          width={1376}
+          height={768}
+          fetchPriority="high"
+          decoding="async"
+          className="hero-bg-img"
+        />
         <div className="hero-scrim" aria-hidden="true" />
         <div className="container" style={{ position: 'relative', zIndex: 2 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 14, flexWrap: 'wrap' }}>

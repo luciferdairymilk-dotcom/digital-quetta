@@ -84,18 +84,50 @@ export const BUSINESS_CATEGORIES: BusinessCategory[] = [
 
 export const QUETTA_PULSE_CATEGORIES: QuettaPulseCategory[] = [
   'All',
-  'Breaking News',
-  'Government Announcements',
+  'News',
   'Jobs',
   'Education',
   'Scholarships',
-  'Traffic and Road Conditions',
-  'Electricity and Water',
-  'Weather Alerts',
-  'Emergency Updates',
+  'Government Notices',
+  'Traffic',
+  'Weather',
+  'Electricity',
+  'Water',
+  'Business',
+  'Technology',
   'Events',
-  'Business and Markets',
+  'Emergency Alerts',
   'Community Reports',
+];
+
+export interface PublicTrustedSourceItem {
+  id: string;
+  name: string;
+  domainLabel: string;
+  url: string;
+  coverage: string;
+  category: string;
+}
+
+export const TRUSTED_SOURCE_DIRECTORY: PublicTrustedSourceItem[] = [
+  { id: 'ts_gob', name: 'Government of Balochistan', domainLabel: 'balochistan.gov.pk', url: 'https://balochistan.gov.pk/', coverage: 'Provincial notices & departments', category: 'Government Notices' },
+  { id: 'ts_bpsc', name: 'Balochistan Public Service Commission (BPSC)', domainLabel: 'bpsc.gob.pk', url: 'https://www.bpsc.gob.pk/', coverage: 'BPS-16 to BPS-21 provincial jobs', category: 'Jobs' },
+  { id: 'ts_fpsc', name: 'Federal Public Service Commission (FPSC)', domainLabel: 'fpsc.gov.pk', url: 'https://www.fpsc.gov.pk/', coverage: 'CSS & federal vacancies', category: 'Jobs' },
+  { id: 'ts_njp', name: 'National Job Portal (NJP Pakistan)', domainLabel: 'njp.gov.pk', url: 'https://njp.gov.pk/', coverage: 'Federal ministry recruitment', category: 'Jobs' },
+  { id: 'ts_asf', name: 'Airports Security Force (ASF)', domainLabel: 'joinasf.gov.pk', url: 'https://joinasf.gov.pk/', coverage: 'Quetta Airport & forces recruitment', category: 'Jobs' },
+  { id: 'ts_buitems', name: 'BUITEMS Quetta', domainLabel: 'buitms.edu.pk', url: 'https://www.buitms.edu.pk/', coverage: 'Admissions, ORIC tech & notices', category: 'Education' },
+  { id: 'ts_uob', name: 'University of Balochistan (UoB)', domainLabel: 'uob.edu.pk', url: 'https://uob.edu.pk/', coverage: 'Admissions & academic circulars', category: 'Education' },
+  { id: 'ts_sbkwu', name: "Sardar Bahadur Khan Women's University", domainLabel: 'sbkwu.edu.pk', url: 'https://www.sbkwu.edu.pk/', coverage: 'Women higher education admissions', category: 'Education' },
+  { id: 'ts_bumhs', name: 'Bolan University of Medical & Health Sciences', domainLabel: 'bumhs.edu.pk', url: 'http://www.bumhs.edu.pk/', coverage: 'Medical & dental schedules', category: 'Education' },
+  { id: 'ts_beef', name: 'Balochistan Education Endowment Fund (BEEF)', domainLabel: 'beef.org.pk', url: 'https://beef.org.pk/', coverage: 'Merit & need provincial grants', category: 'Scholarships' },
+  { id: 'ts_hec', name: 'Higher Education Commission (HEC)', domainLabel: 'scholarship.hec.gov.pk', url: 'https://scholarship.hec.gov.pk/', coverage: 'National & foreign scholarships', category: 'Scholarships' },
+  { id: 'ts_police', name: 'Balochistan Police', domainLabel: 'balochistanpolice.gov.pk', url: 'https://www.balochistanpolice.gov.pk/', coverage: 'Public safety, 15 & traffic', category: 'Emergency Alerts' },
+  { id: 'ts_rescue', name: 'Rescue 1122 / MERC 1122 Balochistan', domainLabel: 'erc1122.com.pk', url: 'https://erc1122.com.pk/', coverage: '24/7 emergency ambulance & highway rescue', category: 'Emergency Alerts' },
+  { id: 'ts_pdma', name: 'PDMA Balochistan', domainLabel: 'pdma.gob.pk', url: 'https://pdma.gob.pk/', coverage: 'Weather & disaster advisories', category: 'Emergency Alerts' },
+  { id: 'ts_nhmp', name: 'National Highways & Motorway Police', domainLabel: 'nhmp.gov.pk', url: 'https://nhmp.gov.pk/', coverage: 'N-25 & inter-city highway travel advisories', category: 'Traffic' },
+  { id: 'ts_qesco', name: 'QESCO Quetta Electric Supply', domainLabel: 'qesco.com.pk', url: 'https://www.qesco.com.pk/', coverage: 'Feeder notices & billing portal', category: 'Electricity' },
+  { id: 'ts_pmd', name: 'Pakistan Meteorological Department', domainLabel: 'pmd.gov.pk', url: 'https://www.pmd.gov.pk/', coverage: 'Quetta & Ziarat forecasts', category: 'Weather' },
+  { id: 'ts_news', name: 'Dawn, Express Tribune & ProPakistani', domainLabel: 'Verified RSS Feeds', url: 'https://www.dawn.com/pakistan', coverage: 'Verified regional & tech journalism', category: 'News' },
 ];
 
 export const FOUNDER_PROFILE = {
@@ -377,34 +409,70 @@ export const VERIFIED_CITY_UPDATES: CityUpdate[] = [
  */
 export const SUPPLEMENTAL_PULSE_CHANNELS: QuettaPulseItem[] = [
   {
+    id: 'pulse_gov_balochistan',
+    pulseCategory: 'Government Notices',
+    title: 'Government of Balochistan Official Circulars & Citizen Services',
+    summary:
+      'Provincial notifications, public holidays, department tenders, and official cabinet decisions published via Balochistan Government portals.',
+    body: 'Track official notifications issued by provincial ministries, district administration Quetta, and public sector departments on balochistan.gov.pk.',
+    imageUrl: '/images/explore-heritage.jpg',
+    publishedAt: null,
+    lastCheckedAt: CHECKED_AT,
+    sourceName: 'Government of Balochistan',
+    sourceUrl: 'https://balochistan.gov.pk/',
+    verificationStatus: 'verified',
+    originType: 'Official Source',
+    organization: 'Government of Balochistan',
+    location: 'Zarghoon Road, Quetta',
+    targetRoute: '/news',
+  },
+  {
+    id: 'pulse_jobs_fpsc_njp',
+    pulseCategory: 'Jobs',
+    title: 'FPSC & National Job Portal (NJP) Federal Vacancies Open to Quetta',
+    summary:
+      'Combined federal recruitment portals for CSS, federal ministries, regulatory bodies, and Balochistan-quota officer openings.',
+    body: 'Applicants in Quetta can cross-check Balochistan domicile federal quota vacancies via fpsc.gov.pk and njp.gov.pk alongside BPSC provincial cycles.',
+    imageUrl: '/images/explore-heritage.jpg',
+    publishedAt: null,
+    lastCheckedAt: CHECKED_AT,
+    sourceName: 'FPSC / National Job Portal',
+    sourceUrl: 'https://www.fpsc.gov.pk/',
+    verificationStatus: 'verified',
+    originType: 'Official Source',
+    organization: 'FPSC & Establishment Division',
+    location: 'Quetta Examination Center & Federal',
+    targetRoute: '/jobs',
+  },
+  {
     id: 'pulse_roads_nhmp',
-    pulseCategory: 'Traffic and Road Conditions',
+    pulseCategory: 'Traffic',
     title: 'N-25 Bolan Pass, Sariab Road & Aalmo Chowk Corridor Advisory',
     summary:
       'Monitor provincial highway conditions, winter fog advisories on Khojak/Bolan routes, and Quetta urban interchange planning.',
-    body: 'Drivers traveling via N-25 (Quetta–Karachi / Chaman) and main arteries such as Jinnah Road, Zarghoon Road, and Sariab Road can check official Balochistan Police & National Highways advisories before inter-city travel.',
+    body: 'Drivers traveling via N-25 (Quetta–Karachi / Chaman) and main arteries such as Jinnah Road, Zarghoon Road, and Sariab Road can check official Balochistan Police & NHMP advisories before inter-city travel.',
     imageUrl: '/images/quetta-murdar.jpg',
     publishedAt: null,
     lastCheckedAt: CHECKED_AT,
-    sourceName: 'Balochistan Police Traffic Desk',
-    sourceUrl: 'https://www.balochistanpolice.gov.pk/',
+    sourceName: 'NHMP / Balochistan Traffic Desk',
+    sourceUrl: 'https://nhmp.gov.pk/',
     verificationStatus: 'verified',
     originType: 'Official Source',
-    organization: 'Balochistan Traffic Police',
+    organization: 'National Highways & Motorway Police',
     location: 'Quetta & N-25 Corridors',
     targetRoute: '/news',
   },
   {
     id: 'pulse_water_wasa',
-    pulseCategory: 'Electricity and Water',
+    pulseCategory: 'Water',
     title: 'Quetta Water Supply (WASA) & Provincial Civic Services Portal',
     summary:
       'Official Government of Balochistan portal for municipal water supply updates, tube-well maintenance circulars, and public service offices.',
-    body: 'Access municipal service directories and provincial public utility notices alongside QESCO electricity feeder links via official Balochistan Government channels.',
+    body: 'Access municipal water supply directories, PHED notifications, and public utility contacts via official Balochistan Government channels.',
     imageUrl: '/images/explore-hanna.jpg',
     publishedAt: null,
     lastCheckedAt: CHECKED_AT,
-    sourceName: 'Government of Balochistan',
+    sourceName: 'Government of Balochistan (PHED / WASA)',
     sourceUrl: 'https://balochistan.gov.pk/',
     verificationStatus: 'verified',
     originType: 'Official Source',
@@ -414,7 +482,7 @@ export const SUPPLEMENTAL_PULSE_CHANNELS: QuettaPulseItem[] = [
   },
   {
     id: 'pulse_weather_pmd',
-    pulseCategory: 'Weather Alerts',
+    pulseCategory: 'Weather',
     title: 'Pakistan Meteorological Department (PMD) — Quetta Mountain Forecast',
     summary:
       'Official PMD forecasts for Quetta, Ziarat, Kalat, and Chaman covering cold waves, highland frost, dust winds, and rain spells.',
@@ -432,21 +500,39 @@ export const SUPPLEMENTAL_PULSE_CHANNELS: QuettaPulseItem[] = [
   },
   {
     id: 'pulse_emergency_pdma',
-    pulseCategory: 'Emergency Updates',
+    pulseCategory: 'Emergency Alerts',
     title: 'MERC 1122 Ambulance & PDMA Balochistan Seasonal Response Desk',
     summary:
       '24/7 emergency ambulance, trauma response (1122), Police citizen helpline (15), and provincial disaster preparedness.',
     body: 'Keep direct emergency contacts saved: Rescue 1122 for medical & road accidents, Sandeman Civil Hospital and BMCH emergency wings, and PDMA Balochistan for heavy rain or winter travel alerts.',
-    imageUrl: '/images/explore-heritage.jpg',
+    imageUrl: '/images/quetta-hero.jpg',
     publishedAt: null,
     lastCheckedAt: CHECKED_AT,
     sourceName: 'MERC 1122 / PDMA Balochistan',
     sourceUrl: 'https://erc1122.com.pk/',
     verificationStatus: 'verified',
     originType: 'Official Source',
-    organization: 'Rescue 1122 Balochistan',
+    organization: 'Rescue 1122 & PDMA Balochistan',
     location: 'Quetta & Provincial Highways',
     targetRoute: '/emergency',
+  },
+  {
+    id: 'pulse_technology_ecosystem',
+    pulseCategory: 'Technology',
+    title: 'Quetta Tech, BUITEMS ORIC & Balochistan Digital Innovation Updates',
+    summary:
+      'Explore Quetta software engineering ecosystems, university incubation centers (BUITEMS NIC / ORIC), and Ignite national tech programs.',
+    body: 'Students, software developers, and freelancers in Quetta can track university hackathons, NIC Quetta cohorts, and national digital skills initiatives via official university & ProPakistani tech feeds.',
+    imageUrl: '/images/education-civic.jpg',
+    publishedAt: null,
+    lastCheckedAt: CHECKED_AT,
+    sourceName: 'BUITEMS / Ignite / ProPakistani Tech',
+    sourceUrl: 'https://www.buitms.edu.pk/',
+    verificationStatus: 'verified',
+    originType: 'Verified Baseline',
+    organization: 'Quetta Technology & Incubation Ecosystem',
+    location: 'Takatu & City Campuses, Quetta',
+    targetRoute: '/education',
   },
   {
     id: 'pulse_events_calendar',
@@ -468,7 +554,7 @@ export const SUPPLEMENTAL_PULSE_CHANNELS: QuettaPulseItem[] = [
   },
   {
     id: 'pulse_markets_bazaar',
-    pulseCategory: 'Business and Markets',
+    pulseCategory: 'Business',
     title: 'Liaquat Bazaar, Shahrah-e-Iqbal & Quetta Dry-Fruit Trade Hub',
     summary:
       'Explore historic commercial bazaars, Balochi embroidery artisans, hospitality leaders (Serena Hotel), and culinary staples.',

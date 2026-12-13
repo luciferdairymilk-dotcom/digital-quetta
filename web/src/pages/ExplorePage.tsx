@@ -4,6 +4,7 @@ import { Bookmark, Clock, ExternalLink, MapPin, Navigation, Phone, Search } from
 import { DetailModal } from '../components/DetailModal';
 import { PageHero } from '../components/PageHero';
 import { VerificationBadge } from '../components/VerificationBadge';
+import { buildPlaceSchemas } from '../config/seo';
 import { EXPLORE_CATEGORIES } from '../data/sampleCityData';
 import { useBookmarks } from '../hooks/useBookmarks';
 import { useCityDirectory } from '../hooks/useCityDirectory';
@@ -11,12 +12,38 @@ import { usePageMeta } from '../hooks/usePageMeta';
 import { ExploreCategory, ExploreLocation } from '../types/city';
 
 export function ExplorePage() {
-  usePageMeta(
-    'Explore Quetta — Hanna Lake, Ziarat, Hazarganji & Liaquat Bazaar | Digital Quetta',
-    'Browse Hanna Lake, Hazarganji-Chiltan National Park, Quaid-e-Azam Residency Ziarat, Urak Valley, Quetta Geological Museum, and Liaquat Bazaar.',
-  );
-
   const { bundle } = useCityDirectory();
+
+  usePageMeta(
+    'Quetta City Guide & Places to Visit — Hanna Lake, Ziarat & Heritage | Digital Quetta',
+    'Complete Quetta city guide featuring Hanna Lake, Hazarganji-Chiltan National Park, Quaid-e-Azam Residency Ziarat, Urak Valley, Geological Museum, and Liaquat Bazaar.',
+    {
+      path: '/explore',
+      keywords: [
+        'Quetta city guide',
+        'Explore Quetta',
+        'Hanna Lake Quetta',
+        'Hazarganji Chiltan National Park',
+        'Liaquat Bazaar Quetta',
+        'Quaid-e-Azam Residency Ziarat',
+        'Digital Quetta',
+      ],
+      ogImage: '/images/explore-hanna.jpg',
+      ogImageAlt: 'Turquoise waters of Hanna Lake surrounded by arid Balochistan mountains near Quetta',
+      breadcrumbs: [
+        { name: 'Home', path: '/' },
+        { name: 'Quetta City Guide', path: '/explore' },
+      ],
+      jsonLd: [
+        {
+          '@type': 'CollectionPage',
+          name: 'Explore Quetta — Landmarks & Heritage Guide',
+          description: 'Curated directory of parks, lakes, heritage sites, and bazaars in Quetta and Balochistan.',
+        },
+        ...buildPlaceSchemas(bundle.locations),
+      ],
+    },
+  );
   const [searchParams, setSearchParams] = useSearchParams();
   const [selectedCategory, setSelectedCategory] = useState<ExploreCategory>('All');
   const [query, setQuery] = useState('');
@@ -118,7 +145,15 @@ export function ExplorePage() {
                 const isSaved = savedIds.includes(loc.id);
                 return (
                   <article key={loc.id} className="card card-interactive">
-                    <img src={loc.imageUrl} alt={loc.name} className="card-img" loading="lazy" />
+                    <img
+                      src={loc.imageUrl}
+                      alt={`${loc.name} in ${loc.area}, Quetta — ${loc.category}`}
+                      width={1200}
+                      height={896}
+                      className="card-img"
+                      loading="lazy"
+                      decoding="async"
+                    />
                     <div className="card-body">
                       <div className="card-meta-row" style={{ justifyContent: 'space-between' }}>
                         <div className="card-meta-row">

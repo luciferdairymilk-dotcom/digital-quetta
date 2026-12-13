@@ -1151,3 +1151,111 @@ img {
   font-size: 0.82rem;
   color: rgba(255, 255, 255, 0.68);
 }
+
+/* Quick Category Shortcut Rail */
+.shortcut-rail {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 6px 2px 10px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.shortcut-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--pure-white);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-xs);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--navy-deep);
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.shortcut-pill:hover {
+  transform: translateY(-2px);
+  border-color: var(--mountain-blue);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Sponsored / Ad Placement Containers */
+.ad-banner {
+  position: relative;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(29, 91, 155, 0.22);
+  background: linear-gradient(125deg, #f8fafc 0%, #eaf2fb 55%, #fef8ec 100%);
+  padding: 20px 22px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 22px;
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.ad-banner-dark {
+  background: linear-gradient(125deg, rgba(16, 42, 76, 0.96) 0%, rgba(23, 58, 103, 0.95) 65%, rgba(10, 25, 47, 0.98) 100%);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: var(--pure-white);
+}
+
+.ad-banner-media {
+  width: 88px;
+  height: 68px;
+  border-radius: 14px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--border-subtle);
+}
+
+.ad-badge-sponsored {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--saffron-soft);
+  color: var(--saffron-ink);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ad-slot-ready {
+  border: 1px dashed rgba(29, 91, 155, 0.34);
+  background: linear-gradient(135deg, rgba(234, 242, 251, 0.55) 0%, rgba(248, 250, 252, 0.9) 100%);
+}
+
+.ad-slot-ready-dark {
+  border: 1px dashed rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* Civic Operations Grid */
+.ops-card {
+  background: var(--pure-white);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: var(--shadow-xs);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.ops-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: rgba(29, 91, 155, 0.35);
+}
+

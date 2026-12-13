@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Bookmark, Calendar, ExternalLink, Info, MapPin, Search } from 'lucide-react';
+import { Archive, Bookmark, Calendar, ExternalLink, Info, MapPin, Search } from 'lucide-react';
 import { DetailModal } from '../components/DetailModal';
 import { PageHero } from '../components/PageHero';
 import { VerificationBadge } from '../components/VerificationBadge';
@@ -8,25 +8,60 @@ import { JOB_CATEGORIES } from '../data/sampleCityData';
 import { useBookmarks } from '../hooks/useBookmarks';
 import { useCityDirectory } from '../hooks/useCityDirectory';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { toAbsoluteUrl } from '../config/seo';
 import { CityUpdate } from '../types/city';
 
 export function JobsPage() {
-  usePageMeta(
-    'Jobs & Careers — Quetta & Balochistan Recruitment | Digital Quetta',
-    'Official recruitment portals and career notices for BPSC, ASF, government departments, and Quetta vacancies.',
-  );
-
   const { bundle } = useCityDirectory();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const [selectedCategory, setSelectedCategory] = useState<string>('All');
-  const [query, setQuery] = useState('');
-  const [activeJob, setActiveJob] = useState<CityUpdate | null>(null);
-  const { savedIds, toggleSaved } = useBookmarks('dq_saved_jobs');
 
   const jobs = useMemo(
     () => bundle.updates.filter((u) => u.kind === 'job'),
     [bundle.updates],
   );
+
+  usePageMeta(
+    'Quetta Jobs & Balochistan Careers — BPSC, FPSC, NJP & ASF | Digital Quetta',
+    'Verified Quetta jobs, Balochistan Public Service Commission (BPSC), FPSC, National Job Portal (NJP), Airports Security Force (ASF), and provincial career notices.',
+    {
+      path: '/jobs',
+      keywords: [
+        'Quetta jobs',
+        'Balochistan jobs',
+        'BPSC jobs Quetta',
+        'ASF recruitment Quetta',
+        'Quetta careers',
+        'Digital Quetta jobs',
+      ],
+      ogImage: '/images/explore-heritage.jpg',
+      ogImageAlt: 'Quetta civic heritage building — Digital Quetta Jobs and Careers portal',
+      breadcrumbs: [
+        { name: 'Home', path: '/' },
+        { name: 'Quetta Jobs', path: '/jobs' },
+      ],
+      jsonLd: [
+        {
+          '@type': 'CollectionPage',
+          name: 'Quetta Jobs & Balochistan Recruitment Portals',
+          description: 'Official recruitment portals and career opportunities for Quetta and Balochistan.',
+          mainEntity: {
+            '@type': 'ItemList',
+            itemListElement: jobs.slice(0, 10).map((job, idx) => ({
+              '@type': 'ListItem',
+              position: idx + 1,
+              name: job.title,
+              url: job.sourceUrl || toAbsoluteUrl(`/jobs?item=${encodeURIComponent(job.id)}`),
+            })),
+          },
+        },
+      ],
+    },
+  );
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const [query, setQuery] = useState('');
+  const [showExpired, setShowExpired] = useState(false);
+  const [activeJob, setActiveJob] = useState<CityUpdate | null>(null);
+  const { savedIds, toggleSaved } = useBookmarks('dq_saved_jobs');
 
   const categories = useMemo(
     () => Array.from(new Set([...JOB_CATEGORIES, ...jobs.map((j) => j.category)])),
@@ -41,9 +76,17 @@ export function JobsPage() {
     }
   }, [searchParams, jobs]);
 
+  const expiredCount = useMemo(
+    () => jobs.filter((j) => j.verificationStatus === 'expired').length,
+    [jobs],
+  );
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return jobs.filter((job) => {
+      const archiveMatch = showExpired
+        ? job.verificationStatus === 'expired'
+        : job.verificationStatus !== 'expired';
       const catMatch = selectedCategory === 'All' || job.category === selectedCategory;
       const qMatch =
         !q ||
@@ -51,16 +94,16 @@ export function JobsPage() {
         (job.organization ?? '').toLowerCase().includes(q) ||
         (job.qualification ?? '').toLowerCase().includes(q) ||
         job.summary.toLowerCase().includes(q);
-      return catMatch && qMatch;
+      return archiveMatch && catMatch && qMatch;
     });
-  }, [jobs, selectedCategory, query]);
+  }, [jobs, selectedCategory, query, showExpired]);
 
   return (
     <>
       <PageHero
         eyebrow="Careers Portal"
         title="Jobs & Careers"
-        description="Balochistan Public Service Commission (BPSC), federal recruitment portals (ASF), and verified career notices synced from the shared backend."
+        description="Balochistan Public Service Commission (BPSC), FPSC, National Job Portal (NJP), ASF, and verified career notices synced from the shared backend."
         badgeText={bundle.dataSourceMode}
         imageUrl="/images/explore-heritage.jpg"
       >
@@ -70,7 +113,7 @@ export function JobsPage() {
             <input
               type="search"
               className="search-input"
-              placeholder="Search title, BPSC, ASF, degree…"
+              placeholder="Search title, BPSC, FPSC, NJP, ASF, degree…"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
@@ -93,10 +136,29 @@ export function JobsPage() {
 
       <section className="section">
         <div className="container" style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-          <div className="banner banner-info">
-            <Info size={20} style={{ flexShrink: 0, marginTop: 2 }} />
-            <div style={{ fontSize: '0.88rem' }}>
-              <strong>Official Source Verification:</strong> Always verify active advertisement numbers and closing dates directly on the official recruitment portal linked below.
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'space-between', alignItems: 'center' }}>
+            <div className="banner banner-info" style={{ flex: '1 1 360px' }}>
+              <Info size={20} style={{ flexShrink: 0, marginTop: 2 }} />
+              <div style={{ fontSize: '0.88rem' }}>
+                <strong>Official Source Verification:</strong> Expired vacancies are automatically separated from live feeds. Always confirm advertisement numbers and deadlines directly on the linked portal.
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className={`chip ${!showExpired ? 'active' : ''}`}
+                onClick={() => setShowExpired(false)}
+              >
+                Active Opportunities
+              </button>
+              <button
+                type="button"
+                className={`chip ${showExpired ? 'active' : ''}`}
+                onClick={() => setShowExpired(true)}
+              >
+                <Archive size={14} /> Expired Archive ({expiredCount})
+              </button>
             </div>
           </div>
 
@@ -125,7 +187,16 @@ export function JobsPage() {
                 const isSaved = savedIds.includes(job.id);
                 return (
                   <article key={job.id} className="card card-interactive">
-                    <img src={job.imageUrl} alt={job.title} className="card-img" loading="lazy" style={{ height: 156 }} />
+                    <img
+                      src={job.imageUrl}
+                      alt={`${job.title} — ${job.organization ?? job.sourceName} recruitment in Quetta`}
+                      width={1200}
+                      height={896}
+                      className="card-img"
+                      loading="lazy"
+                      decoding="async"
+                      style={{ height: 156 }}
+                    />
                     <div className="card-body">
                       <div className="card-meta-row" style={{ justifyContent: 'space-between' }}>
                         <div className="card-meta-row">

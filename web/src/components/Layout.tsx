@@ -1,10 +1,11 @@
-import { ReactNode, useState } from 'react';
-import { NavLink, Link } from 'react-router-dom';
+import { ReactNode, useEffect, useState } from 'react';
+import { NavLink, Link, useSearchParams } from 'react-router-dom';
 import {
   Award,
   Briefcase,
   Compass,
   Download,
+  FileText,
   Hospital,
   Info,
   Layers,
@@ -16,6 +17,7 @@ import {
   School,
   Search,
   Shield,
+  ShieldCheck,
   Smartphone,
   Store,
   UserCheck,
@@ -23,23 +25,25 @@ import {
 } from 'lucide-react';
 import { BrandMark } from './BrandMark';
 import { SearchModal } from './SearchModal';
+import { SponsoredBanner } from './SponsoredBanner';
 import { FOUNDER_PROFILE } from '../data/sampleCityData';
+import { useSponsoredCampaigns } from '../hooks/useSponsoredCampaigns';
 
 interface LayoutProps {
   children: ReactNode;
 }
 
 const PRIMARY_NAV = [
-  { to: '/', label: 'Home' },
-  { to: '/explore', label: 'Explore' },
-  { to: '/news', label: 'News' },
-  { to: '/jobs', label: 'Jobs' },
-  { to: '/education', label: 'Education' },
-  { to: '/scholarships', label: 'Scholarships' },
-  { to: '/emergency', label: 'Emergency' },
-  { to: '/businesses', label: 'Businesses' },
-  { to: '/services', label: 'Services' },
-  { to: '/founder', label: 'Founder' },
+  { to: '/', label: 'Home', icon: Compass },
+  { to: '/explore', label: 'Explore', icon: MapPin },
+  { to: '/news', label: 'News', icon: Newspaper },
+  { to: '/jobs', label: 'Jobs', icon: Briefcase },
+  { to: '/education', label: 'Education', icon: School },
+  { to: '/scholarships', label: 'Scholarships', icon: Award },
+  { to: '/emergency', label: 'Emergency', icon: Hospital },
+  { to: '/businesses', label: 'Businesses', icon: Store },
+  { to: '/services', label: 'Services', icon: Layers },
+  { to: '/founder', label: 'Founder', icon: UserCheck },
 ];
 
 const MOBILE_DRAWER_LINKS = [
@@ -55,12 +59,23 @@ const MOBILE_DRAWER_LINKS = [
   { to: '/about', label: 'About Platform', icon: Info },
   { to: '/founder', label: 'Founder Profile', icon: UserCheck },
   { to: '/contact', label: 'Contact & Tips', icon: Phone },
+  { to: '/privacy', label: 'Privacy Policy', icon: ShieldCheck },
+  { to: '/terms', label: 'Terms of Use', icon: FileText },
   { to: '/admin', label: 'Admin Console', icon: Shield },
 ];
 
 export function Layout({ children }: LayoutProps) {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialQueryParam = searchParams.get('q')?.trim() ?? '';
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(Boolean(initialQueryParam));
+  const { campaigns } = useSponsoredCampaigns();
+
+  useEffect(() => {
+    if (initialQueryParam) {
+      setSearchOpen(true);
+    }
+  }, [initialQueryParam]);
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
@@ -106,16 +121,21 @@ export function Layout({ children }: LayoutProps) {
           </Link>
 
           <nav className="desktop-nav" aria-label="Main navigation">
-            {PRIMARY_NAV.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.to === '/'}
-                className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
-              >
-                {item.label}
-              </NavLink>
-            ))}
+            {PRIMARY_NAV.map((item) => {
+              const Icon = item.icon;
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.to === '/'}
+                  className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}
+                >
+                  <Icon size={14} aria-hidden="true" />
+                  <span>{item.label}</span>
+                </NavLink>
+              );
+            })}
           </nav>
 
           <div className="header-actions">
@@ -207,6 +227,10 @@ export function Layout({ children }: LayoutProps) {
 
       <footer className="site-footer">
         <div className="container">
+          <div style={{ marginBottom: 32 }}>
+            <SponsoredBanner placement="footer_promo" campaigns={campaigns} variant="dark" compact />
+          </div>
+
           <div className="footer-grid">
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 }}>
@@ -251,7 +275,7 @@ export function Layout({ children }: LayoutProps) {
               <ul className="footer-links">
                 <li><Link to="/explore">Explore Quetta &amp; Landmarks</Link></li>
                 <li><Link to="/news">Quetta Pulse &amp; News</Link></li>
-                <li><Link to="/jobs">Jobs &amp; Careers (BPSC / ASF)</Link></li>
+                <li><Link to="/jobs">Jobs &amp; Careers (BPSC / FPSC / ASF)</Link></li>
                 <li><Link to="/education">Universities &amp; Education</Link></li>
                 <li><Link to="/scholarships">BEEF &amp; HEC Scholarships</Link></li>
                 <li><Link to="/emergency">Emergency 1122 &amp; Hospitals</Link></li>
@@ -260,12 +284,14 @@ export function Layout({ children }: LayoutProps) {
             </div>
 
             <div>
-              <div className="footer-heading">Platform &amp; Founder</div>
+              <div className="footer-heading">Platform, Legal &amp; Founder</div>
               <ul className="footer-links">
                 <li><Link to="/get-app">Download Android App</Link></li>
                 <li><Link to="/services">Services &amp; Architecture</Link></li>
                 <li><Link to="/about">About Digital Quetta</Link></li>
                 <li><Link to="/founder">{FOUNDER_PROFILE.name} — {FOUNDER_PROFILE.title}</Link></li>
+                <li><Link to="/privacy">Privacy Policy</Link></li>
+                <li><Link to="/terms">Terms of Use</Link></li>
                 <li><Link to="/admin">Admin &amp; AI Console</Link></li>
               </ul>
             </div>
@@ -283,7 +309,7 @@ export function Layout({ children }: LayoutProps) {
                 <li><a href="tel:15">Police Citizen Helpline: 15</a></li>
               </ul>
               <p style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.68)', lineHeight: 1.5 }}>
-                Every entry shows its official source link, verification status, and check date.
+                Every entry shows its official source link, verification status, and last-verified timestamp.
               </p>
             </div>
           </div>
@@ -292,12 +318,27 @@ export function Layout({ children }: LayoutProps) {
             <span>
               &copy; {new Date().getFullYear()} Digital Quetta · <strong>{FOUNDER_PROFILE.name}</strong> — {FOUNDER_PROFILE.title}
             </span>
-            <span>&ldquo;{FOUNDER_PROFILE.tagline}&rdquo;</span>
+            <span style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
+              <Link to="/privacy">Privacy Policy</Link>
+              <Link to="/terms">Terms of Use</Link>
+              <span>&ldquo;{FOUNDER_PROFILE.tagline}&rdquo;</span>
+            </span>
           </div>
         </div>
       </footer>
 
-      <SearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
+      <SearchModal
+        isOpen={searchOpen}
+        initialQuery={initialQueryParam}
+        onClose={() => {
+          setSearchOpen(false);
+          if (searchParams.has('q')) {
+            const next = new URLSearchParams(searchParams);
+            next.delete('q');
+            setSearchParams(next, { replace: true });
+          }
+        }}
+      />
     </div>
   );
 }

@@ -86,34 +86,42 @@ export function mapUpdateToPulseCategory(update: CityUpdate): Exclude<QuettaPuls
   if (update.kind === 'scholarship') return 'Scholarships';
 
   if (cat.includes('weather') || title.includes('weather') || title.includes('rain') || title.includes('snow')) {
-    return 'Weather Alerts';
+    return 'Weather';
   }
   if (cat.includes('traffic') || cat.includes('road') || title.includes('flyover') || title.includes('highway')) {
-    return 'Traffic and Road Conditions';
+    return 'Traffic';
   }
-  if (cat.includes('utilit') || title.includes('qesco') || title.includes('electricity') || title.includes('water')) {
-    return 'Electricity and Water';
+  if (cat.includes('water') || title.includes('water') || title.includes('wasa')) {
+    return 'Water';
   }
-  if (cat.includes('emergen') || title.includes('1122') || title.includes('hospital')) {
-    return 'Emergency Updates';
+  if (cat.includes('electric') || cat.includes('utilit') || title.includes('qesco') || title.includes('electricity') || title.includes('feeder')) {
+    return 'Electricity';
+  }
+  if (cat.includes('tech') || title.includes('software') || title.includes('digital') || title.includes('ai')) {
+    return 'Technology';
+  }
+  if (cat.includes('emergen') || title.includes('1122') || title.includes('hospital') || title.includes('pdma')) {
+    return 'Emergency Alerts';
   }
   if (cat.includes('event') || cat.includes('culture')) {
     return 'Events';
   }
   if (cat.includes('business') || cat.includes('market') || cat.includes('economy')) {
-    return 'Business and Markets';
+    return 'Business';
   }
   if (cat.includes('community')) {
     return 'Community Reports';
   }
-  if (update.kind === 'announcement' || cat.includes('civic') || cat.includes('gov')) {
-    return 'Government Announcements';
+  if (update.kind === 'announcement' || cat.includes('gov') || cat.includes('notice')) {
+    return 'Government Notices';
   }
-  return 'Breaking News';
+  return 'News';
 }
 
 export function buildQuettaPulseFeed(bundle: CityDirectoryBundle): QuettaPulseItem[] {
-  const fromUpdates: QuettaPulseItem[] = bundle.updates.map((upd) => {
+  const activeUpdates = bundle.updates.filter((u) => u.verificationStatus !== 'expired');
+
+  const fromUpdates: QuettaPulseItem[] = activeUpdates.map((upd) => {
     const targetRoute =
       upd.kind === 'job'
         ? `/jobs?item=${upd.id}`

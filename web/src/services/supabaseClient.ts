@@ -11,6 +11,7 @@ export const SUPABASE_TABLES = {
   AUTOMATION_SETTINGS: 'automation_settings',
   AI_RUN_LOGS: 'ai_run_logs',
   USER_FAVORITES: 'user_favorites',
+  SPONSORED_CAMPAIGNS: 'sponsored_campaigns',
 } as const;
 
 export interface SupabaseRuntimeConfig {

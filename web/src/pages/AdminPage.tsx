@@ -1,11 +1,13 @@
-import { FormEvent, useCallback, useEffect, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Bot,
   Check,
+  Clock,
   Database,
   ExternalLink,
   LogOut,
+  Megaphone,
   Plus,
   RefreshCw,
   Shield,
@@ -14,10 +16,19 @@ import {
 } from 'lucide-react';
 import { VerificationBadge } from '../components/VerificationBadge';
 import { usePageMeta } from '../hooks/usePageMeta';
+import {
+  AD_PLACEMENT_LABELS,
+  fetchAllCampaignsForAdmin,
+  readLocalPreviewCampaigns,
+  saveLocalPreviewCampaigns,
+} from '../services/adCampaignService';
 import { getSupabaseClient, getSupabaseConfig, SUPABASE_TABLES } from '../services/supabaseClient';
 import {
+  AdBadgeLabel,
+  AdPlacement,
   AiRunLog,
   AutomationSettings,
+  SponsoredCampaign,
   TrustedSource,
   UpdateKind,
   VerificationStatus,
@@ -47,7 +58,8 @@ interface RawCityUpdateRow {
   created_by_ai: boolean;
 }
 
-type AdminTab = 'updates' | 'sources' | 'automation';
+type AdminTab = 'updates' | 'sources' | 'automation' | 'ads';
+type UpdateFilter = 'all' | 'active' | 'expired';
 
 async function sha256Hex(input: string): Promise<string> {
   const data = new TextEncoder().encode(input);
@@ -59,8 +71,12 @@ async function sha256Hex(input: string): Promise<string> {
 
 export function AdminPage() {
   usePageMeta(
-    'Admin & AI Automation Console — Digital Quetta',
-    'Manage shared Android + Web city updates, pending AI review items, trusted sources, and automated Gemini schedules.',
+    'Admin, Ads & AI Automation Console — Digital Quetta',
+    'Manage shared Android + Web city updates, pending AI review items, trusted sources, automated AI collector schedules, and sponsored campaign placements.',
+    {
+      path: '/admin',
+      noIndex: true,
+    },
   );
 
   const supabaseCfg = getSupabaseConfig();
@@ -75,6 +91,7 @@ export function AdminPage() {
   const [isAdmin, setIsAdmin] = useState(false);
 
   const [activeTab, setActiveTab] = useState<AdminTab>('updates');
+  const [updateFilter, setUpdateFilter] = useState<UpdateFilter>('all');
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -82,6 +99,9 @@ export function AdminPage() {
   const [sources, setSources] = useState<TrustedSource[]>([]);
   const [settings, setSettings] = useState<AutomationSettings | null>(null);
   const [logs, setLogs] = useState<AiRunLog[]>([]);
+  const [campaigns, setCampaigns] = useState<SponsoredCampaign[]>(() =>
+    supabaseCfg.isConfigured ? [] : readLocalPreviewCampaigns(),
+  );
 
   // Update Editor form state
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -110,20 +130,40 @@ export function AdminPage() {
   const [srcCategory, setSrcCategory] = useState('Civic Updates');
   const [srcAutoPublish, setSrcAutoPublish] = useState(true);
 
+  // Ad campaign editor state
+  const [adEditingId, setAdEditingId] = useState<string | null>(null);
+  const [adTitle, setAdTitle] = useState('');
+  const [adSponsorName, setAdSponsorName] = useState('');
+  const [adSummary, setAdSummary] = useState('');
+  const [adCtaLabel, setAdCtaLabel] = useState('Visit Website');
+  const [adDestinationUrl, setAdDestinationUrl] = useState('');
+  const [adImageUrl, setAdImageUrl] = useState('');
+  const [adPlacement, setAdPlacement] = useState<AdPlacement>('homepage_banner');
+  const [adBadgeLabel, setAdBadgeLabel] = useState<AdBadgeLabel>('Sponsored');
+  const [adStartDate, setAdStartDate] = useState('');
+  const [adEndDate, setAdEndDate] = useState('');
+  const [adIsActive, setAdIsActive] = useState(true);
+  const [adPriority, setAdPriority] = useState(10);
+
   const loadAdminData = useCallback(async () => {
-    if (!supabase) return;
+    if (!supabase) {
+      setCampaigns(readLocalPreviewCampaigns());
+      return;
+    }
     setBusy(true);
-    const [updRes, srcRes, setRes, logRes] = await Promise.all([
+    const [updRes, srcRes, setRes, logRes, allAds] = await Promise.all([
       supabase.from(SUPABASE_TABLES.CITY_UPDATES).select('*').order('created_at', { ascending: false }),
       supabase.from(SUPABASE_TABLES.TRUSTED_SOURCES).select('*').order('name'),
       supabase.from(SUPABASE_TABLES.AUTOMATION_SETTINGS).select('*').eq('id', 1).maybeSingle(),
       supabase.from(SUPABASE_TABLES.AI_RUN_LOGS).select('*').order('started_at', { ascending: false }).limit(20),
+      fetchAllCampaignsForAdmin(),
     ]);
 
     if (updRes.data) setUpdates(updRes.data as RawCityUpdateRow[]);
     if (srcRes.data) setSources(srcRes.data as TrustedSource[]);
     if (setRes.data) setSettings(setRes.data as AutomationSettings);
     if (logRes.data) setLogs(logRes.data as AiRunLog[]);
+    setCampaigns(allAds);
     setBusy(false);
   }, [supabase]);
 
@@ -268,7 +308,7 @@ export function AdminPage() {
 
     setStatusMessage(
       editingId
-        ? 'Updated successfully. Changes will reflect automatically across Android and Web.'
+        ? 'Updated successfully. Changes reflect automatically across Android and Web.'
         : 'Published successfully. Syncing to Android and Web.',
     );
     resetUpdateForm();
@@ -375,7 +415,359 @@ export function AdminPage() {
     }
   };
 
-  const pendingItems = updates.filter((u) => u.verification_status === 'pending_review');
+  // Ad Campaign CRUD helpers
+  const resetAdForm = () => {
+    setAdEditingId(null);
+    setAdTitle('');
+    setAdSponsorName('');
+    setAdSummary('');
+    setAdCtaLabel('Visit Website');
+    setAdDestinationUrl('');
+    setAdImageUrl('');
+    setAdPlacement('homepage_banner');
+    setAdBadgeLabel('Sponsored');
+    setAdStartDate('');
+    setAdEndDate('');
+    setAdIsActive(true);
+    setAdPriority(10);
+  };
+
+  const populateAdEdit = (camp: SponsoredCampaign) => {
+    setAdEditingId(camp.id);
+    setAdTitle(camp.title);
+    setAdSponsorName(camp.sponsorName);
+    setAdSummary(camp.summary);
+    setAdCtaLabel(camp.ctaLabel);
+    setAdDestinationUrl(camp.destinationUrl);
+    setAdImageUrl(camp.imageUrl ?? '');
+    setAdPlacement(camp.placement);
+    setAdBadgeLabel(camp.badgeLabel);
+    setAdStartDate(camp.startDate ?? '');
+    setAdEndDate(camp.endDate ?? '');
+    setAdIsActive(camp.isActive);
+    setAdPriority(camp.priority);
+  };
+
+  const handleSaveCampaign = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!adTitle.trim() || !adSponsorName.trim() || !adDestinationUrl.trim()) {
+      setStatusMessage('Campaign title, sponsor name, and destination URL are required.');
+      return;
+    }
+
+    if (!supabase) {
+      const next: SponsoredCampaign[] = adEditingId
+        ? campaigns.map((c) =>
+            c.id === adEditingId
+              ? {
+                  ...c,
+                  title: adTitle.trim(),
+                  sponsorName: adSponsorName.trim(),
+                  summary: adSummary.trim(),
+                  ctaLabel: adCtaLabel.trim() || 'Visit Website',
+                  destinationUrl: adDestinationUrl.trim(),
+                  imageUrl: adImageUrl.trim() || null,
+                  placement: adPlacement,
+                  badgeLabel: adBadgeLabel,
+                  startDate: adStartDate || null,
+                  endDate: adEndDate || null,
+                  isActive: adIsActive,
+                  priority: Number(adPriority) || 10,
+                }
+              : c,
+          )
+        : [
+            {
+              id: `local_ad_${Date.now()}`,
+              title: adTitle.trim(),
+              sponsorName: adSponsorName.trim(),
+              summary: adSummary.trim(),
+              ctaLabel: adCtaLabel.trim() || 'Visit Website',
+              destinationUrl: adDestinationUrl.trim(),
+              imageUrl: adImageUrl.trim() || null,
+              placement: adPlacement,
+              badgeLabel: adBadgeLabel,
+              startDate: adStartDate || null,
+              endDate: adEndDate || null,
+              isActive: adIsActive,
+              priority: Number(adPriority) || 10,
+              createdAt: new Date().toISOString(),
+            },
+            ...campaigns,
+          ];
+      saveLocalPreviewCampaigns(next);
+      setCampaigns(next);
+      setStatusMessage('Campaign saved to browser preview storage (connect Supabase for multi-device publishing).');
+      resetAdForm();
+      return;
+    }
+
+    const row = {
+      title: adTitle.trim(),
+      sponsor_name: adSponsorName.trim(),
+      summary: adSummary.trim(),
+      cta_label: adCtaLabel.trim() || 'Visit Website',
+      destination_url: adDestinationUrl.trim(),
+      image_url: adImageUrl.trim() || null,
+      placement: adPlacement,
+      badge_label: adBadgeLabel,
+      start_date: adStartDate || null,
+      end_date: adEndDate || null,
+      is_active: adIsActive,
+      priority: Number(adPriority) || 10,
+      updated_at: new Date().toISOString(),
+    };
+
+    const { error } = adEditingId
+      ? await supabase.from(SUPABASE_TABLES.SPONSORED_CAMPAIGNS).update(row).eq('id', adEditingId)
+      : await supabase.from(SUPABASE_TABLES.SPONSORED_CAMPAIGNS).insert(row);
+
+    if (error) {
+      setStatusMessage(`Campaign error: ${error.message}`);
+      return;
+    }
+    setStatusMessage(adEditingId ? 'Campaign updated cleanly.' : 'Sponsored campaign published.');
+    resetAdForm();
+    void loadAdminData();
+  };
+
+  const handleToggleCampaignActive = async (camp: SponsoredCampaign) => {
+    if (!supabase) {
+      const next = campaigns.map((c) => (c.id === camp.id ? { ...c, isActive: !c.isActive } : c));
+      saveLocalPreviewCampaigns(next);
+      setCampaigns(next);
+      return;
+    }
+    await supabase
+      .from(SUPABASE_TABLES.SPONSORED_CAMPAIGNS)
+      .update({ is_active: !camp.isActive, updated_at: new Date().toISOString() })
+      .eq('id', camp.id);
+    void loadAdminData();
+  };
+
+  const handleDeleteCampaign = async (id: string) => {
+    if (!supabase) {
+      const next = campaigns.filter((c) => c.id !== id);
+      saveLocalPreviewCampaigns(next);
+      setCampaigns(next);
+      return;
+    }
+    await supabase.from(SUPABASE_TABLES.SPONSORED_CAMPAIGNS).delete().eq('id', id);
+    void loadAdminData();
+  };
+
+  const pendingItems = useMemo(
+    () => updates.filter((u) => u.verification_status === 'pending_review'),
+    [updates],
+  );
+  const expiredItems = useMemo(
+    () => updates.filter((u) => u.verification_status === 'expired'),
+    [updates],
+  );
+  const filteredUpdates = useMemo(() => {
+    if (updateFilter === 'expired') return expiredItems;
+    if (updateFilter === 'active') return updates.filter((u) => u.verification_status !== 'expired');
+    return updates;
+  }, [updates, expiredItems, updateFilter]);
+
+  const lastSuccessfulLog = useMemo(
+    () => logs.find((l) => l.status === 'success' || l.status === 'partial_error') ?? null,
+    [logs],
+  );
+  const sourceErrors = useMemo(() => sources.filter((s) => Boolean(s.last_error)), [sources]);
+
+  const renderCampaignFormSection = () => (
+    <div style={{ display: 'grid', gap: 24 }}>
+      <div className="card" style={{ padding: 24 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 14 }}>
+          <div>
+            <h2 style={{ fontSize: '1.25rem' }}>
+              {adEditingId ? 'Edit Sponsored Campaign' : 'Create Sponsored / Ad Campaign'}
+            </h2>
+            <p className="card-text">
+              Every placement displays an honest <strong>Sponsored</strong> or <strong>Advertisement</strong> label with start/end scheduling.
+            </p>
+          </div>
+          {!supabase && (
+            <span className="badge badge-gold">Local Browser Preview Mode</span>
+          )}
+        </div>
+
+        <form onSubmit={(e) => void handleSaveCampaign(e)} className="grid-2" style={{ gap: 14 }}>
+          <div>
+            <label style={{ display: 'block', fontWeight: 600, fontSize: '0.84rem', marginBottom: 4 }}>Campaign Headline</label>
+            <input
+              className="search-input"
+              style={{ paddingLeft: 12 }}
+              placeholder="e.g. Admissions Open — Fall Semester"
+              value={adTitle}
+              onChange={(e) => setAdTitle(e.target.value)}
+              required
+            />
+          </div>
+          <div>
+            <label style={{ display: 'block', fontWeight: 600, fontSize: '0.84rem', marginBottom: 4 }}>Sponsor / Business Name</label>
+            <input
+              className="search-input"
+              style={{ paddingLeft: 12 }}
+              placeholder="e.g. Quetta Partner Organization"
+              value={adSponsorName}
+              onChange={(e) => setAdSponsorName(e.target.value)}
+              required
+            />
+          </div>
+          <div style={{ gridColumn: '1 / -1' }}>
+            <label style={{ display: 'block', fontWeight: 600, fontSize: '0.84rem', marginBottom: 4 }}>Summary Copy</label>
+            <textarea
+              className="search-input"
+              style={{ padding: 12, minHeight: 70 }}
+              placeholder="Concise description shown on the sponsored banner…"
+              value={adSummary}
+              onChange={(e) => setAdSummary(e.target.value)}
+              required
+            />
+          </div>
+          <div>
+            <label style={{ display: 'block', fontWeight: 600, fontSize: '0.84rem', marginBottom: 4 }}>Placement Slot</label>
+            <select
+              className="search-input"
+              style={{ paddingLeft: 12 }}
+              value={adPlacement}
+              onChange={(e) => setAdPlacement(e.target.value as AdPlacement)}
+            >
+              {Object.entries(AD_PLACEMENT_LABELS).map(([key, label]) => (
+                <option key={key} value={key}>{label}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label style={{ display: 'block', fontWeight: 600, fontSize: '0.84rem', marginBottom: 4 }}>Disclosure Label</label>
+            <select
+              className="search-input"
+              style={{ paddingLeft: 12 }}
+              value={adBadgeLabel}
+              onChange={(e) => setAdBadgeLabel(e.target.value as AdBadgeLabel)}
+            >
+              <option value="Sponsored">Sponsored</option>
+              <option value="Advertisement">Advertisement</option>
+            </select>
+          </div>
+          <div>
+            <label style={{ display: 'block', fontWeight: 600, fontSize: '0.84rem', marginBottom: 4 }}>Destination URL (https:// or /route)</label>
+            <input
+              className="search-input"
+              style={{ paddingLeft: 12 }}
+              placeholder="https://example.pk"
+              value={adDestinationUrl}
+              onChange={(e) => setAdDestinationUrl(e.target.value)}
+              required
+            />
+          </div>
+          <div>
+            <label style={{ display: 'block', fontWeight: 600, fontSize: '0.84rem', marginBottom: 4 }}>CTA Button Label</label>
+            <input
+              className="search-input"
+              style={{ paddingLeft: 12 }}
+              value={adCtaLabel}
+              onChange={(e) => setAdCtaLabel(e.target.value)}
+            />
+          </div>
+          <div>
+            <label style={{ display: 'block', fontWeight: 600, fontSize: '0.84rem', marginBottom: 4 }}>Image URL (Optional)</label>
+            <input
+              className="search-input"
+              style={{ paddingLeft: 12 }}
+              placeholder="/images/explore-bazaar.jpg"
+              value={adImageUrl}
+              onChange={(e) => setAdImageUrl(e.target.value)}
+            />
+          </div>
+          <div>
+            <label style={{ display: 'block', fontWeight: 600, fontSize: '0.84rem', marginBottom: 4 }}>Schedule Start / End Dates</label>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <input type="date" className="search-input" style={{ paddingLeft: 10 }} value={adStartDate} onChange={(e) => setAdStartDate(e.target.value)} />
+              <input type="date" className="search-input" style={{ paddingLeft: 10 }} value={adEndDate} onChange={(e) => setAdEndDate(e.target.value)} />
+            </div>
+          </div>
+          <div>
+            <label style={{ display: 'block', fontWeight: 600, fontSize: '0.84rem', marginBottom: 4 }}>Priority (Higher Shows First)</label>
+            <input type="number" className="search-input" style={{ paddingLeft: 12 }} value={adPriority} onChange={(e) => setAdPriority(Number(e.target.value) || 10)} />
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center' }}>
+            <label style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }}>
+              <input type="checkbox" checked={adIsActive} onChange={(e) => setAdIsActive(e.target.checked)} />
+              Activate immediately
+            </label>
+          </div>
+          <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 10 }}>
+            <button type="submit" className="btn btn-primary">
+              <Megaphone size={16} /> {adEditingId ? 'Save Campaign' : 'Create Campaign'}
+            </button>
+            {adEditingId && (
+              <button type="button" className="btn btn-outline" onClick={resetAdForm}>
+                Cancel Edit
+              </button>
+            )}
+          </div>
+        </form>
+      </div>
+
+      <div className="card" style={{ padding: 24 }}>
+        <h2 style={{ fontSize: '1.2rem', marginBottom: 14 }}>Configured Campaigns ({campaigns.length})</h2>
+        {campaigns.length === 0 ? (
+          <p className="card-text">No sponsored campaigns configured yet. Slots display an honest partner-ready callout with zero fake ads.</p>
+        ) : (
+          <div style={{ display: 'grid', gap: 12 }}>
+            {campaigns.map((camp) => (
+              <div
+                key={camp.id}
+                style={{
+                  padding: 14,
+                  borderRadius: 14,
+                  border: '1px solid var(--border-subtle)',
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  justifyContent: 'space-between',
+                  gap: 12,
+                  alignItems: 'center',
+                }}
+              >
+                <div style={{ maxWidth: 640 }}>
+                  <div className="card-meta-row" style={{ marginBottom: 4 }}>
+                    <span className="ad-badge-sponsored">{camp.badgeLabel}</span>
+                    <span className="badge badge-navy">{AD_PLACEMENT_LABELS[camp.placement]}</span>
+                    <span className={`badge ${camp.isActive ? 'badge-verified' : 'badge-sample'}`}>
+                      {camp.isActive ? 'Active' : 'Paused'}
+                    </span>
+                  </div>
+                  <div style={{ fontWeight: 700 }}>{camp.title} — {camp.sponsorName}</div>
+                  <div style={{ fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
+                    {camp.destinationUrl} · {camp.startDate || 'Immediate'} → {camp.endDate || 'Open-ended'}
+                  </div>
+                </div>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <button type="button" className="btn btn-outline" onClick={() => void handleToggleCampaignActive(camp)}>
+                    {camp.isActive ? 'Deactivate' : 'Activate'}
+                  </button>
+                  <button type="button" className="btn btn-outline" onClick={() => populateAdEdit(camp)}>
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    aria-label="Delete campaign"
+                    onClick={() => void handleDeleteCampaign(camp.id)}
+                  >
+                    <Trash2 size={16} color="var(--crimson)" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
 
   return (
     <>
@@ -384,9 +776,9 @@ export function AdminPage() {
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 16, alignItems: 'center' }}>
             <div>
               <span className="section-eyebrow">Operations Console</span>
-              <h1 className="section-title">Admin &amp; AI Automation Dashboard</h1>
+              <h1 className="section-title">Admin, Ads &amp; AI Automation Dashboard</h1>
               <p className="section-desc">
-                Publish/edit shared Android &amp; Web updates, review AI-discovered items, manage trusted sources, and inspect Edge Function logs.
+                Publish/edit shared Android &amp; Web updates, review AI discoveries, inspect per-source sync logs, and manage sponsored placements.
               </p>
             </div>
             {userId && (
@@ -401,25 +793,33 @@ export function AdminPage() {
       <section className="section">
         <div className="container" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
           {!supabaseCfg.isConfigured ? (
-            <div className="card" style={{ padding: 28 }}>
-              <div className="banner banner-info" style={{ marginBottom: 18 }}>
-                <Database size={20} style={{ flexShrink: 0 }} />
-                <div>
-                  <strong>Supabase Environment Variables Required</strong>
-                  <p style={{ fontSize: '0.88rem', marginTop: 4 }}>
-                    Admin authentication, database writes, and the server-side AI collector operate through your Supabase project. Set <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code> (see <code>/supabase/README.md</code>) and run the SQL migrations in <code>/supabase/migrations/</code> to activate live cloud controls.
-                  </p>
+            <>
+              <div className="card" style={{ padding: 28 }}>
+                <div className="banner banner-info" style={{ marginBottom: 18 }}>
+                  <Database size={20} style={{ flexShrink: 0 }} />
+                  <div>
+                    <strong>Supabase Backend &amp; AI Automation Not Connected Yet</strong>
+                    <p style={{ fontSize: '0.88rem', marginTop: 4 }}>
+                      Automatic background news/job collection, multi-device syncing, and database writes require configuring <code>VITE_SUPABASE_URL</code>, <code>VITE_SUPABASE_ANON_KEY</code>, applying SQL migrations in <code>/supabase/migrations/</code>, and setting server-side <code>GEMINI_API_KEY</code> on the <code>ai-collector</code> Edge Function.
+                    </p>
+                  </div>
                 </div>
+                <h2 style={{ fontSize: '1.2rem', marginBottom: 8 }}>Activation Checklist</h2>
+                <ol style={{ paddingLeft: 20, color: 'var(--ink-secondary)', display: 'grid', gap: 8 }}>
+                  <li>Create a Supabase project and apply <code>202612130001_digital_quetta_schema.sql</code>, <code>202612130002_pg_cron_schedule.sql</code>, and <code>202612130003_ads_and_expanded_sources.sql</code>.</li>
+                  <li>Seed real Quetta data via <code>supabase/seed.sql</code>.</li>
+                  <li>Deploy Edge Function <code>ai-collector</code> with server-side <code>GEMINI_API_KEY</code> and <code>CRON_SECRET</code> secrets.</li>
+                  <li>Sign up an account in Supabase Auth and set <code>role = &apos;admin&apos;</code> in <code>public.profiles</code>.</li>
+                  <li>Configure <code>VITE_SUPABASE_URL</code> &amp; <code>VITE_SUPABASE_ANON_KEY</code> in Cloudflare Pages / <code>web/.env.local</code>, and matching Secrets in Android.</li>
+                </ol>
               </div>
-              <h2 style={{ fontSize: '1.2rem', marginBottom: 8 }}>Activation Checklist</h2>
-              <ol style={{ paddingLeft: 20, color: 'var(--ink-secondary)', display: 'grid', gap: 8 }}>
-                <li>Create a Supabase project and apply <code>supabase/migrations/202612130001_digital_quetta_schema.sql</code> and <code>202612130002_pg_cron_schedule.sql</code>.</li>
-                <li>Seed real Quetta data via <code>supabase/seed.sql</code>.</li>
-                <li>Deploy Edge Function <code>ai-collector</code> with server-side <code>GEMINI_API_KEY</code> and <code>CRON_SECRET</code> secrets.</li>
-                <li>Sign up an account in Supabase Auth and set <code>role = &apos;admin&apos;</code> in <code>public.profiles</code>.</li>
-                <li>Configure <code>VITE_SUPABASE_URL</code> &amp; <code>VITE_SUPABASE_ANON_KEY</code> in Cloudflare Pages / <code>web/.env.local</code>, and matching <code>SUPABASE_URL</code> &amp; <code>SUPABASE_ANON_KEY</code> in Android Secrets.</li>
-              </ol>
-            </div>
+              {statusMessage && (
+                <div className="banner banner-info">
+                  <span style={{ fontSize: '0.9rem' }}>{statusMessage}</span>
+                </div>
+              )}
+              {renderCampaignFormSection()}
+            </>
           ) : !userId ? (
             <div className="card" style={{ maxWidth: 480, marginInline: 'auto', width: '100%', padding: 28 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
@@ -485,6 +885,46 @@ export function AdminPage() {
             </div>
           ) : (
             <>
+              {/* Live Telemetry & Operational Warnings */}
+              <div className="grid-4">
+                <div className="card" style={{ padding: 16 }}>
+                  <div style={{ fontSize: '0.74rem', fontWeight: 700, color: 'var(--ink-muted)' }}>LAST SUCCESSFUL COLLECTION</div>
+                  <div style={{ fontWeight: 700, color: 'var(--navy-deep)', marginTop: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <Clock size={16} />
+                    {lastSuccessfulLog
+                      ? lastSuccessfulLog.started_at.slice(0, 16).replace('T', ' ')
+                      : 'No successful run yet'}
+                  </div>
+                </div>
+                <div className="card" style={{ padding: 16 }}>
+                  <div style={{ fontSize: '0.74rem', fontWeight: 700, color: 'var(--ink-muted)' }}>PENDING REVIEW / EXPIRED</div>
+                  <div style={{ fontWeight: 700, color: 'var(--navy-deep)', marginTop: 4 }}>
+                    {pendingItems.length} Pending · {expiredItems.length} Expired
+                  </div>
+                </div>
+                <div className="card" style={{ padding: 16 }}>
+                  <div style={{ fontSize: '0.74rem', fontWeight: 700, color: 'var(--ink-muted)' }}>TRUSTED SOURCES STATUS</div>
+                  <div style={{ fontWeight: 700, color: sourceErrors.length > 0 ? 'var(--crimson)' : 'var(--emerald)', marginTop: 4 }}>
+                    {sources.length} Configured · {sourceErrors.length} With Errors
+                  </div>
+                </div>
+                <div className="card" style={{ padding: 16 }}>
+                  <div style={{ fontSize: '0.74rem', fontWeight: 700, color: 'var(--ink-muted)' }}>SPONSORED CAMPAIGNS</div>
+                  <div style={{ fontWeight: 700, color: 'var(--navy-deep)', marginTop: 4 }}>
+                    {campaigns.filter((c) => c.isActive).length} Active / {campaigns.length} Total
+                  </div>
+                </div>
+              </div>
+
+              {!lastSuccessfulLog && (
+                <div className="banner banner-urgent">
+                  <AlertTriangle size={18} style={{ flexShrink: 0, marginTop: 2 }} />
+                  <div style={{ fontSize: '0.88rem' }}>
+                    <strong>AI Collector Has Not Completed a Live Run Yet:</strong> Trigger a manual run in the AI Automation tab and inspect Edge Function logs if <code>GEMINI_API_KEY</code> or <code>pg_cron</code> is not configured.
+                  </div>
+                </div>
+              )}
+
               {statusMessage && (
                 <div className="banner banner-info">
                   <span style={{ fontSize: '0.9rem' }}>{statusMessage}</span>
@@ -497,7 +937,7 @@ export function AdminPage() {
                   className={`chip ${activeTab === 'updates' ? 'active' : ''}`}
                   onClick={() => setActiveTab('updates')}
                 >
-                  Updates &amp; Review Queue ({pendingItems.length} Pending / {updates.length} Total)
+                  Updates &amp; Archive ({updates.length})
                 </button>
                 <button
                   type="button"
@@ -511,7 +951,14 @@ export function AdminPage() {
                   className={`chip ${activeTab === 'automation' ? 'active' : ''}`}
                   onClick={() => setActiveTab('automation')}
                 >
-                  AI Automation &amp; Run Logs ({logs.length})
+                  AI Automation &amp; Logs ({logs.length})
+                </button>
+                <button
+                  type="button"
+                  className={`chip ${activeTab === 'ads' ? 'active' : ''}`}
+                  onClick={() => setActiveTab('ads')}
+                >
+                  <Megaphone size={14} /> Ad Campaigns ({campaigns.length})
                 </button>
                 <button
                   type="button"
@@ -520,7 +967,7 @@ export function AdminPage() {
                   disabled={busy}
                   style={{ marginLeft: 'auto' }}
                 >
-                  <RefreshCw size={15} /> Refresh
+                  <RefreshCw size={15} /> Manual Refresh
                 </button>
               </div>
 
@@ -732,11 +1179,24 @@ export function AdminPage() {
                     </form>
                   </div>
 
-                  {/* All Managed Updates */}
+                  {/* All Managed Updates with Active vs Expired filter */}
                   <div className="card" style={{ padding: 24 }}>
-                    <h2 style={{ fontSize: '1.25rem', marginBottom: 14 }}>All Updates ({updates.length})</h2>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 14 }}>
+                      <h2 style={{ fontSize: '1.25rem' }}>Managed Updates ({filteredUpdates.length})</h2>
+                      <div style={{ display: 'flex', gap: 8 }}>
+                        <button type="button" className={`chip ${updateFilter === 'all' ? 'active' : ''}`} onClick={() => setUpdateFilter('all')}>
+                          All ({updates.length})
+                        </button>
+                        <button type="button" className={`chip ${updateFilter === 'active' ? 'active' : ''}`} onClick={() => setUpdateFilter('active')}>
+                          Active
+                        </button>
+                        <button type="button" className={`chip ${updateFilter === 'expired' ? 'active' : ''}`} onClick={() => setUpdateFilter('expired')}>
+                          Expired ({expiredItems.length})
+                        </button>
+                      </div>
+                    </div>
                     <div style={{ display: 'grid', gap: 12 }}>
-                      {updates.map((row) => (
+                      {filteredUpdates.map((row) => (
                         <div
                           key={row.id}
                           style={{
@@ -868,7 +1328,12 @@ export function AdminPage() {
                   </div>
 
                   <div className="card" style={{ padding: 24 }}>
-                    <h2 style={{ fontSize: '1.25rem', marginBottom: 14 }}>Configured Trusted Sources ({sources.length})</h2>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 14 }}>
+                      <h2 style={{ fontSize: '1.25rem' }}>Configured Trusted Sources ({sources.length})</h2>
+                      <button type="button" className="btn btn-primary" onClick={() => void handleRunCollectorNow()} disabled={busy}>
+                        <RefreshCw size={15} /> Poll All Sources Now
+                      </button>
+                    </div>
                     <div style={{ display: 'grid', gap: 12 }}>
                       {sources.map((src) => (
                         <div
@@ -888,7 +1353,11 @@ export function AdminPage() {
                             <div className="card-meta-row" style={{ marginBottom: 4 }}>
                               <span className="badge badge-navy">{src.default_kind}</span>
                               <span className="badge badge-navy">{src.source_type}</span>
-                              {src.last_status && <span className="badge badge-verified">{src.last_status}</span>}
+                              {src.last_status && (
+                                <span className={`badge ${src.last_error ? 'badge-urgent' : 'badge-verified'}`}>
+                                  {src.last_status}
+                                </span>
+                              )}
                             </div>
                             <div style={{ fontWeight: 700 }}>{src.name}</div>
                             <div style={{ fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
@@ -896,7 +1365,7 @@ export function AdminPage() {
                             </div>
                             {src.last_error && (
                               <div style={{ fontSize: '0.8rem', color: 'var(--crimson)', marginTop: 4 }}>
-                                Error: {src.last_error}
+                                Source Error: {src.last_error}
                               </div>
                             )}
                           </div>
@@ -1028,6 +1497,8 @@ export function AdminPage() {
                   </div>
                 </div>
               )}
+
+              {activeTab === 'ads' && renderCampaignFormSection()}
             </>
           )}
         </div>

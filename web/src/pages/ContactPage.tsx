@@ -6,8 +6,30 @@ import { usePageMeta } from '../hooks/usePageMeta';
 
 export function ContactPage() {
   usePageMeta(
-    'Contact — Digital Quetta | Chat with Founder Harsh Sanam',
-    'Have News, Ideas or Suggestions? Send breaking news, job announcements, education updates, Lost & Found notices, business listings, or partnership inquiries via WhatsApp.',
+    'Contact Digital Quetta — Submit News, Jobs & Business Updates',
+    'Send Quetta news tips, job announcements, university updates, Lost & Found notices, local business requests, or partnerships directly on WhatsApp (+923161034858).',
+    {
+      path: '/contact',
+      keywords: [
+        'Contact Digital Quetta',
+        'Submit Quetta news',
+        'Quetta WhatsApp news desk',
+        'Harsh Sanam contact',
+      ],
+      ogImage: '/images/quetta-hero.jpg',
+      ogImageAlt: 'Quetta valley view — Digital Quetta Citizen Contact Desk',
+      breadcrumbs: [
+        { name: 'Home', path: '/' },
+        { name: 'Contact', path: '/contact' },
+      ],
+      jsonLd: [
+        {
+          '@type': 'ContactPage',
+          name: 'Contact Digital Quetta',
+          description: 'Civic desk for news tips, jobs, scholarships, business updates, and partnerships.',
+        },
+      ],
+    },
   );
 
   const [name, setName] = useState('');

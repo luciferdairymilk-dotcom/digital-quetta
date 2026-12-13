@@ -7,6 +7,8 @@ import {
   Calendar,
   Car,
   CloudSun,
+  Cpu,
+  Droplets,
   ExternalLink,
   Landmark,
   MapPin,
@@ -31,11 +33,11 @@ interface QuettaPulseSectionProps {
   onRefresh: () => void;
 }
 
-function getPulseCategoryIcon(category: QuettaPulseCategory) {
+export function getPulseCategoryIcon(category: QuettaPulseCategory) {
   switch (category) {
-    case 'Breaking News':
+    case 'News':
       return Newspaper;
-    case 'Government Announcements':
+    case 'Government Notices':
       return Landmark;
     case 'Jobs':
       return Briefcase;
@@ -43,18 +45,22 @@ function getPulseCategoryIcon(category: QuettaPulseCategory) {
       return School;
     case 'Scholarships':
       return Award;
-    case 'Traffic and Road Conditions':
+    case 'Traffic':
       return Car;
-    case 'Electricity and Water':
-      return Zap;
-    case 'Weather Alerts':
+    case 'Weather':
       return CloudSun;
-    case 'Emergency Updates':
-      return AlertTriangle;
+    case 'Electricity':
+      return Zap;
+    case 'Water':
+      return Droplets;
+    case 'Business':
+      return Store;
+    case 'Technology':
+      return Cpu;
     case 'Events':
       return Calendar;
-    case 'Business and Markets':
-      return Store;
+    case 'Emergency Alerts':
+      return AlertTriangle;
     case 'Community Reports':
       return Users;
     default:
@@ -78,12 +84,12 @@ export function QuettaPulseSection({ bundle, loading, onRefresh }: QuettaPulseSe
       <div className="container">
         <div className="section-header">
           <div>
-            <span className="section-eyebrow">Signature Civic Feed</span>
+            <span className="section-eyebrow">Signature Civic Wire</span>
             <h2 id="quetta-pulse-heading" className="section-title">
-              Quetta Pulse — Live City Intelligence
+              Quetta Pulse — Multi-Source City Intelligence
             </h2>
             <p className="section-desc">
-              Verified official announcements, BPSC/ASF jobs, BUITEMS/UoB admissions, BEEF/HEC scholarships, QESCO utilities, traffic routes, weather watches, and community reports organized automatically into 12 channels.
+              Verified bulletins across News, Jobs, Education, Scholarships, Government Notices, Traffic, Weather, Electricity, Water, Business, Technology, Events, and Emergency Alerts.
             </p>
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
@@ -93,15 +99,15 @@ export function QuettaPulseSection({ bundle, loading, onRefresh }: QuettaPulseSe
               onClick={onRefresh}
               disabled={loading}
             >
-              <RefreshCw size={15} /> {loading ? 'Syncing…' : 'Sync Feed'}
+              <RefreshCw size={15} /> {loading ? 'Syncing…' : 'Refresh Feed'}
             </button>
             <Link to="/news" className="btn btn-primary">
-              Full Civic Wire
+              All Sources &amp; Wire
             </Link>
           </div>
         </div>
 
-        {/* 12 Category Filter Pills (horizontal scroll on mobile, wrap on tablet/desktop) */}
+        {/* 14 Category Filter Pills */}
         <div className="chips-scroll-mobile" role="tablist" aria-label="Quetta Pulse categories">
           {QUETTA_PULSE_CATEGORIES.map((category) => {
             const Icon = getPulseCategoryIcon(category);
@@ -150,16 +156,16 @@ export function QuettaPulseSection({ bundle, loading, onRefresh }: QuettaPulseSe
         ) : filteredItems.length === 0 ? (
           <div className="card" style={{ padding: 32, textAlign: 'center', marginTop: 22 }}>
             <Megaphone size={28} color="var(--mountain-blue)" style={{ marginInline: 'auto', marginBottom: 10 }} />
-            <h3 className="card-title">No live updates under {selectedCategory} right now</h3>
+            <h3 className="card-title">No active updates under {selectedCategory} right now</h3>
             <p className="card-text" style={{ marginTop: 6, maxWidth: 480, marginInline: 'auto' }}>
-              Digital Quetta never fabricates announcements. Check back once the AI Collector syncs new notices or submit a verified update.
+              Digital Quetta never fabricates announcements. Check back once the AI Collector checks sources or submit a verified update.
             </p>
             <div style={{ marginTop: 14, display: 'flex', justifyContent: 'center', gap: 10, flexWrap: 'wrap' }}>
               <button type="button" className="btn btn-primary" onClick={() => setSelectedCategory('All')}>
-                View All Pulse Channels
+                View All Channels
               </button>
               <Link to="/contact" className="btn btn-outline">
-                Submit Community Tip
+                Submit Tip
               </Link>
             </div>
           </div>
@@ -172,9 +178,12 @@ export function QuettaPulseSection({ bundle, loading, onRefresh }: QuettaPulseSe
                   <div style={{ position: 'relative' }}>
                     <img
                       src={item.imageUrl}
-                      alt={item.title}
+                      alt={`${item.title} — ${item.pulseCategory} in ${item.location}`}
+                      width={1200}
+                      height={896}
                       className="card-img"
                       loading="lazy"
+                      decoding="async"
                       style={{ height: 164 }}
                     />
                     <span
@@ -224,8 +233,11 @@ export function QuettaPulseSection({ bundle, loading, onRefresh }: QuettaPulseSe
                         <MapPin size={13} /> {item.location}
                       </span>
                       <span>
-                        Source: <strong>{item.sourceName}</strong> ·{' '}
-                        {item.publishedAt ? `Published ${item.publishedAt}` : `Checked ${item.lastCheckedAt}`}
+                        Source: <strong>{item.sourceName}</strong>
+                      </span>
+                      <span>
+                        {item.publishedAt ? `Published ${item.publishedAt} · ` : ''}
+                        Last verified: {item.lastCheckedAt}
                       </span>
                     </div>
 
@@ -243,7 +255,7 @@ export function QuettaPulseSection({ bundle, loading, onRefresh }: QuettaPulseSe
                         rel="noopener noreferrer"
                         className="btn btn-primary"
                       >
-                        <ExternalLink size={14} /> Official Link
+                        <ExternalLink size={14} /> Official Source
                       </a>
                     </div>
                   </div>
@@ -263,14 +275,18 @@ export function QuettaPulseSection({ bundle, loading, onRefresh }: QuettaPulseSe
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <img
               src={activeItem.imageUrl}
-              alt={activeItem.title}
+              alt={`${activeItem.title} — ${activeItem.pulseCategory} update for ${activeItem.location}`}
+              width={1200}
+              height={896}
+              decoding="async"
               style={{ width: '100%', height: 220, objectFit: 'cover', borderRadius: 16 }}
             />
             <div className="card-meta-row">
               <span className="badge badge-navy">{activeItem.originType}</span>
               <VerificationBadge status={activeItem.verificationStatus} />
               <span style={{ fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
-                {activeItem.publishedAt ? `Published ${activeItem.publishedAt}` : `Checked ${activeItem.lastCheckedAt}`}
+                {activeItem.publishedAt ? `Published ${activeItem.publishedAt} · ` : ''}
+                Last verified {activeItem.lastCheckedAt}
               </span>
             </div>
             <h2 style={{ fontSize: '1.42rem' }}>{activeItem.title}</h2>
@@ -287,9 +303,13 @@ export function QuettaPulseSection({ bundle, loading, onRefresh }: QuettaPulseSe
                 rel="noopener noreferrer"
                 className="btn btn-primary"
               >
-                <ExternalLink size={16} /> Open Official Source
+                <ExternalLink size={16} /> Open Original Source
               </a>
-              <Link to={activeItem.targetRoute} className="btn btn-outline" onClick={() => setActiveItem(null)}>
+              <Link
+                to={activeItem.targetRoute}
+                className="btn btn-outline"
+                onClick={() => setActiveItem(null)}
+              >
                 Explore Full Section
               </Link>
             </div>

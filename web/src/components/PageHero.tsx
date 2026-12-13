@@ -25,7 +25,17 @@ export function PageHero({
     <section className={`page-hero ${hasPhoto ? 'page-hero-photo' : ''}`}>
       {hasPhoto && (
         <>
-          <img src={imageUrl} alt="" className="hero-bg-img" style={{ opacity: 0.28 }} />
+          <img
+            src={imageUrl}
+            alt=""
+            aria-hidden="true"
+            width={1376}
+            height={768}
+            fetchPriority="high"
+            decoding="async"
+            className="hero-bg-img"
+            style={{ opacity: 0.28 }}
+          />
           <div
             className="hero-scrim"
             aria-hidden="true"

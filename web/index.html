@@ -3,23 +3,123 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Digital Quetta — Your City. One Digital Platform.</title>
+    <title>Digital Quetta — Quetta News, Jobs, Education, Businesses &amp; City Guide</title>
     <meta
       name="description"
-      content="Digital Quetta connects citizens, businesses, healthcare, education, scholarships, careers, and live city updates across Quetta, Balochistan, Pakistan. Founded by Harsh Sanam."
+      content="Digital Quetta is the official civic platform for Quetta, Balochistan: live Quetta news, Quetta jobs (BPSC &amp; ASF), education, BEEF scholarships, local businesses, Rescue 1122 &amp; Quetta city guide."
+    />
+    <meta
+      name="keywords"
+      content="Digital Quetta, Quetta news, Quetta jobs, Quetta education, Quetta businesses, Quetta city guide, Balochistan, Hanna Lake, BUITEMS, BPSC, BEEF scholarships, Rescue 1122, Harsh Sanam"
+    />
+    <meta name="author" content="Harsh Sanam — Digital Quetta" />
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
     />
     <meta name="theme-color" content="#0A192F" />
-    <meta property="og:title" content="Digital Quetta — Quetta, Connected." />
+    <link rel="canonical" href="https://digitalquetta.pages.dev/" />
+
+    <!-- Open Graph -->
+    <meta property="og:site_name" content="Digital Quetta" />
+    <meta property="og:locale" content="en_PK" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://digitalquetta.pages.dev/" />
+    <meta property="og:title" content="Digital Quetta — Quetta News, Jobs, Education, Businesses &amp; City Guide" />
     <meta
       property="og:description"
-      content="Building a Connected Digital Future for Quetta. Live city pulse, jobs, scholarships, healthcare, universities, and local landmarks."
+      content="Building a Connected Digital Future for Quetta. Live city pulse, BPSC &amp; ASF jobs, BUITEMS &amp; UoB education, BEEF scholarships, Rescue 1122, businesses, and landmarks."
     />
-    <meta property="og:type" content="website" />
-    <meta property="og:image" content="/images/quetta-murdar.jpg" />
+    <meta property="og:image" content="https://digitalquetta.pages.dev/images/quetta-murdar.jpg" />
+    <meta property="og:image:width" content="1376" />
+    <meta property="og:image:height" content="768" />
+    <meta
+      property="og:image:alt"
+      content="Quetta city boulevards beneath Murdar and Chiltan mountain peaks at golden dusk"
+    />
+
+    <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Digital Quetta — Quetta, Connected." />
+    <meta
+      name="twitter:description"
+      content="Quetta news, jobs, universities, scholarships, healthcare, local businesses, and city guide on Digital Quetta."
+    />
+    <meta name="twitter:image" content="https://digitalquetta.pages.dev/images/quetta-murdar.jpg" />
+    <meta
+      name="twitter:image:alt"
+      content="Quetta city boulevards beneath Murdar and Chiltan mountain peaks at golden dusk"
+    />
+
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
     <link rel="preload" href="/fonts/manrope.ttf" as="font" type="font/ttf" crossorigin />
     <link rel="preload" href="/fonts/inter.ttf" as="font" type="font/ttf" crossorigin />
+
+    <!-- Structured Data: Organization & WebSite -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://digitalquetta.pages.dev/#organization",
+            "name": "Digital Quetta",
+            "alternateName": "Digital Quetta Platform",
+            "url": "https://digitalquetta.pages.dev",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://digitalquetta.pages.dev/images/quetta-murdar.jpg",
+              "width": 1376,
+              "height": 768
+            },
+            "description": "Android-first digital city platform connecting citizens, news, jobs, education, scholarships, healthcare, and local businesses in Quetta, Balochistan, Pakistan.",
+            "slogan": "Building a Connected Digital Future for Quetta.",
+            "founder": {
+              "@type": "Person",
+              "@id": "https://digitalquetta.pages.dev/founder#person",
+              "name": "Harsh Sanam",
+              "jobTitle": "Founder & Creator of Digital Quetta",
+              "url": "https://digitalquetta.pages.dev/founder"
+            },
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Quetta",
+              "addressRegion": "Balochistan",
+              "addressCountry": "PK"
+            },
+            "contactPoint": [
+              {
+                "@type": "ContactPoint",
+                "contactType": "Civic Tips & Partnerships",
+                "telephone": "+92-316-1034858",
+                "url": "https://wa.me/923161034858",
+                "availableLanguage": ["English", "Urdu"]
+              }
+            ],
+            "sameAs": ["https://wa.me/923161034858"]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://digitalquetta.pages.dev/#website",
+            "name": "Digital Quetta",
+            "url": "https://digitalquetta.pages.dev",
+            "inLanguage": ["en", "ur"],
+            "publisher": {
+              "@id": "https://digitalquetta.pages.dev/#organization"
+            },
+            "potentialAction": {
+              "@type": "SearchAction",
+              "target": {
+                "@type": "EntryPoint",
+                "urlTemplate": "https://digitalquetta.pages.dev/?q={search_term_string}"
+              },
+              "query-input": "required name=search_term_string"
+            }
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

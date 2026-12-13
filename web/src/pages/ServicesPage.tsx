@@ -18,8 +18,34 @@ import { SUPABASE_TABLES, getSupabaseConfig } from '../services/supabaseClient';
 
 export function ServicesPage() {
   usePageMeta(
-    'City Services & Shared Supabase Architecture — Digital Quetta',
-    'Unified portal for Healthcare, Education, Scholarships, Jobs, Local Businesses, Admin Dashboard, and Supabase AI automation.',
+    'Quetta City Services Directory & Digital Platform Architecture | Digital Quetta',
+    'Access all Quetta city services in one place: emergency hospitals, universities, scholarships, jobs, local businesses, and automated civic updates.',
+    {
+      path: '/services',
+      keywords: [
+        'Quetta city services',
+        'Digital Quetta services',
+        'Quetta online portal',
+        'Balochistan digital services',
+      ],
+      ogImage: '/images/quetta-murdar.jpg',
+      ogImageAlt: 'Digital Quetta city services platform overlooking Murdar mountain peaks',
+      breadcrumbs: [
+        { name: 'Home', path: '/' },
+        { name: 'City Services', path: '/services' },
+      ],
+      jsonLd: [
+        {
+          '@type': 'Service',
+          serviceType: 'Digital City Information & Civic Directory',
+          name: 'Digital Quetta Citizen Services Hub',
+          areaServed: {
+            '@type': 'City',
+            name: 'Quetta',
+          },
+        },
+      ],
+    },
   );
 
   const supabase = getSupabaseConfig();

@@ -52,7 +52,14 @@ export function AndroidShowcase() {
               </div>
 
               <div className="phone-hero-card">
-                <img src="/images/quetta-murdar.jpg" alt="Quetta boulevards beneath Murdar mountains" />
+                <img
+                  src="/images/quetta-murdar.jpg"
+                  alt="Digital Quetta Android app preview overlooking Quetta boulevards and Murdar mountains"
+                  width={1376}
+                  height={768}
+                  loading="lazy"
+                  decoding="async"
+                />
                 <div className="phone-hero-overlay">
                   <div style={{ fontSize: '0.66rem', color: '#FDE68A', fontWeight: 600 }}>Quetta, Balochistan</div>
                   <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '0.96rem' }}>

@@ -4,18 +4,45 @@ import { ExternalLink, MapPin, Phone } from 'lucide-react';
 import { DetailModal } from '../components/DetailModal';
 import { PageHero } from '../components/PageHero';
 import { VerificationBadge } from '../components/VerificationBadge';
+import { buildEducationSchemas } from '../config/seo';
 import { EDUCATION_CATEGORIES } from '../data/sampleCityData';
 import { useCityDirectory } from '../hooks/useCityDirectory';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { EducationCategory, EducationInstitution } from '../types/city';
 
 export function EducationPage() {
-  usePageMeta(
-    'Education Directory — BUITEMS, UoB, SBKWU & BUMHS | Digital Quetta',
-    'Verified universities, medical & women campuses, and admissions notices across Quetta, Balochistan.',
-  );
-
   const { bundle } = useCityDirectory();
+
+  usePageMeta(
+    'Quetta Education & Universities — BUITEMS, UoB, SBKWU & BUMHS | Digital Quetta',
+    'Explore Quetta education portals, admissions announcements, BUITEMS, University of Balochistan, SBKWU, and BUMHS campuses across Quetta.',
+    {
+      path: '/education',
+      keywords: [
+        'Quetta education',
+        'Quetta universities',
+        'BUITEMS admissions',
+        'University of Balochistan',
+        'SBKWU Quetta',
+        'BUMHS Quetta',
+        'Digital Quetta',
+      ],
+      ogImage: '/images/education-civic.jpg',
+      ogImageAlt: 'Quetta university campus surrounded by mountains and greenery',
+      breadcrumbs: [
+        { name: 'Home', path: '/' },
+        { name: 'Quetta Education', path: '/education' },
+      ],
+      jsonLd: [
+        {
+          '@type': 'CollectionPage',
+          name: 'Quetta Higher Education & Universities Directory',
+          description: 'Verified universities, medical colleges, and admissions bulletins in Quetta.',
+        },
+        ...buildEducationSchemas(bundle.institutions),
+      ],
+    },
+  );
   const [searchParams, setSearchParams] = useSearchParams();
   const [selectedCategory, setSelectedCategory] = useState<EducationCategory>('All');
   const [activeInst, setActiveInst] = useState<EducationInstitution | null>(null);
@@ -109,7 +136,15 @@ export function EducationPage() {
               <div className="grid-cards">
                 {filtered.map((inst) => (
                   <article key={inst.id} className="card card-interactive">
-                    <img src={inst.imageUrl} alt={inst.name} className="card-img" loading="lazy" />
+                    <img
+                      src={inst.imageUrl}
+                      alt={`${inst.name} campus in ${inst.address}, Quetta`}
+                      width={1200}
+                      height={896}
+                      className="card-img"
+                      loading="lazy"
+                      decoding="async"
+                    />
                     <div className="card-body">
                       <div className="card-meta-row">
                         <span className="badge badge-navy">{inst.category}</span>

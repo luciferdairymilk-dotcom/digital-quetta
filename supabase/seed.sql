@@ -5,14 +5,25 @@
 insert into public.trusted_sources (name, url, source_type, default_kind, default_category, auto_publish, enabled)
 values
   ('Balochistan Public Service Commission (BPSC)', 'https://www.bpsc.gob.pk/', 'portal', 'job', 'Government Jobs', true, true),
+  ('Federal Public Service Commission (FPSC)', 'https://www.fpsc.gov.pk/', 'portal', 'job', 'Federal / Forces', true, true),
+  ('National Job Portal (NJP Pakistan)', 'https://njp.gov.pk/', 'portal', 'job', 'Government Jobs', false, true),
   ('BUITEMS Official Admissions & Notices', 'https://www.buitms.edu.pk/', 'portal', 'education', 'Universities', true, true),
   ('University of Balochistan (UoB)', 'https://uob.edu.pk/', 'portal', 'education', 'Universities', true, true),
+  ('Sardar Bahadur Khan Women''s University (SBKWU)', 'https://www.sbkwu.edu.pk/', 'portal', 'education', 'Universities', true, true),
+  ('Bolan University of Medical & Health Sciences (BUMHS)', 'http://www.bumhs.edu.pk/', 'portal', 'education', 'Universities', true, true),
   ('Balochistan Education Endowment Fund (BEEF)', 'https://beef.org.pk/', 'portal', 'scholarship', 'Provincial Scholarships', true, true),
   ('HEC Scholarship Portal', 'https://scholarship.hec.gov.pk/', 'portal', 'scholarship', 'National Scholarships', true, true),
   ('Airports Security Force (ASF) Recruitment', 'https://joinasf.gov.pk/', 'portal', 'job', 'Federal / Forces', false, true),
-  ('Balochistan Police Portal', 'https://www.balochistanpolice.gov.pk/', 'portal', 'announcement', 'Public Safety', false, true),
-  ('QESCO Quetta Electric Supply', 'https://www.qesco.com.pk/', 'portal', 'announcement', 'Utilities', true, true),
-  ('Government of Balochistan', 'https://balochistan.gov.pk/', 'portal', 'announcement', 'Provincial Government', false, true)
+  ('Balochistan Police Portal', 'https://www.balochistanpolice.gov.pk/', 'portal', 'announcement', 'Emergency Alerts', false, true),
+  ('MERC 1122 Balochistan Emergency Response', 'https://erc1122.com.pk/', 'portal', 'announcement', 'Emergency Alerts', true, true),
+  ('PDMA Balochistan Disaster Management', 'https://pdma.gob.pk/', 'portal', 'announcement', 'Emergency Alerts', true, true),
+  ('QESCO Quetta Electric Supply', 'https://www.qesco.com.pk/', 'portal', 'announcement', 'Electricity', true, true),
+  ('Government of Balochistan', 'https://balochistan.gov.pk/', 'portal', 'announcement', 'Government Notices', false, true),
+  ('Pakistan Meteorological Department (PMD)', 'https://www.pmd.gov.pk/', 'portal', 'announcement', 'Weather', true, true),
+  ('National Highways & Motorway Police (NHMP)', 'https://nhmp.gov.pk/', 'portal', 'announcement', 'Traffic', true, true),
+  ('Dawn Pakistan News RSS', 'https://www.dawn.com/feeds/home', 'rss', 'news', 'News', false, true),
+  ('The Express Tribune Pakistan RSS', 'https://tribune.com.pk/feed/home', 'rss', 'news', 'News', false, true),
+  ('ProPakistani Tech & Business Feed', 'https://propakistani.pk/feed/', 'rss', 'news', 'Technology', false, true)
 on conflict (url) do nothing;
 
 insert into public.city_updates (

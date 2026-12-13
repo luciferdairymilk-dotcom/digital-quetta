@@ -1,32 +1,59 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Bookmark, Calendar, ExternalLink, Search } from 'lucide-react';
+import { Archive, Bookmark, Calendar, ChevronDown, ChevronUp, ExternalLink, Search, ShieldCheck } from 'lucide-react';
 import { DetailModal } from '../components/DetailModal';
 import { PageHero } from '../components/PageHero';
 import { VerificationBadge } from '../components/VerificationBadge';
-import { NEWS_CATEGORIES } from '../data/sampleCityData';
+import { buildNewsSchemas } from '../config/seo';
+import { NEWS_CATEGORIES, TRUSTED_SOURCE_DIRECTORY } from '../data/sampleCityData';
 import { useBookmarks } from '../hooks/useBookmarks';
 import { useCityDirectory } from '../hooks/useCityDirectory';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { CityUpdate } from '../types/city';
 
 export function NewsPage() {
-  usePageMeta(
-    'News & Civic Wire — Quetta City Bulletins | Digital Quetta',
-    'Verified local news, infrastructure projects, civic advisories, QESCO utilities, and official notices for Quetta and Balochistan.',
-  );
-
   const { bundle } = useCityDirectory();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const [selectedCategory, setSelectedCategory] = useState<string>('All');
-  const [query, setQuery] = useState('');
-  const [activeArticle, setActiveArticle] = useState<CityUpdate | null>(null);
-  const { savedIds, toggleSaved } = useBookmarks('dq_saved_news');
 
   const articles = useMemo(
     () => bundle.updates.filter((u) => u.kind === 'news' || u.kind === 'announcement'),
     [bundle.updates],
   );
+
+  usePageMeta(
+    'Quetta News & Official Announcements — Latest City Wire | Digital Quetta',
+    'Verified Quetta news, Balochistan government notices, CDWP infrastructure updates, QESCO electricity alerts, and civic bulletins on Digital Quetta.',
+    {
+      path: '/news',
+      keywords: [
+        'Quetta news',
+        'Quetta latest news',
+        'Balochistan announcements',
+        'QESCO Quetta',
+        'Digital Quetta news',
+      ],
+      ogImage: '/images/quetta-murdar.jpg',
+      ogImageAlt: 'Quetta city skyline at dusk — Digital Quetta civic news wire',
+      breadcrumbs: [
+        { name: 'Home', path: '/' },
+        { name: 'Quetta News', path: '/news' },
+      ],
+      jsonLd: [
+        {
+          '@type': 'CollectionPage',
+          name: 'Quetta News & Official Announcements',
+          description: 'Verified civic news, utility portals, and Balochistan announcements.',
+        },
+        ...buildNewsSchemas(articles),
+      ],
+    },
+  );
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const [query, setQuery] = useState('');
+  const [showExpired, setShowExpired] = useState(false);
+  const [showSources, setShowSources] = useState(false);
+  const [activeArticle, setActiveArticle] = useState<CityUpdate | null>(null);
+  const { savedIds, toggleSaved } = useBookmarks('dq_saved_news');
 
   const categories = useMemo(
     () => Array.from(new Set([...NEWS_CATEGORIES, ...articles.map((a) => a.category)])),
@@ -41,9 +68,17 @@ export function NewsPage() {
     }
   }, [searchParams, articles]);
 
+  const expiredCount = useMemo(
+    () => articles.filter((a) => a.verificationStatus === 'expired').length,
+    [articles],
+  );
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return articles.filter((article) => {
+      const archiveMatch = showExpired
+        ? article.verificationStatus === 'expired'
+        : article.verificationStatus !== 'expired';
       const catMatch = selectedCategory === 'All' || article.category === selectedCategory;
       const qMatch =
         !q ||
@@ -51,9 +86,9 @@ export function NewsPage() {
         article.summary.toLowerCase().includes(q) ||
         article.category.toLowerCase().includes(q) ||
         article.sourceName.toLowerCase().includes(q);
-      return catMatch && qMatch;
+      return archiveMatch && catMatch && qMatch;
     });
-  }, [articles, selectedCategory, query]);
+  }, [articles, selectedCategory, query, showExpired]);
 
   const featured = filtered.find((a) => a.isFeatured) ?? null;
   const rest = featured ? filtered.filter((a) => a.id !== featured.id) : filtered;
@@ -63,7 +98,7 @@ export function NewsPage() {
       <PageHero
         eyebrow="Civic Wire"
         title="News & Announcements"
-        description="Quetta infrastructure projects, QESCO utility portals, and Balochistan civic announcements with source attribution and timestamps."
+        description="Quetta infrastructure projects, QESCO utility portals, Balochistan notifications, and verified news RSS feeds with source attribution and timestamps."
         badgeText={bundle.dataSourceMode}
         imageUrl="/images/quetta-murdar.jpg"
       >
@@ -95,7 +130,66 @@ export function NewsPage() {
       </PageHero>
 
       <section className="section">
-        <div className="container" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
+        <div className="container" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+          {/* Trusted Sources & Archive Controls Bar */}
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'space-between', alignItems: 'center' }}>
+            <button
+              type="button"
+              className="btn btn-outline"
+              onClick={() => setShowSources((v) => !v)}
+            >
+              <ShieldCheck size={16} /> Trusted Official &amp; News Sources ({TRUSTED_SOURCE_DIRECTORY.length})
+              {showSources ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+            </button>
+
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className={`chip ${!showExpired ? 'active' : ''}`}
+                onClick={() => setShowExpired(false)}
+              >
+                Active Feed
+              </button>
+              <button
+                type="button"
+                className={`chip ${showExpired ? 'active' : ''}`}
+                onClick={() => setShowExpired(true)}
+              >
+                <Archive size={14} /> Expired Archive ({expiredCount})
+              </button>
+            </div>
+          </div>
+
+          {showSources && (
+            <div className="card" style={{ padding: 22, background: 'var(--mist-surface)' }}>
+              <h2 style={{ fontSize: '1.12rem', marginBottom: 6 }}>Configured Trusted Official &amp; Journalism Sources</h2>
+              <p className="card-text" style={{ marginBottom: 14 }}>
+                Every report links directly to its original source with verification status and check timestamps.
+              </p>
+              <div className="grid-3">
+                {TRUSTED_SOURCE_DIRECTORY.map((src) => (
+                  <a
+                    key={src.id}
+                    href={src.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="card card-interactive"
+                    style={{ padding: 14, gap: 4 }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                      <span className="badge badge-navy">{src.category}</span>
+                      <ExternalLink size={13} color="var(--mountain-blue)" />
+                    </div>
+                    <div style={{ fontWeight: 700, fontSize: '0.92rem', color: 'var(--navy-deep)', marginTop: 4 }}>
+                      {src.name}
+                    </div>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>{src.coverage}</div>
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+
           {filtered.length === 0 ? (
             <div className="card" style={{ padding: 32, textAlign: 'center' }}>
               <h3>No stories matched your filter</h3>
@@ -129,7 +223,11 @@ export function NewsPage() {
                   <div className="grid-2" style={{ gap: 0 }}>
                     <img
                       src={featured.imageUrl}
-                      alt={featured.title}
+                      alt={`${featured.title} — ${featured.sourceName} news report for Quetta`}
+                      width={1200}
+                      height={896}
+                      loading="lazy"
+                      decoding="async"
                       style={{ width: '100%', height: '100%', minHeight: 240, objectFit: 'cover' }}
                     />
                     <div className="card-body" style={{ padding: 28 }}>
@@ -157,7 +255,15 @@ export function NewsPage() {
                   const isSaved = savedIds.includes(article.id);
                   return (
                     <article key={article.id} className="card card-interactive">
-                      <img src={article.imageUrl} alt={article.title} className="card-img" loading="lazy" />
+                      <img
+                        src={article.imageUrl}
+                        alt={`${article.title} — ${article.category} update in Quetta`}
+                        width={1200}
+                        height={896}
+                        className="card-img"
+                        loading="lazy"
+                        decoding="async"
+                      />
                       <div className="card-body">
                         <div className="card-meta-row" style={{ justifyContent: 'space-between' }}>
                           <div className="card-meta-row">

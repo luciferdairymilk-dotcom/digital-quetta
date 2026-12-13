@@ -1,16 +1,132 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://digitalquetta.pages.dev/</loc><priority>1.0</priority></url>
-  <url><loc>https://digitalquetta.pages.dev/about</loc><priority>0.8</priority></url>
-  <url><loc>https://digitalquetta.pages.dev/explore</loc><priority>0.9</priority></url>
-  <url><loc>https://digitalquetta.pages.dev/news</loc><priority>0.9</priority></url>
-  <url><loc>https://digitalquetta.pages.dev/emergency</loc><priority>0.9</priority></url>
-  <url><loc>https://digitalquetta.pages.dev/education</loc><priority>0.8</priority></url>
-  <url><loc>https://digitalquetta.pages.dev/scholarships</loc><priority>0.8</priority></url>
-  <url><loc>https://digitalquetta.pages.dev/jobs</loc><priority>0.8</priority></url>
-  <url><loc>https://digitalquetta.pages.dev/businesses</loc><priority>0.8</priority></url>
-  <url><loc>https://digitalquetta.pages.dev/services</loc><priority>0.8</priority></url>
-  <url><loc>https://digitalquetta.pages.dev/contact</loc><priority>0.7</priority></url>
-  <url><loc>https://digitalquetta.pages.dev/founder</loc><priority>0.8</priority></url>
-  <url><loc>https://digitalquetta.pages.dev/get-app</loc><priority>0.9</priority></url>
+<urlset
+  xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+>
+  <url>
+    <loc>https://digitalquetta.pages.dev/</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://digitalquetta.pages.dev/images/quetta-murdar.jpg</image:loc>
+      <image:title>Digital Quetta — Murdar Mountains &amp; City Boulevards</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://digitalquetta.pages.dev/news</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://digitalquetta.pages.dev/images/quetta-murdar.jpg</image:loc>
+      <image:title>Quetta News &amp; Official Civic Announcements</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://digitalquetta.pages.dev/explore</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://digitalquetta.pages.dev/images/explore-hanna.jpg</image:loc>
+      <image:title>Hanna Lake — Quetta City Guide</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://digitalquetta.pages.dev/images/explore-ziarat.jpg</image:loc>
+      <image:title>Quaid-e-Azam Residency Ziarat &amp; Juniper Valley</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://digitalquetta.pages.dev/jobs</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://digitalquetta.pages.dev/images/explore-heritage.jpg</image:loc>
+      <image:title>Quetta Jobs &amp; Balochistan Public Service Recruitment</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://digitalquetta.pages.dev/education</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://digitalquetta.pages.dev/images/education-civic.jpg</image:loc>
+      <image:title>Quetta Universities &amp; Education Directory</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://digitalquetta.pages.dev/scholarships</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://digitalquetta.pages.dev/images/education-civic.jpg</image:loc>
+      <image:title>BEEF &amp; HEC Scholarships for Balochistan Students</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://digitalquetta.pages.dev/emergency</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://digitalquetta.pages.dev/images/quetta-hero.jpg</image:loc>
+      <image:title>Quetta 24/7 Emergency Services &amp; Hospitals</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://digitalquetta.pages.dev/businesses</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://digitalquetta.pages.dev/images/explore-bazaar.jpg</image:loc>
+      <image:title>Quetta Businesses, Hospitality &amp; Liaquat Bazaar</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://digitalquetta.pages.dev/services</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://digitalquetta.pages.dev/get-app</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://digitalquetta.pages.dev/about</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://digitalquetta.pages.dev/founder</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://digitalquetta.pages.dev/contact</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://digitalquetta.pages.dev/privacy</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://digitalquetta.pages.dev/terms</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
+  </url>
 </urlset>

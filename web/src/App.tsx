@@ -1,20 +1,41 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Layout } from './components/Layout';
-import { AboutPage } from './pages/AboutPage';
-import { AdminPage } from './pages/AdminPage';
-import { BusinessesPage } from './pages/BusinessesPage';
-import { ContactPage } from './pages/ContactPage';
-import { EducationPage } from './pages/EducationPage';
-import { EmergencyPage } from './pages/EmergencyPage';
-import { ExplorePage } from './pages/ExplorePage';
-import { FounderPage } from './pages/FounderPage';
-import { GetAppPage } from './pages/GetAppPage';
 import { HomePage } from './pages/HomePage';
-import { JobsPage } from './pages/JobsPage';
-import { NewsPage } from './pages/NewsPage';
-import { ScholarshipsPage } from './pages/ScholarshipsPage';
-import { ServicesPage } from './pages/ServicesPage';
+
+const AboutPage = lazy(() => import('./pages/AboutPage').then((m) => ({ default: m.AboutPage })));
+const AdminPage = lazy(() => import('./pages/AdminPage').then((m) => ({ default: m.AdminPage })));
+const BusinessesPage = lazy(() =>
+  import('./pages/BusinessesPage').then((m) => ({ default: m.BusinessesPage })),
+);
+const ContactPage = lazy(() =>
+  import('./pages/ContactPage').then((m) => ({ default: m.ContactPage })),
+);
+const EducationPage = lazy(() =>
+  import('./pages/EducationPage').then((m) => ({ default: m.EducationPage })),
+);
+const EmergencyPage = lazy(() =>
+  import('./pages/EmergencyPage').then((m) => ({ default: m.EmergencyPage })),
+);
+const ExplorePage = lazy(() =>
+  import('./pages/ExplorePage').then((m) => ({ default: m.ExplorePage })),
+);
+const FounderPage = lazy(() =>
+  import('./pages/FounderPage').then((m) => ({ default: m.FounderPage })),
+);
+const GetAppPage = lazy(() => import('./pages/GetAppPage').then((m) => ({ default: m.GetAppPage })));
+const JobsPage = lazy(() => import('./pages/JobsPage').then((m) => ({ default: m.JobsPage })));
+const NewsPage = lazy(() => import('./pages/NewsPage').then((m) => ({ default: m.NewsPage })));
+const PrivacyPolicyPage = lazy(() =>
+  import('./pages/PrivacyPolicyPage').then((m) => ({ default: m.PrivacyPolicyPage })),
+);
+const ScholarshipsPage = lazy(() =>
+  import('./pages/ScholarshipsPage').then((m) => ({ default: m.ScholarshipsPage })),
+);
+const ServicesPage = lazy(() =>
+  import('./pages/ServicesPage').then((m) => ({ default: m.ServicesPage })),
+);
+const TermsPage = lazy(() => import('./pages/TermsPage').then((m) => ({ default: m.TermsPage })));
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -24,28 +45,47 @@ function ScrollToTop() {
   return null;
 }
 
+function PageLoadingFallback() {
+  return (
+    <section className="section">
+      <div className="container">
+        <div className="card" style={{ padding: 28 }}>
+          <div className="skeleton-line" style={{ width: '32%', height: 14, marginBottom: 14 }} />
+          <div className="skeleton-line" style={{ width: '68%', height: 24, marginBottom: 12 }} />
+          <div className="skeleton-line" style={{ width: '92%', height: 14, marginBottom: 8 }} />
+          <div className="skeleton-line" style={{ width: '76%', height: 14 }} />
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function App() {
   return (
     <BrowserRouter>
       <ScrollToTop />
       <Layout>
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/about" element={<AboutPage />} />
-          <Route path="/explore" element={<ExplorePage />} />
-          <Route path="/news" element={<NewsPage />} />
-          <Route path="/emergency" element={<EmergencyPage />} />
-          <Route path="/education" element={<EducationPage />} />
-          <Route path="/scholarships" element={<ScholarshipsPage />} />
-          <Route path="/jobs" element={<JobsPage />} />
-          <Route path="/businesses" element={<BusinessesPage />} />
-          <Route path="/services" element={<ServicesPage />} />
-          <Route path="/contact" element={<ContactPage />} />
-          <Route path="/founder" element={<FounderPage />} />
-          <Route path="/get-app" element={<GetAppPage />} />
-          <Route path="/admin" element={<AdminPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <Suspense fallback={<PageLoadingFallback />}>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/explore" element={<ExplorePage />} />
+            <Route path="/news" element={<NewsPage />} />
+            <Route path="/emergency" element={<EmergencyPage />} />
+            <Route path="/education" element={<EducationPage />} />
+            <Route path="/scholarships" element={<ScholarshipsPage />} />
+            <Route path="/jobs" element={<JobsPage />} />
+            <Route path="/businesses" element={<BusinessesPage />} />
+            <Route path="/services" element={<ServicesPage />} />
+            <Route path="/contact" element={<ContactPage />} />
+            <Route path="/founder" element={<FounderPage />} />
+            <Route path="/get-app" element={<GetAppPage />} />
+            <Route path="/privacy" element={<PrivacyPolicyPage />} />
+            <Route path="/terms" element={<TermsPage />} />
+            <Route path="/admin" element={<AdminPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
       </Layout>
     </BrowserRouter>
   );

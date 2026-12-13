@@ -16,8 +16,30 @@ import { usePageMeta } from '../hooks/usePageMeta';
 
 export function AboutPage() {
   usePageMeta(
-    'About Digital Quetta — Founded by Harsh Sanam | Civic Mission & Architecture',
-    'Building a Connected Digital Future for Quetta. Learn how Digital Quetta, founded by Harsh Sanam, unites Android and web experiences for Quetta, Balochistan.',
+    'About Digital Quetta — Founded by Harsh Sanam | Vision & Civic Mission',
+    'Building a Connected Digital Future for Quetta. Learn how Digital Quetta, founded by Harsh Sanam, connects citizens, news, jobs, education, and businesses across Quetta.',
+    {
+      path: '/about',
+      keywords: [
+        'About Digital Quetta',
+        'Harsh Sanam',
+        'Quetta civic platform',
+        'Digital Balochistan',
+      ],
+      ogImage: '/images/explore-ziarat.jpg',
+      ogImageAlt: 'Quaid-e-Azam Residency surrounded by juniper forests near Quetta',
+      breadcrumbs: [
+        { name: 'Home', path: '/' },
+        { name: 'About Digital Quetta', path: '/about' },
+      ],
+      jsonLd: [
+        {
+          '@type': 'AboutPage',
+          name: 'About Digital Quetta',
+          description: 'Civic mission, verification policy, and multi-platform architecture for Quetta, Balochistan.',
+        },
+      ],
+    },
   );
 
   return (
@@ -35,6 +57,10 @@ export function AboutPage() {
             <img
               src="/images/explore-heritage.jpg"
               alt="Historic stone civic architecture and boulevard in Quetta"
+              width={1200}
+              height={896}
+              loading="lazy"
+              decoding="async"
               style={{ width: '100%', height: 320, objectFit: 'cover', borderRadius: 22 }}
             />
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>

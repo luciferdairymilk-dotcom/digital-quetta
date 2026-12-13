@@ -74,6 +74,37 @@ async function sha256Hex(input: string): Promise<string> {
     .join('');
 }
 
+function decodeXmlEntities(text: string): string {
+  return text
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'");
+}
+
+function extractRssText(rawXml: string): string {
+  const itemMatches = Array.from(rawXml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)).slice(0, 18);
+  if (itemMatches.length === 0) return stripHtmlToText(rawXml);
+
+  const lines: string[] = [];
+  for (const match of itemMatches) {
+    const block = match[1];
+    const title = decodeXmlEntities(block.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? '').trim();
+    const link = decodeXmlEntities(block.match(/<link\b[^>]*>([\s\S]*?)<\/link>/i)?.[1] ?? '').trim();
+    const pubDate = decodeXmlEntities(block.match(/<pubDate\b[^>]*>([\s\S]*?)<\/pubDate>/i)?.[1] ?? '').trim();
+    const desc = stripHtmlToText(
+      decodeXmlEntities(block.match(/<description\b[^>]*>([\s\S]*?)<\/description>/i)?.[1] ?? ''),
+    ).slice(0, 450);
+
+    if (title) {
+      lines.push(`ITEM: ${title} | DATE: ${pubDate || 'unknown'} | URL: ${link} | SUMMARY: ${desc}`);
+    }
+  }
+  return lines.join('\n').slice(0, 15000);
+}
+
 function stripHtmlToText(html: string): string {
   return html
     .replace(/<script[\s\S]*?<\/script>/gi, ' ')
@@ -81,7 +112,20 @@ function stripHtmlToText(html: string): string {
     .replace(/<[^>]+>/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
-    .slice(0, 14000);
+    .slice(0, 15000);
+}
+
+function normalizeUrlForHash(urlStr: string): string {
+  try {
+    const u = new URL(urlStr.trim());
+    u.hash = '';
+    for (const key of ['utm_source', 'utm_medium', 'utm_campaign', 'fbclid']) {
+      u.searchParams.delete(key);
+    }
+    return u.toString().replace(/\/+$/, '').toLowerCase();
+  } catch {
+    return urlStr.trim().toLowerCase();
+  }
 }
 
 async function analyzeSourceWithGemini(
@@ -94,12 +138,13 @@ You are the verification engine for Digital Quetta (Quetta, Balochistan, Pakista
 Analyze the following fetched content from "${source.name}" (${source.url}).
 
 STRICT RULES:
-1. Extract ONLY real announcements, news, jobs, admissions, or scholarships explicitly present in the text.
-2. NEVER invent vacancies, deadlines, phone numbers, or publication dates.
+1. Extract ONLY real announcements, news, jobs, admissions, scholarships, weather, traffic, electricity, water, business, technology, or emergency alerts explicitly present in the text.
+2. NEVER invent vacancies, deadlines, phone numbers, prices, or publication dates.
 3. If publication date or deadline is NOT clearly stated in the source text, return null for that field and set is_uncertain = true.
-4. Keep summaries clear, factual, and in simple English.
-5. Only include items relevant to Quetta, Balochistan, or federal opportunities open to Quetta residents.
-6. Return JSON array matching:
+4. Choose "category" cleanly from: News, Jobs, Education, Scholarships, Government Notices, Traffic, Weather, Electricity, Water, Business, Technology, Events, Emergency Alerts.
+5. Keep summaries clear, factual, and in concise international English.
+6. Only include items relevant to Quetta, Balochistan, or federal opportunities open to Quetta residents.
+7. Return JSON array matching:
    [{
      "title": string,
      "summary": string,
@@ -117,7 +162,7 @@ STRICT RULES:
      "is_uncertain": boolean,
      "is_expired": boolean
    }]
-Return [] if nothing actionable or new is clearly stated.
+Return [] if nothing actionable or relevant to Quetta/Balochistan is clearly stated.
 
 FETCHED SOURCE TEXT:
 ${rawContent}
@@ -248,33 +293,39 @@ Deno.serve(async (req) => {
 
       try {
         const res = await fetch(source.url, {
-          headers: { 'User-Agent': 'DigitalQuettaCollector/1.0 (+https://digitalquetta.pages.dev)' },
+          headers: { 'User-Agent': 'DigitalQuettaCollector/1.1 (+https://digitalquetta.pages.dev)' },
         });
         if (!res.ok) {
           throw new Error(`HTTP ${res.status}`);
         }
 
-        const rawHtml = await res.text();
-        const plainText = stripHtmlToText(rawHtml);
+        const rawPayload = await res.text();
+        const plainText =
+          source.source_type === 'rss' ? extractRssText(rawPayload) : stripHtmlToText(rawPayload);
         const extracted = await analyzeSourceWithGemini(geminiApiKey, source, plainText);
 
         for (const item of extracted) {
           const itemUrl = isSafePublicHttpUrl(item.source_url) ? item.source_url : source.url;
-          const sourceHash = await sha256Hex(`${item.title.trim().toLowerCase()}|${itemUrl}`);
+          const normalizedTitle = item.title.trim().toLowerCase().replace(/\s+/g, ' ');
+          const sourceHash = await sha256Hex(`${normalizedTitle}|${normalizeUrlForHash(itemUrl)}`);
           itemsDiscovered++;
+
+          const isPastDeadline =
+            Boolean(item.deadline_date) &&
+            new Date(`${item.deadline_date}T23:59:59Z`).getTime() < Date.now();
 
           const canAutoPublish =
             Boolean(settings?.auto_publish_trusted) &&
             source.auto_publish &&
             !item.is_uncertain &&
-            !item.is_expired;
+            !item.is_expired &&
+            !isPastDeadline;
 
-          const verificationStatus = item.is_expired
-            ? 'expired'
-            : canAutoPublish
-              ? 'verified'
-              : item.published_at === null
-                ? 'pending_review'
+          const verificationStatus =
+            item.is_expired || isPastDeadline
+              ? 'expired'
+              : canAutoPublish
+                ? 'verified'
                 : 'pending_review';
 
           const { error: upsertError } = await supabase.from('city_updates').upsert(

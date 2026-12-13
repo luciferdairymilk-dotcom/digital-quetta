@@ -59,17 +59,19 @@ export type BusinessCategory =
 
 export type QuettaPulseCategory =
   | 'All'
-  | 'Breaking News'
-  | 'Government Announcements'
+  | 'News'
   | 'Jobs'
   | 'Education'
   | 'Scholarships'
-  | 'Traffic and Road Conditions'
-  | 'Electricity and Water'
-  | 'Weather Alerts'
-  | 'Emergency Updates'
+  | 'Government Notices'
+  | 'Traffic'
+  | 'Weather'
+  | 'Electricity'
+  | 'Water'
+  | 'Business'
+  | 'Technology'
   | 'Events'
-  | 'Business and Markets'
+  | 'Emergency Alerts'
   | 'Community Reports';
 
 export type UpdateKind = 'news' | 'job' | 'education' | 'scholarship' | 'announcement';
@@ -303,3 +305,29 @@ export interface GlobalSearchResult {
   targetRoute: string;
   targetId: string;
 }
+
+export type AdPlacement =
+  | 'homepage_banner'
+  | 'news_jobs_banner'
+  | 'sponsored_business'
+  | 'footer_promo';
+
+export type AdBadgeLabel = 'Sponsored' | 'Advertisement';
+
+export interface SponsoredCampaign {
+  id: string;
+  title: string;
+  sponsorName: string;
+  summary: string;
+  ctaLabel: string;
+  destinationUrl: string;
+  imageUrl: string | null;
+  placement: AdPlacement;
+  badgeLabel: AdBadgeLabel;
+  startDate: string | null;
+  endDate: string | null;
+  isActive: boolean;
+  priority: number;
+  createdAt?: string;
+}
+

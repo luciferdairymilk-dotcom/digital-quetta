@@ -1,31 +1,65 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Award, Bookmark, Calendar, ExternalLink, MapPin, Search } from 'lucide-react';
+import { Archive, Award, Bookmark, Calendar, ExternalLink, MapPin, Search } from 'lucide-react';
 import { DetailModal } from '../components/DetailModal';
 import { PageHero } from '../components/PageHero';
 import { VerificationBadge } from '../components/VerificationBadge';
+import { toAbsoluteUrl } from '../config/seo';
 import { useBookmarks } from '../hooks/useBookmarks';
 import { useCityDirectory } from '../hooks/useCityDirectory';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { CityUpdate } from '../types/city';
 
 export function ScholarshipsPage() {
-  usePageMeta(
-    'Scholarships — Balochistan & HEC Financial Aid | Digital Quetta',
-    'Verified Balochistan (BEEF), HEC, and provincial merit & need scholarships for students in Quetta and across Balochistan.',
-  );
-
   const { bundle } = useCityDirectory();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const [selectedCategory, setSelectedCategory] = useState<string>('All');
-  const [query, setQuery] = useState('');
-  const [activeItem, setActiveItem] = useState<CityUpdate | null>(null);
-  const { savedIds, toggleSaved } = useBookmarks('dq_saved_scholarships');
 
   const scholarships = useMemo(
     () => bundle.updates.filter((u) => u.kind === 'scholarship'),
     [bundle.updates],
   );
+
+  usePageMeta(
+    'Quetta & Balochistan Scholarships — BEEF & HEC Grants | Digital Quetta',
+    'Verified Balochistan Education Endowment Fund (BEEF), HEC grants, and university scholarships for students in Quetta and Balochistan.',
+    {
+      path: '/scholarships',
+      keywords: [
+        'Quetta scholarships',
+        'Balochistan scholarships',
+        'BEEF scholarship Balochistan',
+        'HEC scholarship Quetta',
+        'Digital Quetta scholarships',
+      ],
+      ogImage: '/images/education-civic.jpg',
+      ogImageAlt: 'Quetta university campus — Digital Quetta Scholarships portal',
+      breadcrumbs: [
+        { name: 'Home', path: '/' },
+        { name: 'Scholarships', path: '/scholarships' },
+      ],
+      jsonLd: [
+        {
+          '@type': 'CollectionPage',
+          name: 'Quetta & Balochistan Student Scholarships',
+          description: 'Verified merit and need-based scholarships including BEEF and HEC portals.',
+          mainEntity: {
+            '@type': 'ItemList',
+            itemListElement: scholarships.slice(0, 10).map((item, idx) => ({
+              '@type': 'ListItem',
+              position: idx + 1,
+              name: item.title,
+              url: item.sourceUrl || toAbsoluteUrl(`/scholarships?item=${encodeURIComponent(item.id)}`),
+            })),
+          },
+        },
+      ],
+    },
+  );
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const [query, setQuery] = useState('');
+  const [showExpired, setShowExpired] = useState(false);
+  const [activeItem, setActiveItem] = useState<CityUpdate | null>(null);
+  const { savedIds, toggleSaved } = useBookmarks('dq_saved_scholarships');
 
   const categories = useMemo(
     () => ['All', ...Array.from(new Set(scholarships.map((s) => s.category)))],
@@ -40,9 +74,17 @@ export function ScholarshipsPage() {
     }
   }, [searchParams, scholarships]);
 
+  const expiredCount = useMemo(
+    () => scholarships.filter((s) => s.verificationStatus === 'expired').length,
+    [scholarships],
+  );
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return scholarships.filter((item) => {
+      const archiveMatch = showExpired
+        ? item.verificationStatus === 'expired'
+        : item.verificationStatus !== 'expired';
       const catMatch = selectedCategory === 'All' || item.category === selectedCategory;
       const qMatch =
         !q ||
@@ -50,9 +92,9 @@ export function ScholarshipsPage() {
         item.summary.toLowerCase().includes(q) ||
         (item.organization ?? '').toLowerCase().includes(q) ||
         (item.eligibility ?? '').toLowerCase().includes(q);
-      return catMatch && qMatch;
+      return archiveMatch && catMatch && qMatch;
     });
-  }, [scholarships, selectedCategory, query]);
+  }, [scholarships, selectedCategory, query, showExpired]);
 
   return (
     <>
@@ -91,7 +133,23 @@ export function ScholarshipsPage() {
       </PageHero>
 
       <section className="section">
-        <div className="container">
+        <div className="container" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+            <button
+              type="button"
+              className={`chip ${!showExpired ? 'active' : ''}`}
+              onClick={() => setShowExpired(false)}
+            >
+              Active Grants
+            </button>
+            <button
+              type="button"
+              className={`chip ${showExpired ? 'active' : ''}`}
+              onClick={() => setShowExpired(true)}
+            >
+              <Archive size={14} /> Expired Archive ({expiredCount})
+            </button>
+          </div>
           {filtered.length === 0 ? (
             <div className="card" style={{ padding: 32, textAlign: 'center' }}>
               <h3>No scholarships matched your filter</h3>
@@ -117,7 +175,16 @@ export function ScholarshipsPage() {
                 const isSaved = savedIds.includes(item.id);
                 return (
                   <article key={item.id} className="card card-interactive">
-                    <img src={item.imageUrl} alt={item.title} className="card-img" loading="lazy" style={{ height: 156 }} />
+                    <img
+                      src={item.imageUrl}
+                      alt={`${item.title} — ${item.organization ?? item.sourceName} student scholarship`}
+                      width={1200}
+                      height={896}
+                      className="card-img"
+                      loading="lazy"
+                      decoding="async"
+                      style={{ height: 156 }}
+                    />
                     <div className="card-body">
                       <div className="card-meta-row" style={{ justifyContent: 'space-between' }}>
                         <div className="card-meta-row">

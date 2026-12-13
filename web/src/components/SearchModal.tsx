@@ -7,6 +7,7 @@ import { SearchResultType } from '../types/city';
 
 interface SearchModalProps {
   isOpen: boolean;
+  initialQuery?: string;
   onClose: () => void;
 }
 
@@ -21,11 +22,17 @@ const FILTER_TYPES: Array<'All' | SearchResultType> = [
   'Scholarships',
 ];
 
-export function SearchModal({ isOpen, onClose }: SearchModalProps) {
-  const [query, setQuery] = useState('');
+export function SearchModal({ isOpen, initialQuery = '', onClose }: SearchModalProps) {
+  const [query, setQuery] = useState(initialQuery);
   const [selectedType, setSelectedType] = useState<'All' | SearchResultType>('All');
   const navigate = useNavigate();
   const { bundle } = useCityDirectory();
+
+  useEffect(() => {
+    if (initialQuery) {
+      setQuery(initialQuery);
+    }
+  }, [initialQuery]);
 
   useEffect(() => {
     if (!isOpen) return;

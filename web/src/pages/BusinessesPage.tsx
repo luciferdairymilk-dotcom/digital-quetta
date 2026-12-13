@@ -3,20 +3,50 @@ import { useSearchParams } from 'react-router-dom';
 import { Bookmark, Clock, ExternalLink, MapPin, Navigation, Phone, Search } from 'lucide-react';
 import { DetailModal } from '../components/DetailModal';
 import { PageHero } from '../components/PageHero';
+import { SponsoredBanner } from '../components/SponsoredBanner';
 import { VerificationBadge } from '../components/VerificationBadge';
+import { buildLocalBusinessSchemas } from '../config/seo';
 import { BUSINESS_CATEGORIES } from '../data/sampleCityData';
 import { useBookmarks } from '../hooks/useBookmarks';
 import { useCityDirectory } from '../hooks/useCityDirectory';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { useSponsoredCampaigns } from '../hooks/useSponsoredCampaigns';
 import { BusinessCategory, LocalBusiness } from '../types/city';
 
 export function BusinessesPage() {
-  usePageMeta(
-    'Local Businesses — Quetta Hospitality, Dining & Commerce | Digital Quetta',
-    'Verified Quetta hospitality and dining establishments including Quetta Serena Hotel, Lehri Sajji House, and Usmania Restaurant.',
-  );
-
   const { bundle } = useCityDirectory();
+  const { campaigns } = useSponsoredCampaigns();
+
+  usePageMeta(
+    'Quetta Businesses, Hotels & Restaurants — Local Directory | Digital Quetta',
+    'Verified Quetta businesses, hospitality, and Balochi dining including Quetta Serena Hotel, Lehri Sajji House, Usmania Restaurant, and local commercial hubs.',
+    {
+      path: '/businesses',
+      keywords: [
+        'Quetta businesses',
+        'Quetta restaurants',
+        'Quetta hotels',
+        'Liaquat Bazaar Quetta',
+        'Serena Hotel Quetta',
+        'Lehri Sajji House Quetta',
+        'Digital Quetta',
+      ],
+      ogImage: '/images/explore-bazaar.jpg',
+      ogImageAlt: 'Liaquat Bazaar and local Quetta commercial streetscape',
+      breadcrumbs: [
+        { name: 'Home', path: '/' },
+        { name: 'Quetta Businesses', path: '/businesses' },
+      ],
+      jsonLd: [
+        {
+          '@type': 'CollectionPage',
+          name: 'Quetta Local Businesses & Hospitality Directory',
+          description: 'Verified hospitality, cuisine, and commercial establishments in Quetta, Balochistan.',
+        },
+        ...buildLocalBusinessSchemas(bundle.businesses),
+      ],
+    },
+  );
   const [searchParams, setSearchParams] = useSearchParams();
   const [selectedCategory, setSelectedCategory] = useState<BusinessCategory>('All');
   const [query, setQuery] = useState('');
@@ -81,7 +111,8 @@ export function BusinessesPage() {
       </PageHero>
 
       <section className="section">
-        <div className="container">
+        <div className="container" style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+          <SponsoredBanner placement="sponsored_business" campaigns={campaigns} />
           {filtered.length === 0 ? (
             <div className="card" style={{ padding: 32, textAlign: 'center' }}>
               <h3>No businesses matched your current filter</h3>
@@ -107,7 +138,15 @@ export function BusinessesPage() {
                 const isSaved = savedIds.includes(biz.id);
                 return (
                   <article key={biz.id} className="card card-interactive">
-                    <img src={biz.imageUrl} alt={biz.name} className="card-img" loading="lazy" />
+                    <img
+                      src={biz.imageUrl}
+                      alt={`${biz.name} — ${biz.category} at ${biz.address}, Quetta`}
+                      width={1200}
+                      height={896}
+                      className="card-img"
+                      loading="lazy"
+                      decoding="async"
+                    />
                     <div className="card-body">
                       <div className="card-meta-row" style={{ justifyContent: 'space-between' }}>
                         <div className="card-meta-row">
