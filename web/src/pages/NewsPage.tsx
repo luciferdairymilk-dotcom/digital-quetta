@@ -1,0 +1,236 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { Bookmark, Calendar, ExternalLink, Search } from 'lucide-react';
+import { DetailModal } from '../components/DetailModal';
+import { VerificationBadge } from '../components/VerificationBadge';
+import { NEWS_CATEGORIES } from '../data/sampleCityData';
+import { useBookmarks } from '../hooks/useBookmarks';
+import { useCityDirectory } from '../hooks/useCityDirectory';
+import { usePageMeta } from '../hooks/usePageMeta';
+import { CityUpdate } from '../types/city';
+
+export function NewsPage() {
+  usePageMeta(
+    'News & Announcements — Quetta City Bulletins | Digital Quetta',
+    'Verified local news, infrastructure projects, civic advisories, and official notices for Quetta and Balochistan.',
+  );
+
+  const { bundle } = useCityDirectory();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const [query, setQuery] = useState('');
+  const [activeArticle, setActiveArticle] = useState<CityUpdate | null>(null);
+  const { savedIds, toggleSaved } = useBookmarks('dq_saved_news');
+
+  const articles = useMemo(
+    () => bundle.updates.filter((u) => u.kind === 'news' || u.kind === 'announcement'),
+    [bundle.updates],
+  );
+
+  const categories = useMemo(
+    () => Array.from(new Set([...NEWS_CATEGORIES, ...articles.map((a) => a.category)])),
+    [articles],
+  );
+
+  useEffect(() => {
+    const itemId = searchParams.get('item');
+    if (itemId) {
+      const found = articles.find((a) => a.id === itemId);
+      if (found) setActiveArticle(found);
+    }
+  }, [searchParams, articles]);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return articles.filter((article) => {
+      const catMatch = selectedCategory === 'All' || article.category === selectedCategory;
+      const qMatch =
+        !q ||
+        article.title.toLowerCase().includes(q) ||
+        article.summary.toLowerCase().includes(q) ||
+        article.category.toLowerCase().includes(q) ||
+        article.sourceName.toLowerCase().includes(q);
+      return catMatch && qMatch;
+    });
+  }, [articles, selectedCategory, query]);
+
+  const featured = filtered.find((a) => a.isFeatured) ?? null;
+  const rest = featured ? filtered.filter((a) => a.id !== featured.id) : filtered;
+
+  return (
+    <>
+      <section className="page-hero">
+        <div className="container">
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', marginBottom: 6 }}>
+            <span className="section-eyebrow" style={{ marginBottom: 0 }}>Civic Wire</span>
+            <span className="badge badge-navy">{bundle.dataSourceMode}</span>
+          </div>
+          <h1 className="section-title">News &amp; Announcements</h1>
+          <p className="section-desc">
+            Quetta infrastructure projects, utility portals, and Balochistan civic announcements with source attribution and timestamps.
+          </p>
+
+          <div style={{ marginTop: 18, maxWidth: 520 }}>
+            <div className="search-bar-wrap">
+              <Search size={18} style={{ position: 'absolute', left: 14, color: 'var(--navy-deep)' }} />
+              <input
+                type="search"
+                className="search-input"
+                placeholder="Search Quetta news, CDWP, QESCO, announcements…"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="chips-row">
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                className={`chip ${selectedCategory === cat ? 'active' : ''}`}
+                onClick={() => setSelectedCategory(cat)}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="container" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
+          {filtered.length === 0 ? (
+            <div className="card" style={{ padding: 32, textAlign: 'center' }}>
+              <h3>No stories matched your filter</h3>
+              <p className="card-text" style={{ marginTop: 6 }}>
+                Switch categories or clear your search query.
+              </p>
+            </div>
+          ) : (
+            <>
+              {featured && (
+                <article
+                  className="card card-interactive"
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => {
+                    setActiveArticle(featured);
+                    setSearchParams({ item: featured.id });
+                  }}
+                >
+                  <div className="grid-2" style={{ gap: 0 }}>
+                    <img
+                      src={featured.imageUrl}
+                      alt={featured.title}
+                      style={{ width: '100%', height: '100%', minHeight: 240, objectFit: 'cover' }}
+                    />
+                    <div className="card-body" style={{ padding: 28 }}>
+                      <div className="card-meta-row">
+                        <span className="badge badge-latest">Featured</span>
+                        {featured.isTrending && <span className="badge badge-trending">Trending</span>}
+                        <span className="badge badge-navy">{featured.category}</span>
+                        <VerificationBadge status={featured.verificationStatus} />
+                      </div>
+                      <h2 style={{ fontSize: '1.6rem' }}>{featured.title}</h2>
+                      <p className="card-text">{featured.summary}</p>
+                      <div className="card-footer">
+                        <span style={{ fontSize: '0.84rem', color: 'var(--ink-muted)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                          <Calendar size={15} /> {featured.publishedAt ?? `Checked ${featured.lastCheckedAt}`} · {featured.sourceName}
+                        </span>
+                        <span className="btn btn-primary">Read Story</span>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              )}
+
+              <div className="grid-cards">
+                {rest.map((article) => {
+                  const isSaved = savedIds.includes(article.id);
+                  return (
+                    <article key={article.id} className="card card-interactive">
+                      <img src={article.imageUrl} alt={article.title} className="card-img" loading="lazy" />
+                      <div className="card-body">
+                        <div className="card-meta-row" style={{ justifyContent: 'space-between' }}>
+                          <div className="card-meta-row">
+                            <span className="badge badge-navy">{article.category}</span>
+                            {article.isTrending && <span className="badge badge-trending">Trending</span>}
+                            <VerificationBadge status={article.verificationStatus} />
+                          </div>
+                          <button
+                            type="button"
+                            className="icon-btn"
+                            style={{ minWidth: 36, minHeight: 36 }}
+                            onClick={() => toggleSaved(article.id)}
+                            aria-label={isSaved ? `Remove ${article.title} from bookmarks` : `Bookmark ${article.title}`}
+                          >
+                            <Bookmark size={16} fill={isSaved ? 'var(--navy-deep)' : 'none'} />
+                          </button>
+                        </div>
+                        <h3 className="card-title">{article.title}</h3>
+                        <p className="card-text">{article.summary}</p>
+                        <div style={{ fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
+                          Source: {article.sourceName} · Checked {article.lastCheckedAt}
+                        </div>
+                        <div className="card-footer">
+                          <button
+                            type="button"
+                            className="btn btn-outline"
+                            onClick={() => {
+                              setActiveArticle(article);
+                              setSearchParams({ item: article.id });
+                            }}
+                          >
+                            Read Full
+                          </button>
+                          <a href={article.sourceUrl} target="_blank" rel="noreferrer" className="btn btn-primary">
+                            <ExternalLink size={15} /> Source
+                          </a>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </>
+          )}
+        </div>
+      </section>
+
+      <DetailModal
+        isOpen={activeArticle !== null}
+        title={activeArticle?.category ?? 'News Story'}
+        onClose={() => {
+          setActiveArticle(null);
+          setSearchParams({});
+        }}
+      >
+        {activeArticle && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <img
+              src={activeArticle.imageUrl}
+              alt={activeArticle.title}
+              style={{ width: '100%', height: 220, objectFit: 'cover', borderRadius: 16 }}
+            />
+            <div className="card-meta-row">
+              <span className="badge badge-navy">{activeArticle.category}</span>
+              <VerificationBadge status={activeArticle.verificationStatus} />
+              <span style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
+                {activeArticle.publishedAt ? `Published ${activeArticle.publishedAt}` : `Last checked ${activeArticle.lastCheckedAt}`}
+              </span>
+            </div>
+            <h2 style={{ fontSize: '1.5rem' }}>{activeArticle.title}</h2>
+            <p style={{ fontWeight: 600, color: 'var(--navy-primary)' }}>{activeArticle.summary}</p>
+            <p style={{ color: 'var(--ink-secondary)', lineHeight: 1.7 }}>{activeArticle.body}</p>
+            <div style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
+              Source: {activeArticle.sourceName} · Last verified check: {activeArticle.lastCheckedAt}
+            </div>
+            <a href={activeArticle.sourceUrl} target="_blank" rel="noreferrer" className="btn btn-primary">
+              <ExternalLink size={16} /> Open Original Source ({activeArticle.sourceName})
+            </a>
+          </div>
+        )}
+      </DetailModal>
+    </>
+  );
+}

@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">Digital Quetta</string>
+    <string name="app_tagline">Your City. One Digital Platform.</string>
+    <string name="app_location">Quetta, Balochistan, Pakistan</string>
+    <string name="sample_data_badge">Sample Directory Data</string>
+    <string name="coming_soon_badge">Coming Soon</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_explore">Explore</string>
+    <string name="nav_news">News</string>
+    <string name="nav_services">Services</string>
+    <string name="nav_profile">Profile</string>
+    <string name="search_placeholder">Search places, hospitals, jobs, news…</string>
+</resources>

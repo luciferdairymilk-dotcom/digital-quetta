@@ -1,0 +1,6 @@
+{
+  "name": "Digital Quetta",
+  "description": "Your City. One Digital Platform. A comprehensive civic, tourism, healthcare, education, jobs, and local business platform for Quetta, Balochistan, Pakistan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
