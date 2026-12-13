@@ -1,5 +1,1 @@
-User-agent: *
-Allow: /
-Disallow: /admin
-
-Sitemap: https://digitalquetta.pages.dev/sitemap.xml
+Sitemap: https://digital-quetta.pages.dev/sitemap.xml
