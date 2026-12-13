@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Bookmark, Clock, ExternalLink, MapPin, Navigation, Phone, Search } from 'lucide-react';
 import { DetailModal } from '../components/DetailModal';
+import { PageHero } from '../components/PageHero';
 import { VerificationBadge } from '../components/VerificationBadge';
 import { BUSINESS_CATEGORIES } from '../data/sampleCityData';
 import { useBookmarks } from '../hooks/useBookmarks';
@@ -45,50 +46,60 @@ export function BusinessesPage() {
 
   return (
     <>
-      <section className="page-hero">
-        <div className="container">
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', marginBottom: 6 }}>
-            <span className="section-eyebrow" style={{ marginBottom: 0 }}>Local Economy</span>
-            <span className="badge badge-navy">{bundle.dataSourceMode}</span>
-          </div>
-          <h1 className="section-title">Local Businesses</h1>
-          <p className="section-desc">
-            Verified Quetta hospitality, cuisine, and commercial establishments synced with the shared directory.
-          </p>
-
-          <div style={{ marginTop: 18, maxWidth: 520 }}>
-            <div className="search-bar-wrap">
-              <Search size={18} style={{ position: 'absolute', left: 14, color: 'var(--navy-deep)' }} />
-              <input
-                type="search"
-                className="search-input"
-                placeholder="Search local businesses by name or category…"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-              />
-            </div>
-          </div>
-
-          <div className="chips-row">
-            {BUSINESS_CATEGORIES.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                className={`chip ${selectedCategory === cat ? 'active' : ''}`}
-                onClick={() => setSelectedCategory(cat)}
-              >
-                {cat}
-              </button>
-            ))}
+      <PageHero
+        eyebrow="Local Economy & Markets"
+        title="Local Businesses"
+        description="Verified Quetta hospitality, traditional Balochi cuisine, and established commercial destinations synced with the shared directory."
+        badgeText={bundle.dataSourceMode}
+        imageUrl="/images/explore-bazaar.jpg"
+      >
+        <div style={{ marginTop: 18, maxWidth: 520 }}>
+          <div className="search-bar-wrap">
+            <Search size={18} style={{ position: 'absolute', left: 14, color: 'var(--navy-deep)' }} />
+            <input
+              type="search"
+              className="search-input"
+              placeholder="Search local businesses by name or category…"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
           </div>
         </div>
-      </section>
+
+        <div className="chips-scroll-mobile">
+          {BUSINESS_CATEGORIES.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              className={`chip ${selectedCategory === cat ? 'active' : ''}`}
+              onClick={() => setSelectedCategory(cat)}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+      </PageHero>
 
       <section className="section">
         <div className="container">
           {filtered.length === 0 ? (
-            <div className="card" style={{ padding: 28, textAlign: 'center' }}>
-              <p className="card-text">No businesses matched your current filter.</p>
+            <div className="card" style={{ padding: 32, textAlign: 'center' }}>
+              <h3>No businesses matched your current filter</h3>
+              <p className="card-text" style={{ marginTop: 6 }}>
+                Reset filters to view verified Quetta hospitality and dining listings.
+              </p>
+              <div style={{ marginTop: 14 }}>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => {
+                    setQuery('');
+                    setSelectedCategory('All');
+                  }}
+                >
+                  Reset Filters
+                </button>
+              </div>
             </div>
           ) : (
             <div className="grid-cards">

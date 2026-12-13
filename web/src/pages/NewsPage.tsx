@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Bookmark, Calendar, ExternalLink, Search } from 'lucide-react';
 import { DetailModal } from '../components/DetailModal';
+import { PageHero } from '../components/PageHero';
 import { VerificationBadge } from '../components/VerificationBadge';
 import { NEWS_CATEGORIES } from '../data/sampleCityData';
 import { useBookmarks } from '../hooks/useBookmarks';
@@ -11,8 +12,8 @@ import { CityUpdate } from '../types/city';
 
 export function NewsPage() {
   usePageMeta(
-    'News & Announcements — Quetta City Bulletins | Digital Quetta',
-    'Verified local news, infrastructure projects, civic advisories, and official notices for Quetta and Balochistan.',
+    'News & Civic Wire — Quetta City Bulletins | Digital Quetta',
+    'Verified local news, infrastructure projects, civic advisories, QESCO utilities, and official notices for Quetta and Balochistan.',
   );
 
   const { bundle } = useCityDirectory();
@@ -59,44 +60,39 @@ export function NewsPage() {
 
   return (
     <>
-      <section className="page-hero">
-        <div className="container">
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', marginBottom: 6 }}>
-            <span className="section-eyebrow" style={{ marginBottom: 0 }}>Civic Wire</span>
-            <span className="badge badge-navy">{bundle.dataSourceMode}</span>
-          </div>
-          <h1 className="section-title">News &amp; Announcements</h1>
-          <p className="section-desc">
-            Quetta infrastructure projects, utility portals, and Balochistan civic announcements with source attribution and timestamps.
-          </p>
-
-          <div style={{ marginTop: 18, maxWidth: 520 }}>
-            <div className="search-bar-wrap">
-              <Search size={18} style={{ position: 'absolute', left: 14, color: 'var(--navy-deep)' }} />
-              <input
-                type="search"
-                className="search-input"
-                placeholder="Search Quetta news, CDWP, QESCO, announcements…"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-              />
-            </div>
-          </div>
-
-          <div className="chips-row">
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                className={`chip ${selectedCategory === cat ? 'active' : ''}`}
-                onClick={() => setSelectedCategory(cat)}
-              >
-                {cat}
-              </button>
-            ))}
+      <PageHero
+        eyebrow="Civic Wire"
+        title="News & Announcements"
+        description="Quetta infrastructure projects, QESCO utility portals, and Balochistan civic announcements with source attribution and timestamps."
+        badgeText={bundle.dataSourceMode}
+        imageUrl="/images/quetta-murdar.jpg"
+      >
+        <div style={{ marginTop: 18, maxWidth: 520 }}>
+          <div className="search-bar-wrap">
+            <Search size={18} style={{ position: 'absolute', left: 14, color: 'var(--navy-deep)' }} />
+            <input
+              type="search"
+              className="search-input"
+              placeholder="Search Quetta news, CDWP, QESCO, announcements…"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
           </div>
         </div>
-      </section>
+
+        <div className="chips-scroll-mobile">
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              className={`chip ${selectedCategory === cat ? 'active' : ''}`}
+              onClick={() => setSelectedCategory(cat)}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+      </PageHero>
 
       <section className="section">
         <div className="container" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
@@ -104,8 +100,20 @@ export function NewsPage() {
             <div className="card" style={{ padding: 32, textAlign: 'center' }}>
               <h3>No stories matched your filter</h3>
               <p className="card-text" style={{ marginTop: 6 }}>
-                Switch categories or clear your search query.
+                Switch categories or reset your search query to view verified bulletins.
               </p>
+              <div style={{ marginTop: 14 }}>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => {
+                    setQuery('');
+                    setSelectedCategory('All');
+                  }}
+                >
+                  Reset Filters
+                </button>
+              </div>
             </div>
           ) : (
             <>
@@ -131,7 +139,7 @@ export function NewsPage() {
                         <span className="badge badge-navy">{featured.category}</span>
                         <VerificationBadge status={featured.verificationStatus} />
                       </div>
-                      <h2 style={{ fontSize: '1.6rem' }}>{featured.title}</h2>
+                      <h2 style={{ fontSize: '1.55rem' }}>{featured.title}</h2>
                       <p className="card-text">{featured.summary}</p>
                       <div className="card-footer">
                         <span style={{ fontSize: '0.84rem', color: 'var(--ink-muted)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>

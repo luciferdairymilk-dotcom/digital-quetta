@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ExternalLink, MapPin, Phone } from 'lucide-react';
 import { DetailModal } from '../components/DetailModal';
+import { PageHero } from '../components/PageHero';
 import { VerificationBadge } from '../components/VerificationBadge';
 import { EDUCATION_CATEGORIES } from '../data/sampleCityData';
 import { useCityDirectory } from '../hooks/useCityDirectory';
@@ -42,31 +43,26 @@ export function EducationPage() {
 
   return (
     <>
-      <section className="page-hero">
-        <div className="container">
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', marginBottom: 6 }}>
-            <span className="section-eyebrow" style={{ marginBottom: 0 }}>Academic Hub</span>
-            <span className="badge badge-navy">{bundle.dataSourceMode}</span>
-          </div>
-          <h1 className="section-title">Education Directory</h1>
-          <p className="section-desc">
-            BUITEMS, University of Balochistan (UoB), Sardar Bahadur Khan Women&apos;s University (SBKWU), Bolan University of Medical &amp; Health Sciences (BUMHS), and admissions notices.
-          </p>
-
-          <div className="chips-row">
-            {EDUCATION_CATEGORIES.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                className={`chip ${selectedCategory === cat ? 'active' : ''}`}
-                onClick={() => setSelectedCategory(cat)}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
+      <PageHero
+        eyebrow="Academic Hub"
+        title="Education Directory"
+        description="BUITEMS, University of Balochistan (UoB), Sardar Bahadur Khan Women's University (SBKWU), Bolan University of Medical & Health Sciences (BUMHS), and official admissions notices."
+        badgeText={bundle.dataSourceMode}
+        imageUrl="/images/education-civic.jpg"
+      >
+        <div className="chips-scroll-mobile">
+          {EDUCATION_CATEGORIES.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              className={`chip ${selectedCategory === cat ? 'active' : ''}`}
+              onClick={() => setSelectedCategory(cat)}
+            >
+              {cat}
+            </button>
+          ))}
         </div>
-      </section>
+      </PageHero>
 
       <section className="section">
         <div className="container" style={{ display: 'flex', flexDirection: 'column', gap: 36 }}>
@@ -75,7 +71,7 @@ export function EducationPage() {
               <h2 style={{ fontSize: '1.35rem', marginBottom: 14 }}>Latest Admissions &amp; Campus Bulletins</h2>
               <div className="grid-cards">
                 {educationUpdates.map((upd) => (
-                  <article key={upd.id} className="card">
+                  <article key={upd.id} className="card card-interactive">
                     <div className="card-body">
                       <div className="card-meta-row">
                         <span className="badge badge-latest">Education Update</span>
@@ -103,6 +99,11 @@ export function EducationPage() {
             {filtered.length === 0 ? (
               <div className="card" style={{ padding: 28, textAlign: 'center' }}>
                 <p className="card-text">No institutions listed under {selectedCategory} yet.</p>
+                <div style={{ marginTop: 12 }}>
+                  <button type="button" className="btn btn-primary" onClick={() => setSelectedCategory('All')}>
+                    Show All Institutions
+                  </button>
+                </div>
               </div>
             ) : (
               <div className="grid-cards">

@@ -57,6 +57,21 @@ export type BusinessCategory =
   | 'Grocery'
   | 'Other';
 
+export type QuettaPulseCategory =
+  | 'All'
+  | 'Breaking News'
+  | 'Government Announcements'
+  | 'Jobs'
+  | 'Education'
+  | 'Scholarships'
+  | 'Traffic and Road Conditions'
+  | 'Electricity and Water'
+  | 'Weather Alerts'
+  | 'Emergency Updates'
+  | 'Events'
+  | 'Business and Markets'
+  | 'Community Reports';
+
 export type UpdateKind = 'news' | 'job' | 'education' | 'scholarship' | 'announcement';
 
 export type VerificationStatus =
@@ -65,6 +80,12 @@ export type VerificationStatus =
   | 'unconfirmed_date'
   | 'expired'
   | 'rejected';
+
+export type PulseOriginType =
+  | 'Live Supabase / AI'
+  | 'Official Source'
+  | 'Community Desk'
+  | 'Verified Baseline';
 
 export interface CityUpdate {
   id: string;
@@ -89,6 +110,25 @@ export interface CityUpdate {
   isPublished: boolean;
   createdByAi: boolean;
   imageUrl: string;
+}
+
+export interface QuettaPulseItem {
+  id: string;
+  pulseCategory: Exclude<QuettaPulseCategory, 'All'>;
+  title: string;
+  summary: string;
+  body: string;
+  imageUrl: string;
+  publishedAt: string | null;
+  lastCheckedAt: string;
+  sourceName: string;
+  sourceUrl: string;
+  verificationStatus: VerificationStatus;
+  originType: PulseOriginType;
+  organization: string | null;
+  location: string;
+  targetRoute: string;
+  isTrending?: boolean;
 }
 
 export interface ExploreLocation {

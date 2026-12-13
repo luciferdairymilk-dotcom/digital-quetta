@@ -11,6 +11,7 @@ import {
   Shield,
   Store,
 } from 'lucide-react';
+import { PageHero } from '../components/PageHero';
 import { PLATFORM_ROADMAP } from '../data/sampleCityData';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { SUPABASE_TABLES, getSupabaseConfig } from '../services/supabaseClient';
@@ -25,15 +26,12 @@ export function ServicesPage() {
 
   return (
     <>
-      <section className="page-hero">
-        <div className="container">
-          <span className="section-eyebrow">Civic Portal</span>
-          <h1 className="section-title">Services &amp; Platform Capabilities</h1>
-          <p className="section-desc">
-            Direct access to Quetta&apos;s essential city directories, Admin publishing controls, and transparent live vs planned readiness.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        eyebrow="Civic Portal"
+        title="Services & Platform Capabilities"
+        description="Direct access to Quetta's essential city directories, Admin publishing controls, and transparent live vs planned capability readiness."
+        imageUrl="/images/quetta-murdar.jpg"
+      />
 
       <section className="section">
         <div className="container" style={{ display: 'flex', flexDirection: 'column', gap: 36 }}>
@@ -96,7 +94,7 @@ export function ServicesPage() {
                     <h2 className="card-title">{item.title}</h2>
                     <p className="card-text">{item.desc}</p>
                     <div className="card-footer">
-                      <span style={{ fontWeight: 700, color: 'var(--navy-deep)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                      <span style={{ fontWeight: 600, color: 'var(--mountain-blue)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                         Open Section <ArrowRight size={15} />
                       </span>
                     </div>

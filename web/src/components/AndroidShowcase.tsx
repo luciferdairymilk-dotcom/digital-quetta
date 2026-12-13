@@ -1,4 +1,4 @@
-import { CheckCircle2, Clock, Compass, Hospital, Newspaper, School, Store, Briefcase } from 'lucide-react';
+import { CheckCircle2, Clock, ExternalLink, Briefcase, Compass, Hospital, Newspaper, School, Store } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { PLATFORM_ROADMAP } from '../data/sampleCityData';
 
@@ -11,27 +11,26 @@ export function AndroidShowcase() {
       <div className="container">
         <div className="section-header">
           <div>
-            <span className="section-eyebrow">Android-First Platform</span>
+            <span className="section-eyebrow">Native Android &amp; Web Ecosystem</span>
             <h2 id="showcase-heading" className="section-title">
-              Built for Android. Unified on the Web.
+              Built for Android. Connected Everywhere.
             </h2>
             <p className="section-desc">
-              Digital Quetta launches with a native Kotlin &amp; Jetpack Compose Android application and a shared web platform backed by a unified Supabase schema.
+              Digital Quetta pairs a native Kotlin &amp; Jetpack Compose Android application with this responsive platform—both synchronized with the same Supabase database.
             </p>
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
             <Link to="/get-app" className="btn btn-primary">
-              Get Android App
+              Download Android App
             </Link>
             <Link to="/services" className="btn btn-outline">
-              Compare Available vs Planned
+              Platform Architecture <ExternalLink size={15} />
             </Link>
           </div>
         </div>
 
         <div className="grid-2" style={{ alignItems: 'center' }}>
-          {/* Interactive visual mockup matching the real Android Home screen */}
-          <div className="phone-frame" aria-label="Digital Quetta Android App Visual Preview">
+          <div className="phone-frame" aria-label="Digital Quetta Android App Preview">
             <div className="phone-screen">
               <div
                 style={{
@@ -44,7 +43,7 @@ export function AndroidShowcase() {
                 }}
               >
                 <div>
-                  <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '0.88rem', color: '#0B1F3A' }}>
+                  <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '0.88rem', color: '#0A192F' }}>
                     Digital Quetta
                   </div>
                   <div style={{ fontSize: '0.68rem', color: '#64748b' }}>Quetta · Balochistan</div>
@@ -53,11 +52,11 @@ export function AndroidShowcase() {
               </div>
 
               <div className="phone-hero-card">
-                <img src="/images/quetta-hero.jpg" alt="Quetta mountain valley preview" />
+                <img src="/images/quetta-murdar.jpg" alt="Quetta boulevards beneath Murdar mountains" />
                 <div className="phone-hero-overlay">
-                  <div style={{ fontSize: '0.68rem', opacity: 0.9 }}>Quetta, Balochistan</div>
-                  <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '0.95rem' }}>
-                    Welcome to Digital Quetta
+                  <div style={{ fontSize: '0.66rem', color: '#FDE68A', fontWeight: 600 }}>Quetta, Balochistan</div>
+                  <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '0.96rem' }}>
+                    Your City. One Platform.
                   </div>
                 </div>
               </div>
@@ -85,7 +84,7 @@ export function AndroidShowcase() {
                       gap: 4,
                       fontSize: '0.7rem',
                       fontWeight: 600,
-                      color: '#0B1F3A',
+                      color: '#0A192F',
                     }}
                   >
                     {tile.icon}
@@ -106,7 +105,7 @@ export function AndroidShowcase() {
                   color: '#475569',
                 }}
               >
-                <span style={{ color: '#0B1F3A' }}>Home</span>
+                <span style={{ color: '#0A192F' }}>Home</span>
                 <span>Explore</span>
                 <span>News</span>
                 <span>Services</span>
@@ -116,33 +115,33 @@ export function AndroidShowcase() {
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div className="card" style={{ padding: 20 }}>
+            <div className="card" style={{ padding: 22 }}>
               <div className="card-meta-row" style={{ marginBottom: 10 }}>
                 <span className="badge badge-verified">
-                  <CheckCircle2 size={14} /> Available Now (v1.0)
+                  <CheckCircle2 size={14} /> Available in v1.0
                 </span>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                 {available.map((item) => (
                   <div key={item.id}>
-                    <div style={{ fontWeight: 700, color: 'var(--ink-primary)' }}>{item.title}</div>
+                    <div style={{ fontWeight: 600, color: 'var(--ink-primary)' }}>{item.title}</div>
                     <div style={{ fontSize: '0.88rem', color: 'var(--ink-secondary)' }}>{item.description}</div>
                   </div>
                 ))}
                 <div style={{ fontSize: '0.88rem', color: 'var(--ink-secondary)' }}>
-                  <strong>Direct Device Actions:</strong> Map directions, one-tap telephone dialer, article sharing, and local bookmark persistence across sessions.
+                  <strong>Direct Native Actions:</strong> Google Maps routing, instant Rescue 1122 / Police 15 dialing, article sharing, and persistent offline bookmarks.
                 </div>
               </div>
             </div>
 
-            <div className="card" style={{ padding: 20 }}>
+            <div className="card" style={{ padding: 22 }}>
               <div className="card-meta-row" style={{ marginBottom: 10 }}>
                 <span className="badge badge-planned">
-                  <Clock size={14} /> Planned Upcoming Releases
+                  <Clock size={14} /> Planned Future Releases
                 </span>
               </div>
               <p style={{ fontSize: '0.9rem', color: 'var(--ink-secondary)', marginBottom: 12 }}>
-                Clearly separated from v1.0 so citizens and partners know exactly what is live today versus under active development:
+                Transparently separated from live v1.0 modules:
               </p>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                 {planned.map((item) => (

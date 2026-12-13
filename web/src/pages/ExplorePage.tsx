@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Bookmark, Clock, ExternalLink, MapPin, Navigation, Phone, Search } from 'lucide-react';
 import { DetailModal } from '../components/DetailModal';
+import { PageHero } from '../components/PageHero';
 import { VerificationBadge } from '../components/VerificationBadge';
 import { EXPLORE_CATEGORIES } from '../data/sampleCityData';
 import { useBookmarks } from '../hooks/useBookmarks';
@@ -11,8 +12,8 @@ import { ExploreCategory, ExploreLocation } from '../types/city';
 
 export function ExplorePage() {
   usePageMeta(
-    'Explore Quetta — Landmarks, Parks, Markets & Dining | Digital Quetta',
-    'Browse Hanna Lake, Hazarganji-Chiltan National Park, Urak Valley, Quetta Geological Museum, Liaquat Bazaar, and verified local landmarks.',
+    'Explore Quetta — Hanna Lake, Ziarat, Hazarganji & Liaquat Bazaar | Digital Quetta',
+    'Browse Hanna Lake, Hazarganji-Chiltan National Park, Quaid-e-Azam Residency Ziarat, Urak Valley, Quetta Geological Museum, and Liaquat Bazaar.',
   );
 
   const { bundle } = useCityDirectory();
@@ -56,44 +57,39 @@ export function ExplorePage() {
 
   return (
     <>
-      <section className="page-hero">
-        <div className="container">
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', marginBottom: 6 }}>
-            <span className="section-eyebrow" style={{ marginBottom: 0 }}>Locations Directory</span>
-            <span className="badge badge-navy">{bundle.dataSourceMode}</span>
-          </div>
-          <h1 className="section-title">Explore Quetta</h1>
-          <p className="section-desc">
-            Tourist attractions, wildlife parks, bazaars, dining, hospitality, and heritage landmarks across Quetta valley.
-          </p>
-
-          <div style={{ marginTop: 18, maxWidth: 520 }}>
-            <div className="search-bar-wrap">
-              <Search size={18} style={{ position: 'absolute', left: 14, color: 'var(--navy-deep)' }} />
-              <input
-                type="search"
-                className="search-input"
-                placeholder="Filter places by name, area, or category…"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-              />
-            </div>
-          </div>
-
-          <div className="chips-row">
-            {EXPLORE_CATEGORIES.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                className={`chip ${selectedCategory === cat ? 'active' : ''}`}
-                onClick={() => setSelectedCategory(cat)}
-              >
-                {cat}
-              </button>
-            ))}
+      <PageHero
+        eyebrow="Locations & Heritage"
+        title="Explore Quetta & Balochistan"
+        description="Lakes, wildlife sanctuaries, historic residencies, bazaars, dining, hospitality, and regional heritage landmarks."
+        badgeText={bundle.dataSourceMode}
+        imageUrl="/images/explore-hanna.jpg"
+      >
+        <div style={{ marginTop: 18, maxWidth: 520 }}>
+          <div className="search-bar-wrap">
+            <Search size={18} style={{ position: 'absolute', left: 14, color: 'var(--navy-deep)' }} />
+            <input
+              type="search"
+              className="search-input"
+              placeholder="Filter places by name, area, or category…"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
           </div>
         </div>
-      </section>
+
+        <div className="chips-scroll-mobile">
+          {EXPLORE_CATEGORIES.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              className={`chip ${selectedCategory === cat ? 'active' : ''}`}
+              onClick={() => setSelectedCategory(cat)}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+      </PageHero>
 
       <section className="section">
         <div className="container">
@@ -101,7 +97,7 @@ export function ExplorePage() {
             <div className="card" style={{ padding: 32, textAlign: 'center' }}>
               <h3>No matching places found</h3>
               <p className="card-text" style={{ marginTop: 6 }}>
-                Try another category or clear your search filter.
+                Try another category or reset your search filter.
               </p>
               <div style={{ marginTop: 14 }}>
                 <button

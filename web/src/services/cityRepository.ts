@@ -4,6 +4,7 @@ import {
   EMERGENCY_FACILITIES,
   EXPLORE_LOCATIONS,
   LOCAL_BUSINESSES,
+  SUPPLEMENTAL_PULSE_CHANNELS,
   VERIFIED_CITY_UPDATES,
 } from '../data/sampleCityData';
 import {
@@ -14,6 +15,8 @@ import {
   ExploreLocation,
   GlobalSearchResult,
   LocalBusiness,
+  QuettaPulseCategory,
+  QuettaPulseItem,
   VerificationStatus,
 } from '../types/city';
 import { getSupabaseClient, getSupabaseConfig, SUPABASE_TABLES } from './supabaseClient';
@@ -34,6 +37,12 @@ function resolveImage(imageKey?: string | null): string {
       return '/images/explore-hanna.jpg';
     case 'education':
       return '/images/education-civic.jpg';
+    case 'murdar':
+      return '/images/quetta-murdar.jpg';
+    case 'ziarat':
+      return '/images/explore-ziarat.jpg';
+    case 'bazaar':
+      return '/images/explore-bazaar.jpg';
     case 'hero':
       return '/images/quetta-hero.jpg';
     default:
@@ -66,6 +75,88 @@ function mapSupabaseUpdate(row: Record<string, unknown>): CityUpdate {
     createdByAi: Boolean(row.created_by_ai),
     imageUrl: resolveImage(row.image_key as string | null),
   };
+}
+
+export function mapUpdateToPulseCategory(update: CityUpdate): Exclude<QuettaPulseCategory, 'All'> {
+  const cat = update.category.toLowerCase();
+  const title = update.title.toLowerCase();
+
+  if (update.kind === 'job') return 'Jobs';
+  if (update.kind === 'education') return 'Education';
+  if (update.kind === 'scholarship') return 'Scholarships';
+
+  if (cat.includes('weather') || title.includes('weather') || title.includes('rain') || title.includes('snow')) {
+    return 'Weather Alerts';
+  }
+  if (cat.includes('traffic') || cat.includes('road') || title.includes('flyover') || title.includes('highway')) {
+    return 'Traffic and Road Conditions';
+  }
+  if (cat.includes('utilit') || title.includes('qesco') || title.includes('electricity') || title.includes('water')) {
+    return 'Electricity and Water';
+  }
+  if (cat.includes('emergen') || title.includes('1122') || title.includes('hospital')) {
+    return 'Emergency Updates';
+  }
+  if (cat.includes('event') || cat.includes('culture')) {
+    return 'Events';
+  }
+  if (cat.includes('business') || cat.includes('market') || cat.includes('economy')) {
+    return 'Business and Markets';
+  }
+  if (cat.includes('community')) {
+    return 'Community Reports';
+  }
+  if (update.kind === 'announcement' || cat.includes('civic') || cat.includes('gov')) {
+    return 'Government Announcements';
+  }
+  return 'Breaking News';
+}
+
+export function buildQuettaPulseFeed(bundle: CityDirectoryBundle): QuettaPulseItem[] {
+  const fromUpdates: QuettaPulseItem[] = bundle.updates.map((upd) => {
+    const targetRoute =
+      upd.kind === 'job'
+        ? `/jobs?item=${upd.id}`
+        : upd.kind === 'scholarship'
+          ? `/scholarships?item=${upd.id}`
+          : upd.kind === 'education'
+            ? '/education'
+            : `/news?item=${upd.id}`;
+
+    const originType = upd.createdByAi
+      ? 'Live Supabase / AI'
+      : bundle.dataSourceMode === 'Live Supabase (Connected)'
+        ? 'Live Supabase / AI'
+        : 'Official Source';
+
+    return {
+      id: upd.id,
+      pulseCategory: mapUpdateToPulseCategory(upd),
+      title: upd.title,
+      summary: upd.summary,
+      body: upd.body,
+      imageUrl: upd.imageUrl,
+      publishedAt: upd.publishedAt,
+      lastCheckedAt: upd.lastCheckedAt,
+      sourceName: upd.sourceName,
+      sourceUrl: upd.sourceUrl,
+      verificationStatus: upd.verificationStatus,
+      originType,
+      organization: upd.organization,
+      location: upd.location,
+      targetRoute,
+      isTrending: upd.isTrending,
+    };
+  });
+
+  const existingIds = new Set(fromUpdates.map((item) => item.id));
+  const combined = [...fromUpdates];
+  for (const ch of SUPPLEMENTAL_PULSE_CHANNELS) {
+    if (!existingIds.has(ch.id)) {
+      combined.push(ch);
+    }
+  }
+  return combined;
 }
 
 export function getBaselineBundle(): CityDirectoryBundle {

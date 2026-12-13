@@ -6,6 +6,7 @@ export interface AppReleaseInfo {
   latestVersion: string;
   versionCode: number;
   releaseDate: string;
+  fileSize: string;
   apkAvailable: boolean;
   apkUrl: string;
   sha256: string | null;
@@ -19,13 +20,14 @@ export const CENTRAL_APP_RELEASE_DEFAULT: AppReleaseInfo = {
   latestVersion: '1.0.0',
   versionCode: 1,
   releaseDate: '2026-12-13',
+  fileSize: 'Pending signed release',
   apkAvailable: false,
   apkUrl: import.meta.env.VITE_ANDROID_APK_URL?.trim() || '/downloads/digital-quetta-latest.apk',
   sha256: null,
   minAndroidVersion: 'Android 7.0 (API 24)+',
   releaseNotes: [
     'Native Kotlin & Jetpack Compose Android application built for Quetta, Balochistan.',
-    'Shared Supabase sync with offline verified baseline across Explore, News, Jobs, Education, Scholarships, Emergency (1122/15), and Local Businesses.',
+    'Shared Supabase sync with verified offline baseline across Explore, News, Jobs, Education, Scholarships, Emergency (1122/15), and Local Businesses.',
     'Direct official portal links, map directions, and one-tap emergency dialing.',
   ],
 };
@@ -81,7 +83,7 @@ export async function fetchVerifiedReleaseInfo(): Promise<AppReleaseInfo> {
     // Keep defaults if offline
   }
 
-  // Never expose a broken APK download button: verify the APK endpoint exists if marked available or env-provided.
+  // Never expose a broken APK download link: verify the APK endpoint exists if marked available or env-provided.
   const shouldVerifyHead = Boolean(envApkUrl) || info.apkAvailable;
   if (!shouldVerifyHead) {
     return { ...info, apkAvailable: false };

@@ -10,6 +10,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { ContactWhatsAppSection } from '../components/ContactWhatsAppSection';
+import { PageHero } from '../components/PageHero';
 import { FOUNDER_PROFILE } from '../data/sampleCityData';
 import { usePageMeta } from '../hooks/usePageMeta';
 
@@ -21,16 +22,12 @@ export function AboutPage() {
 
   return (
     <>
-      <section className="page-hero">
-        <div className="container">
-          <span className="section-eyebrow">About the Platform</span>
-          <h1 className="section-title">About Digital Quetta</h1>
-          <p className="section-desc">
-            {FOUNDER_PROFILE.tagline} A long-term civic technology initiative founded by{' '}
-            <strong>{FOUNDER_PROFILE.name}</strong> ({FOUNDER_PROFILE.title}) for the people, institutions, and local enterprises of Quetta, Balochistan.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        eyebrow="About the Platform"
+        title="About Digital Quetta"
+        description={`${FOUNDER_PROFILE.tagline} A long-term civic technology initiative founded by ${FOUNDER_PROFILE.name} (${FOUNDER_PROFILE.title}) for the citizens, students, and enterprises of Quetta, Balochistan.`}
+        imageUrl="/images/explore-ziarat.jpg"
+      />
 
       <section className="section">
         <div className="container" style={{ display: 'flex', flexDirection: 'column', gap: 36 }}>
@@ -50,7 +47,7 @@ export function AboutPage() {
               </p>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 6 }}>
                 <Link to="/get-app" className="btn btn-primary">
-                  <Download size={16} /> Get Digital Quetta App
+                  <Download size={16} /> Download Android App
                 </Link>
                 <Link to="/founder" className="btn btn-outline">
                   Founder Profile <ArrowRight size={16} />
@@ -59,13 +56,12 @@ export function AboutPage() {
             </div>
           </div>
 
-          {/* Founder Spotlight inside About Page */}
           <div
             className="card"
             style={{
               padding: 28,
               background: 'linear-gradient(135deg, #f3f6fa 0%, #eaf2fb 100%)',
-              borderColor: 'rgba(11, 31, 58, 0.14)',
+              borderColor: 'rgba(10, 25, 47, 0.14)',
             }}
           >
             <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 20 }}>
@@ -119,7 +115,7 @@ export function AboutPage() {
               {
                 icon: Mountain,
                 title: 'Rooted in Quetta',
-                desc: 'Visual identity inspired by Koh-i-Chiltan, Zarghoon, Hanna Lake, and Quetta’s orchard & artisan heritage.',
+                desc: 'Visual identity inspired by Koh-i-Chiltan, Zarghoon, Murdar, Hanna Lake, Ziarat, and Quetta’s bazaar heritage.',
               },
             ].map((card) => {
               const Icon = card.icon;

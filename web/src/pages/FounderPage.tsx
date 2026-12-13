@@ -13,8 +13,8 @@ export function FounderPage() {
 
   return (
     <>
-      <section className="hero-banner" style={{ padding: '56px 0' }}>
-        <img src="/images/quetta-hero.jpg" alt="" className="hero-bg-img" />
+      <section className="hero-banner" style={{ padding: '52px 0' }}>
+        <img src="/images/quetta-murdar.jpg" alt="Quetta mountain skyline" className="hero-bg-img" />
         <div className="hero-scrim" aria-hidden="true" />
         <div className="container" style={{ position: 'relative', zIndex: 2 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 14, flexWrap: 'wrap' }}>
@@ -37,7 +37,7 @@ export function FounderPage() {
               <MessageCircle size={17} /> Chat with Founder on WhatsApp
             </a>
             <Link to="/get-app" className="btn btn-ghost-light">
-              <Download size={17} /> Get Digital Quetta App
+              <Download size={17} /> Download Android App
             </Link>
           </div>
         </div>

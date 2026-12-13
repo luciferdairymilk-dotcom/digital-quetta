@@ -4,13 +4,14 @@
   "latestVersion": "1.0.0",
   "versionCode": 1,
   "releaseDate": "2026-12-13",
+  "fileSize": "Pending signed release",
   "apkAvailable": false,
   "apkUrl": "/downloads/digital-quetta-latest.apk",
   "sha256": null,
   "minAndroidVersion": "Android 7.0 (API 24)+",
   "releaseNotes": [
-    "Initial native Kotlin & Jetpack Compose release for Quetta, Balochistan.",
-    "Connected to the shared Digital Quetta Supabase backend with automatic sync and offline verified baseline.",
-    "Includes Explore Quetta, Emergency & Healthcare (1122/15), News, Education, Scholarships (BEEF/HEC), Jobs (BPSC/ASF), and Local Businesses."
+    "Native Kotlin & Jetpack Compose Android app engineered for Quetta, Balochistan.",
+    "Shared Supabase synchronization with verified offline baseline across Explore, News, Jobs, Education, Scholarships, Emergency (1122/15), and Local Businesses.",
+    "One-tap Rescue 1122 & Police 15 dialing, Google Maps landmark directions, and bookmark persistence."
   ]
 }

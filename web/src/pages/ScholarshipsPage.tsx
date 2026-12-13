@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Award, Bookmark, Calendar, ExternalLink, MapPin, Search } from 'lucide-react';
 import { DetailModal } from '../components/DetailModal';
+import { PageHero } from '../components/PageHero';
 import { VerificationBadge } from '../components/VerificationBadge';
 import { useBookmarks } from '../hooks/useBookmarks';
 import { useCityDirectory } from '../hooks/useCityDirectory';
@@ -55,41 +56,39 @@ export function ScholarshipsPage() {
 
   return (
     <>
-      <section className="page-hero">
-        <div className="container">
-          <span className="section-eyebrow">Student Financial Aid</span>
-          <h1 className="section-title">Scholarships &amp; Endowments</h1>
-          <p className="section-desc">
-            Provincial Balochistan Education Endowment Fund (BEEF), Higher Education Commission (HEC), and university scholarship portals.
-          </p>
-
-          <div style={{ marginTop: 18, maxWidth: 520 }}>
-            <div className="search-bar-wrap">
-              <Search size={18} style={{ position: 'absolute', left: 14, color: 'var(--navy-deep)' }} />
-              <input
-                type="search"
-                className="search-input"
-                placeholder="Search BEEF, HEC, district toppers, PhD grants…"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-              />
-            </div>
-          </div>
-
-          <div className="chips-row">
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                className={`chip ${selectedCategory === cat ? 'active' : ''}`}
-                onClick={() => setSelectedCategory(cat)}
-              >
-                {cat}
-              </button>
-            ))}
+      <PageHero
+        eyebrow="Student Financial Aid"
+        title="Scholarships & Endowments"
+        description="Provincial Balochistan Education Endowment Fund (BEEF), Higher Education Commission (HEC), and university scholarship portals."
+        badgeText={bundle.dataSourceMode}
+        imageUrl="/images/education-civic.jpg"
+      >
+        <div style={{ marginTop: 18, maxWidth: 520 }}>
+          <div className="search-bar-wrap">
+            <Search size={18} style={{ position: 'absolute', left: 14, color: 'var(--navy-deep)' }} />
+            <input
+              type="search"
+              className="search-input"
+              placeholder="Search BEEF, HEC, district toppers, PhD grants…"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
           </div>
         </div>
-      </section>
+
+        <div className="chips-scroll-mobile">
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              className={`chip ${selectedCategory === cat ? 'active' : ''}`}
+              onClick={() => setSelectedCategory(cat)}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+      </PageHero>
 
       <section className="section">
         <div className="container">
@@ -97,8 +96,20 @@ export function ScholarshipsPage() {
             <div className="card" style={{ padding: 32, textAlign: 'center' }}>
               <h3>No scholarships matched your filter</h3>
               <p className="card-text" style={{ marginTop: 6 }}>
-                Try another category or clear your search query.
+                Try another category or reset your search query.
               </p>
+              <div style={{ marginTop: 14 }}>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => {
+                    setQuery('');
+                    setSelectedCategory('All');
+                  }}
+                >
+                  Reset Filters
+                </button>
+              </div>
             </div>
           ) : (
             <div className="grid-cards">
@@ -106,6 +117,7 @@ export function ScholarshipsPage() {
                 const isSaved = savedIds.includes(item.id);
                 return (
                   <article key={item.id} className="card card-interactive">
+                    <img src={item.imageUrl} alt={item.title} className="card-img" loading="lazy" style={{ height: 156 }} />
                     <div className="card-body">
                       <div className="card-meta-row" style={{ justifyContent: 'space-between' }}>
                         <div className="card-meta-row">

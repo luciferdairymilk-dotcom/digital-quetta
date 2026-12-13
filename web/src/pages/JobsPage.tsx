@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Bookmark, Calendar, ExternalLink, Info, MapPin, Search } from 'lucide-react';
 import { DetailModal } from '../components/DetailModal';
+import { PageHero } from '../components/PageHero';
 import { VerificationBadge } from '../components/VerificationBadge';
 import { JOB_CATEGORIES } from '../data/sampleCityData';
 import { useBookmarks } from '../hooks/useBookmarks';
@@ -56,44 +57,39 @@ export function JobsPage() {
 
   return (
     <>
-      <section className="page-hero">
-        <div className="container">
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', marginBottom: 6 }}>
-            <span className="section-eyebrow" style={{ marginBottom: 0 }}>Careers Portal</span>
-            <span className="badge badge-navy">{bundle.dataSourceMode}</span>
-          </div>
-          <h1 className="section-title">Jobs &amp; Careers</h1>
-          <p className="section-desc">
-            Provincial Balochistan Public Service Commission (BPSC), federal recruitment portals (ASF), and verified career notices synced from the shared backend.
-          </p>
-
-          <div style={{ marginTop: 18, maxWidth: 520 }}>
-            <div className="search-bar-wrap">
-              <Search size={18} style={{ position: 'absolute', left: 14, color: 'var(--navy-deep)' }} />
-              <input
-                type="search"
-                className="search-input"
-                placeholder="Search title, BPSC, ASF, degree…"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-              />
-            </div>
-          </div>
-
-          <div className="chips-row">
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                className={`chip ${selectedCategory === cat ? 'active' : ''}`}
-                onClick={() => setSelectedCategory(cat)}
-              >
-                {cat}
-              </button>
-            ))}
+      <PageHero
+        eyebrow="Careers Portal"
+        title="Jobs & Careers"
+        description="Balochistan Public Service Commission (BPSC), federal recruitment portals (ASF), and verified career notices synced from the shared backend."
+        badgeText={bundle.dataSourceMode}
+        imageUrl="/images/explore-heritage.jpg"
+      >
+        <div style={{ marginTop: 18, maxWidth: 520 }}>
+          <div className="search-bar-wrap">
+            <Search size={18} style={{ position: 'absolute', left: 14, color: 'var(--navy-deep)' }} />
+            <input
+              type="search"
+              className="search-input"
+              placeholder="Search title, BPSC, ASF, degree…"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
           </div>
         </div>
-      </section>
+
+        <div className="chips-scroll-mobile">
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              className={`chip ${selectedCategory === cat ? 'active' : ''}`}
+              onClick={() => setSelectedCategory(cat)}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+      </PageHero>
 
       <section className="section">
         <div className="container" style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
@@ -104,62 +100,84 @@ export function JobsPage() {
             </div>
           </div>
 
-          <div className="grid-cards">
-            {filtered.map((job) => {
-              const isSaved = savedIds.includes(job.id);
-              return (
-                <article key={job.id} className="card card-interactive">
-                  <div className="card-body">
-                    <div className="card-meta-row" style={{ justifyContent: 'space-between' }}>
-                      <div className="card-meta-row">
-                        <span className="badge badge-navy">{job.category}</span>
-                        {job.isTrending && <span className="badge badge-trending">Trending</span>}
-                        <VerificationBadge status={job.verificationStatus} />
+          {filtered.length === 0 ? (
+            <div className="card" style={{ padding: 32, textAlign: 'center' }}>
+              <h3>No career listings matched your filter</h3>
+              <p className="card-text" style={{ marginTop: 6 }}>
+                Try resetting your search or selecting All categories.
+              </p>
+              <div style={{ marginTop: 14 }}>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => {
+                    setQuery('');
+                    setSelectedCategory('All');
+                  }}
+                >
+                  Reset Filters
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="grid-cards">
+              {filtered.map((job) => {
+                const isSaved = savedIds.includes(job.id);
+                return (
+                  <article key={job.id} className="card card-interactive">
+                    <img src={job.imageUrl} alt={job.title} className="card-img" loading="lazy" style={{ height: 156 }} />
+                    <div className="card-body">
+                      <div className="card-meta-row" style={{ justifyContent: 'space-between' }}>
+                        <div className="card-meta-row">
+                          <span className="badge badge-navy">{job.category}</span>
+                          {job.isTrending && <span className="badge badge-trending">Trending</span>}
+                          <VerificationBadge status={job.verificationStatus} />
+                        </div>
+                        <button
+                          type="button"
+                          className="icon-btn"
+                          style={{ minWidth: 36, minHeight: 36 }}
+                          onClick={() => toggleSaved(job.id)}
+                          aria-label={isSaved ? `Remove ${job.title} from bookmarks` : `Bookmark ${job.title}`}
+                        >
+                          <Bookmark size={16} fill={isSaved ? 'var(--navy-deep)' : 'none'} />
+                        </button>
                       </div>
-                      <button
-                        type="button"
-                        className="icon-btn"
-                        style={{ minWidth: 36, minHeight: 36 }}
-                        onClick={() => toggleSaved(job.id)}
-                        aria-label={isSaved ? `Remove ${job.title} from bookmarks` : `Bookmark ${job.title}`}
-                      >
-                        <Bookmark size={16} fill={isSaved ? 'var(--navy-deep)' : 'none'} />
-                      </button>
+                      <h2 className="card-title">{job.title}</h2>
+                      <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--navy-primary)' }}>
+                        {job.organization ?? job.sourceName}
+                      </div>
+                      <p className="card-text">{job.summary}</p>
+                      <div style={{ fontSize: '0.82rem', color: 'var(--ink-muted)', display: 'flex', flexDirection: 'column', gap: 4 }}>
+                        <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                          <MapPin size={14} /> {job.location}
+                        </span>
+                        <span style={{ display: 'flex', alignItems: 'center', gap: 6, color: job.verificationStatus === 'expired' ? 'var(--crimson)' : 'var(--navy-primary)' }}>
+                          <Calendar size={14} /> Deadline: {job.deadline ?? 'Verify on official portal'}
+                        </span>
+                        <span>Checked: {job.lastCheckedAt} · {job.sourceName}</span>
+                      </div>
+                      <div className="card-footer">
+                        <button
+                          type="button"
+                          className="btn btn-primary"
+                          onClick={() => {
+                            setActiveJob(job);
+                            setSearchParams({ item: job.id });
+                          }}
+                        >
+                          Details
+                        </button>
+                        <a href={job.sourceUrl} target="_blank" rel="noreferrer" className="btn btn-outline">
+                          <ExternalLink size={15} /> Official Portal
+                        </a>
+                      </div>
                     </div>
-                    <h2 className="card-title">{job.title}</h2>
-                    <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--navy-primary)' }}>
-                      {job.organization ?? job.sourceName}
-                    </div>
-                    <p className="card-text">{job.summary}</p>
-                    <div style={{ fontSize: '0.82rem', color: 'var(--ink-muted)', display: 'flex', flexDirection: 'column', gap: 4 }}>
-                      <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <MapPin size={14} /> {job.location}
-                      </span>
-                      <span style={{ display: 'flex', alignItems: 'center', gap: 6, color: job.verificationStatus === 'expired' ? 'var(--crimson)' : 'var(--navy-primary)' }}>
-                        <Calendar size={14} /> Deadline: {job.deadline ?? 'Verify on official portal'}
-                      </span>
-                      <span>Checked: {job.lastCheckedAt} · {job.sourceName}</span>
-                    </div>
-                    <div className="card-footer">
-                      <button
-                        type="button"
-                        className="btn btn-primary"
-                        onClick={() => {
-                          setActiveJob(job);
-                          setSearchParams({ item: job.id });
-                        }}
-                      >
-                        Details
-                      </button>
-                      <a href={job.sourceUrl} target="_blank" rel="noreferrer" className="btn btn-outline">
-                        <ExternalLink size={15} /> Official Portal
-                      </a>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
         </div>
       </section>
 

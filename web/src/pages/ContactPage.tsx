@@ -1,12 +1,13 @@
 import { FormEvent, useState } from 'react';
 import { CheckCircle2, Info, MapPin, MessageCircle, Send, UserCheck } from 'lucide-react';
+import { PageHero } from '../components/PageHero';
 import { FOUNDER_PROFILE } from '../data/sampleCityData';
 import { usePageMeta } from '../hooks/usePageMeta';
 
 export function ContactPage() {
   usePageMeta(
     'Contact — Digital Quetta | Chat with Founder Harsh Sanam',
-    'Have News, Ideas or Suggestions? Send breaking news, job announcements, education updates, business listings, or partnership inquiries to Harsh Sanam via WhatsApp.',
+    'Have News, Ideas or Suggestions? Send breaking news, job announcements, education updates, Lost & Found notices, business listings, or partnership inquiries via WhatsApp.',
   );
 
   const [name, setName] = useState('');
@@ -56,24 +57,21 @@ export function ContactPage() {
 
   return (
     <>
-      <section className="page-hero">
-        <div className="container">
-          <span className="section-eyebrow">Community &amp; Founder Contact</span>
-          <h1 className="section-title">Have News, Ideas or Suggestions?</h1>
-          <p className="section-desc">
-            Have something important to share about Quetta? Help us keep our city connected. Send us breaking news, job announcements, education updates, business information, suggestions or partnership inquiries.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        eyebrow="Community & Founder Contact"
+        title="Have News, Ideas or Suggestions?"
+        description="Have something important to share about Quetta? Help us keep our city connected. Send us breaking news, job announcements, education updates, Lost & Found reports, business information, suggestions or partnership inquiries."
+        imageUrl="/images/explore-bazaar.jpg"
+      />
 
       <section className="section">
         <div className="container grid-2" style={{ alignItems: 'start' }}>
           <div className="card" style={{ padding: 26 }}>
-            <h2 style={{ fontSize: '1.35rem', marginBottom: 10 }}>Prepare a Submission or Message</h2>
+            <h2 style={{ fontSize: '1.35rem', marginBottom: 10 }}>Prepare a Community Submission</h2>
             <div className="banner banner-info" style={{ marginBottom: 18 }}>
               <Info size={18} style={{ flexShrink: 0, marginTop: 2 }} />
               <div style={{ fontSize: '0.84rem' }}>
-                For fastest review, prepare your details below and send directly to the Founder on WhatsApp (<strong>{FOUNDER_PROFILE.whatsappNumber}</strong>).
+                Prepare your submission or Lost &amp; Found details below and send directly to the Founder on WhatsApp (<strong>{FOUNDER_PROFILE.whatsappNumber}</strong>) for verification.
               </div>
             </div>
 
@@ -124,6 +122,7 @@ export function ContactPage() {
                   <option value="Breaking News or Civic Update">Breaking News or Civic Update</option>
                   <option value="Job Announcement">Job Announcement</option>
                   <option value="Education or Scholarship Update">Education or Scholarship Update</option>
+                  <option value="Lost & Found Report">Lost &amp; Found Report</option>
                   <option value="Local Business Information">Local Business Information</option>
                   <option value="Suggestions or Partnership Inquiry">Suggestions or Partnership Inquiry</option>
                 </select>
@@ -138,7 +137,7 @@ export function ContactPage() {
                   rows={4}
                   className="search-input"
                   style={{ padding: 14, resize: 'vertical' }}
-                  placeholder="Share news details, official source URL, job notice, or partnership inquiry…"
+                  placeholder="Share news details, official source URL, job notice, Lost & Found location, or partnership inquiry…"
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   required
@@ -192,7 +191,7 @@ export function ContactPage() {
               className="card"
               style={{
                 padding: 26,
-                background: 'linear-gradient(135deg, #0b1f3a 0%, #132d54 100%)',
+                background: 'linear-gradient(135deg, #0a192f 0%, #102a4c 100%)',
                 color: '#ffffff',
               }}
             >
