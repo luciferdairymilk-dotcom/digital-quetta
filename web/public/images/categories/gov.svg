@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-label="Quetta Government Notices &amp; Official Circulars Poster">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0A192F"/>
+      <stop offset="60%" stop-color="#13315C"/>
+      <stop offset="100%" stop-color="#1D5B9B"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <circle cx="1040" cy="140" r="220" fill="#D97706" opacity="0.14"/>
+  <circle cx="160" cy="560" r="180" fill="#60A5FA" opacity="0.10"/>
+  <g transform="translate(880 185)" fill="none" stroke="#FDE68A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 110H228M28 110V215M78 110V215M162 110V215M212 110V215M8 215H232M120 22L16 86H224L120 22Z"/>
+    <circle cx="120" cy="64" r="10" fill="#FDE68A"/>
+  </g>
+  <rect x="84" y="128" width="250" height="40" rx="20" fill="#D97706" fill-opacity="0.22" stroke="#FDE68A" stroke-opacity="0.45"/>
+  <text x="110" y="154" fill="#FDE68A" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="700" letter-spacing="1.8">CIVIC CIRCULAR</text>
+  <text x="84" y="258" fill="#FFFFFF" font-family="system-ui, -apple-system, sans-serif" font-size="62" font-weight="800">Government &amp;</text>
+  <text x="84" y="330" fill="#93C5FD" font-family="system-ui, -apple-system, sans-serif" font-size="62" font-weight="800">Department Notices</text>
+  <text x="84" y="405" fill="#CBD5E1" font-family="system-ui, -apple-system, sans-serif" font-size="26" font-weight="500">Balochistan Provincial Cabinet · Civic Administration · Public Advisories</text>
+  <line x1="84" y1="470" x2="720" y2="470" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="2"/>
+  <text x="84" y="520" fill="#E2E8F0" font-family="system-ui, -apple-system, sans-serif" font-size="21" font-weight="600">Digital Quetta · Source-Linked Official Portal Wire</text>
+</svg>

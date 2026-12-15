@@ -6,10 +6,12 @@ import { buildEmergencySchemas } from '../config/seo';
 import { EMERGENCY_CATEGORIES } from '../data/sampleCityData';
 import { useCityDirectory } from '../hooks/useCityDirectory';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { useLanguage } from '../contexts/LanguageContext';
 import { EmergencyCategory } from '../types/city';
 
 export function EmergencyPage() {
   const { bundle } = useCityDirectory();
+  const { t } = useLanguage();
 
   usePageMeta(
     'Quetta Emergency Numbers & Hospitals — Rescue 1122, BMCH & Police 15 | Digital Quetta',
@@ -52,9 +54,9 @@ export function EmergencyPage() {
   return (
     <>
       <PageHero
-        eyebrow="Public Safety & Care"
-        title="Emergency & Healthcare"
-        description="Rescue 1122, Sandeman Provincial Civil Hospital, Bolan Medical Complex (BMCH), Trauma Center, and Balochistan Police citizen helplines."
+        eyebrow={t('emgHeroEyebrow')}
+        title={t('emgHeroTitle')}
+        description={t('emgHeroDesc')}
         badgeText={bundle.dataSourceMode}
         imageUrl="/images/quetta-hero.jpg"
       >

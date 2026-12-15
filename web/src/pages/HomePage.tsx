@@ -32,9 +32,12 @@ import {
   Zap,
 } from 'lucide-react';
 import { AndroidShowcase } from '../components/AndroidShowcase';
+import { BrandMark } from '../components/BrandMark';
+import { BreakingNewsTicker } from '../components/BreakingNewsTicker';
 import { ContactWhatsAppSection } from '../components/ContactWhatsAppSection';
 import { QuettaPulseSection } from '../components/QuettaPulseSection';
 import { SponsoredBanner } from '../components/SponsoredBanner';
+import { UsefulAppsSection } from '../components/UsefulAppsSection';
 import { VerificationBadge } from '../components/VerificationBadge';
 import {
   buildNewsSchemas,
@@ -46,10 +49,12 @@ import {
   FOUNDER_PROFILE,
   PLATFORM_ROADMAP,
 } from '../data/sampleCityData';
+import { useAppRelease } from '../hooks/useAppRelease';
 import { useCityDirectory } from '../hooks/useCityDirectory';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { useSponsoredCampaigns } from '../hooks/useSponsoredCampaigns';
 import { searchCityDirectory } from '../services/cityRepository';
+import { useLanguage } from '../contexts/LanguageContext';
 import {
   BASELINE_WEATHER_FALLBACK,
   fetchQuettaLiveWeather,
@@ -97,6 +102,8 @@ const QUICK_SHORTCUTS = [
 export function HomePage() {
   const { bundle, loading, reload } = useCityDirectory();
   const { campaigns, getByPlacement } = useSponsoredCampaigns();
+  const { releaseInfo, isDirectApkDownloadReady } = useAppRelease();
+  const { t } = useLanguage();
 
   usePageMeta(
     'Digital Quetta — Quetta News, Jobs, Education, Businesses & City Guide',
@@ -116,7 +123,7 @@ export function HomePage() {
         'BUITEMS',
         'BPSC',
       ],
-      ogImage: '/images/quetta-murdar.jpg',
+      ogImage: '/images/og-digital-quetta.png',
       ogImageAlt: DEFAULT_OG_IMAGE_ALT,
       jsonLd: [
         ...buildPlaceSchemas(bundle.locations.slice(0, 4)),
@@ -161,7 +168,7 @@ export function HomePage() {
     {
       title: 'News & Official Wire',
       desc: 'CDWP flyovers, Dawn/Tribune regional wire, QESCO & Balochistan notices.',
-      image: '/images/quetta-murdar.jpg',
+      image: '/images/editorial/infra-flyover.jpg',
       icon: Newspaper,
       to: '/news',
       badge: `${newsUpdates.length} Active Bulletins`,
@@ -169,18 +176,18 @@ export function HomePage() {
     {
       title: 'Jobs & Careers',
       desc: 'BPSC, FPSC, National Job Portal (NJP), ASF & Balochistan recruitment.',
-      image: '/images/explore-heritage.jpg',
+      image: '/images/editorial/civic-secretariat.jpg',
       icon: Briefcase,
       to: '/jobs',
       badge: `${jobsList.length} Active Portals`,
     },
     {
       title: 'Universities & Education',
-      desc: 'BUITEMS, University of Balochistan, SBKWU, BUMHS & OAS admissions.',
+      desc: 'BUITEMS, University of Balochistan, SBKWU, BUMHS, BBISE & OAS admissions.',
       image: '/images/education-civic.jpg',
       icon: School,
       to: '/education',
-      badge: `${bundle.institutions.length} Campuses`,
+      badge: `${bundle.institutions.length} Campuses & Board`,
     },
     {
       title: 'Scholarships',
@@ -193,7 +200,7 @@ export function HomePage() {
     {
       title: 'Emergency & Hospitals',
       desc: 'Rescue 1122, MERC 1122, Sandeman Civil Hospital, BMCH & Police 15.',
-      image: '/images/quetta-hero.jpg',
+      image: '/images/categories/emergency.svg',
       icon: Hospital,
       to: '/emergency',
       badge: `${bundle.emergencyFacilities.length} 24/7 Desks`,
@@ -218,6 +225,8 @@ export function HomePage() {
 
   return (
     <>
+      <BreakingNewsTicker updates={bundle.updates} />
+
       {/* Hero Section */}
       <section className="hero-banner">
         <img
@@ -234,7 +243,7 @@ export function HomePage() {
           <div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
               <span className="badge" style={{ background: 'rgba(255,255,255,0.16)', color: '#fff' }}>
-                <MapPin size={14} color="#FDE68A" /> Quetta, Balochistan, Pakistan
+                <MapPin size={14} color="#FDE68A" /> {t('heroLocBadge')}
               </span>
               <span className="badge" style={{ background: 'rgba(21,128,61,0.38)', color: '#dcfce7' }}>
                 {bundle.dataSourceMode}
@@ -245,44 +254,48 @@ export function HomePage() {
                 className="urdu-inline"
                 style={{ fontSize: '0.88rem', color: '#FDE68A', fontWeight: 600 }}
               >
-                خوش آمدید · کوئٹہ
+                {t('heroWelcomeUr')}
               </span>
             </div>
 
-            <h1 className="hero-title">QUETTA, CONNECTED.</h1>
-            <p className="hero-subtitle">One City. One Platform. Endless Possibilities.</p>
-            <p className="hero-copy">
-              <strong>{FOUNDER_PROFILE.tagline}</strong> Verified Quetta news, BPSC/FPSC/NJP jobs, BUITEMS &amp; UoB admissions, BEEF scholarships, traffic &amp; QESCO advisories, 24/7 Rescue 1122 healthcare, local businesses, and mountain landmarks.
-            </p>
+            <h1 className="hero-title">{t('heroTitle')}</h1>
+            <p className="hero-subtitle">{t('heroSubtitle')}</p>
+            <p className="hero-copy">{t('heroCopy')}</p>
 
             <div className="hero-cta-row">
-              <Link to="/get-app" className="btn btn-gold">
-                <Download size={17} /> Get Android App
-              </Link>
+              {isDirectApkDownloadReady ? (
+                <a href={releaseInfo.apkUrl} download="DigitalQuetta.apk" className="btn btn-gold">
+                  <Download size={17} /> {t('getAndroidApp')} (APK)
+                </a>
+              ) : (
+                <Link to="/get-app" className="btn btn-gold">
+                  <Download size={17} /> {t('getAndroidApp')}
+                </Link>
+              )}
               <a href="#quetta-pulse" className="btn btn-accent">
-                Explore Quetta Pulse <ArrowRight size={17} />
+                {t('heroCtaExplorePulse')} <ArrowRight size={17} />
               </a>
               <Link to="/explore" className="btn btn-ghost-light">
-                Places &amp; Landmarks
+                {t('heroCtaPlaces')}
               </Link>
             </div>
 
             <div className="hero-stats-strip">
               <div className="hero-stat-pill">
                 <div className="hero-stat-value">{bundle.locations.length}+</div>
-                <div className="hero-stat-label">Verified Landmarks</div>
+                <div className="hero-stat-label">{t('heroStatLandmarks')}</div>
               </div>
               <div className="hero-stat-pill">
                 <div className="hero-stat-value">{bundle.institutions.length}</div>
-                <div className="hero-stat-label">Major Universities</div>
+                <div className="hero-stat-label">{t('heroStatUniversities')}</div>
               </div>
               <div className="hero-stat-pill">
                 <div className="hero-stat-value">14</div>
-                <div className="hero-stat-label">Quetta Pulse Feeds</div>
+                <div className="hero-stat-label">{t('heroStatPulse')}</div>
               </div>
               <div className="hero-stat-pill">
                 <div className="hero-stat-value">24/7</div>
-                <div className="hero-stat-label">Rescue 1122 &amp; Police 15</div>
+                <div className="hero-stat-label">{t('heroStatEmergency')}</div>
               </div>
             </div>
           </div>
@@ -290,24 +303,24 @@ export function HomePage() {
           {/* Interactive Search & City Snapshot Card */}
           <div className="card" style={{ padding: 22, color: 'var(--ink-primary)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-              <span className="badge badge-navy">Instant City Search</span>
+              <span className="badge badge-navy">{t('heroInstantSearchBadge')}</span>
               <span style={{ fontSize: '0.74rem', color: 'var(--ink-muted)', fontWeight: 600 }}>
-                Android &amp; Web Sync
+                {t('heroSyncBadge')}
               </span>
             </div>
-            <h2 style={{ fontSize: '1.24rem', marginBottom: 6 }}>Search across Quetta</h2>
+            <h2 style={{ fontSize: '1.24rem', marginBottom: 6 }}>{t('heroSearchHeading')}</h2>
             <p style={{ fontSize: '0.86rem', color: 'var(--ink-secondary)', marginBottom: 14 }}>
-              Find BPSC/FPSC jobs, BUITEMS, BEEF scholarships, Rescue 1122, Hanna Lake, Ziarat, or Liaquat Bazaar.
+              {t('heroSearchSub')}
             </p>
             <div className="search-bar-wrap">
               <Search
                 size={18}
-                style={{ position: 'absolute', left: 14, color: 'var(--navy-deep)', pointerEvents: 'none' }}
+                style={{ position: 'absolute', insetInlineStart: 14, color: 'var(--navy-deep)', pointerEvents: 'none' }}
               />
               <input
                 type="search"
                 className="search-input"
-                placeholder="Try BPSC, BUITEMS, Hanna, Ziarat, BEEF…"
+                placeholder={t('heroSearchPlaceholder')}
                 value={quickQuery}
                 onChange={(e) => setQuickQuery(e.target.value)}
                 aria-label="Quick city search"
@@ -384,9 +397,43 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Quick Category Shortcut Rail */}
-      <section className="section section-tight" aria-label="Quick city category shortcuts" style={{ borderBottom: '1px solid var(--border-subtle)', background: 'var(--pure-white)' }}>
-        <div className="container">
+      {/* Quick Civic Access Grid & Shortcut Rail */}
+      <section className="section section-tight" aria-label="Quick civic access" style={{ borderBottom: '1px solid var(--border-subtle)', background: 'var(--pure-white)' }}>
+        <div className="container" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
+            <h2 style={{ fontSize: '1.08rem', color: 'var(--navy-deep)' }}>{t('quickAccessTitle')}</h2>
+            <span style={{ fontSize: '0.82rem', color: 'var(--ink-muted)' }}>{t('quickAccessSub')}</span>
+          </div>
+
+          <div className="quick-access-grid">
+            {[
+              { label: t('qaEmergency'), to: '/emergency', icon: ShieldAlert, color: '#D94841' },
+              { label: t('qaHealthcare'), to: '/emergency', icon: Hospital, color: '#2676B8' },
+              { label: t('qaGovServices'), to: '/services', icon: Landmark, color: '#101D35' },
+              { label: t('qaJobs'), to: '/jobs', icon: Briefcase, color: '#2676B8' },
+              { label: t('qaEducation'), to: '/education', icon: School, color: '#C88A22' },
+              { label: t('qaBusinesses'), to: '/businesses', icon: Store, color: '#16845B' },
+              { label: t('qaTraffic'), href: '#city-operations', icon: Car, color: '#16845B' },
+              { label: t('qaWeather'), href: '#city-operations', icon: CloudSun, color: '#C88A22' },
+            ].map((item) => {
+              const Icon = item.icon;
+              if (item.href) {
+                return (
+                  <a key={item.label} href={item.href} className="quick-access-card">
+                    <Icon size={22} color={item.color} />
+                    <span>{item.label}</span>
+                  </a>
+                );
+              }
+              return (
+                <Link key={item.label} to={item.to!} className="quick-access-card">
+                  <Icon size={22} color={item.color} />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+
           <div className="shortcut-rail">
             {QUICK_SHORTCUTS.map((sc) => {
               const Icon = sc.icon;
@@ -416,12 +463,12 @@ export function HomePage() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 14 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <span className="badge badge-trending">
-                  <Flame size={13} /> Trending Now
+                  <Flame size={13} /> {t('trendingNowBadge')}
                 </span>
-                <h2 style={{ fontSize: '1.12rem' }}>Important Announcements &amp; Active Notices</h2>
+                <h2 style={{ fontSize: '1.12rem' }}>{t('importantNoticesTitle')}</h2>
               </div>
               <Link to="/news" style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--mountain-blue)' }}>
-                Full News Wire →
+                {t('fullNewsWireLink')}
               </Link>
             </div>
             <div className="grid-4">
@@ -452,6 +499,121 @@ export function HomePage() {
         </section>
       )}
 
+      {/* Latest Quetta & Balochistan News Editorial Section */}
+      {newsUpdates.length > 0 && (
+        <section className="section" aria-labelledby="latest-editorial-news-heading">
+          <div className="container">
+            <div className="section-header">
+              <div>
+                <span className="section-eyebrow">{t('latestNewsEyebrow')}</span>
+                <h2 id="latest-editorial-news-heading" className="section-title">
+                  {t('latestNewsTitle')}
+                </h2>
+                <p className="section-desc">{t('latestNewsDesc')}</p>
+              </div>
+              <Link to="/news" className="btn btn-primary">
+                {t('allNewsBtn')} <ArrowRight size={16} />
+              </Link>
+            </div>
+
+            {(() => {
+              const editorialLead = newsUpdates.find((item) => item.isFeatured && item.id !== 'upd_quetta_gas_safety_dec2026') ?? newsUpdates[0];
+              const editorialCards = newsUpdates.filter((item) => item.id !== editorialLead.id).slice(0, 4);
+              return (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+                  <article className="card card-interactive">
+                    <div className="grid-2" style={{ gap: 0, alignItems: 'stretch' }}>
+                      <img
+                        src={editorialLead.imageUrl}
+                        alt={`${editorialLead.title} — ${editorialLead.sourceName}`}
+                        width={1280}
+                        height={720}
+                        className="card-img"
+                        loading="lazy"
+                        decoding="async"
+                        style={{ height: '100%', minHeight: 240 }}
+                      />
+                      <div className="card-body" style={{ padding: 26 }}>
+                        <div className="card-meta-row">
+                          <span className="badge badge-gold">{t('featuredStoryBadge')}</span>
+                          <span className="badge badge-navy">{editorialLead.category}</span>
+                          <VerificationBadge status={editorialLead.verificationStatus} />
+                        </div>
+                        <h3 style={{ fontSize: '1.38rem', lineHeight: 1.3 }}>{editorialLead.title}</h3>
+                        <p className="card-text">{editorialLead.summary}</p>
+                        <div style={{ fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
+                          {editorialLead.sourceName} · {editorialLead.publishedAt ?? `Checked ${editorialLead.lastCheckedAt}`}
+                        </div>
+                        <div className="card-footer">
+                          <Link to={`/news?item=${encodeURIComponent(editorialLead.id)}`} className="btn btn-primary">
+                            {t('readStoryBtn')} <ArrowRight size={15} />
+                          </Link>
+                          <a
+                            href={editorialLead.sourceUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="btn btn-outline"
+                          >
+                            <ExternalLink size={14} /> {t('officialSourceBtn')}
+                          </a>
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+
+                  {editorialCards.length > 0 && (
+                    <div className="grid-4">
+                      {editorialCards.map((item) => (
+                        <article key={item.id} className="card card-interactive">
+                          <img
+                            src={item.imageUrl}
+                            alt={`${item.title} — ${item.sourceName}`}
+                            width={1280}
+                            height={720}
+                            className="card-img"
+                            loading="lazy"
+                            decoding="async"
+                          />
+                          <div className="card-body">
+                            <div className="card-meta-row">
+                              <span className="badge badge-navy">{item.category}</span>
+                              <VerificationBadge status={item.verificationStatus} />
+                            </div>
+                            <h3 className="card-title" style={{ fontSize: '1rem' }}>{item.title}</h3>
+                            <p className="card-text" style={{ fontSize: '0.86rem' }}>{item.summary}</p>
+                            <div style={{ fontSize: '0.76rem', color: 'var(--ink-muted)' }}>
+                              {item.sourceName} · {item.publishedAt ?? item.lastCheckedAt}
+                            </div>
+                            <div className="card-footer">
+                              <Link
+                                to={`/news?item=${encodeURIComponent(item.id)}`}
+                                className="btn btn-outline"
+                                style={{ minHeight: 38, padding: '6px 12px', fontSize: '0.82rem' }}
+                              >
+                                {t('readStoryBtn')}
+                              </Link>
+                              <a
+                                href={item.sourceUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="btn btn-primary"
+                                style={{ minHeight: 38, padding: '6px 12px', fontSize: '0.82rem' }}
+                              >
+                                <ExternalLink size={13} /> {t('officialSourceBtn')}
+                              </a>
+                            </div>
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
+          </div>
+        </section>
+      )}
+
       {/* Signature Quetta Pulse 14-Category Feed */}
       <QuettaPulseSection bundle={bundle} loading={loading} onRefresh={() => void reload()} />
 
@@ -467,20 +629,18 @@ export function HomePage() {
         <div className="container">
           <div className="section-header">
             <div>
-              <span className="section-eyebrow">Careers &amp; Academic Growth</span>
+              <span className="section-eyebrow">{t('opportunitiesEyebrow')}</span>
               <h2 id="opportunities-heading" className="section-title">
-                Latest Jobs, Education &amp; Scholarships
+                {t('opportunitiesTitle')}
               </h2>
-              <p className="section-desc">
-                Active BPSC, FPSC, NJP, ASF recruitment portals, university admissions, and merit/need scholarships synced from one shared database.
-              </p>
+              <p className="section-desc">{t('opportunitiesDesc')}</p>
             </div>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
               <Link to="/jobs" className="btn btn-outline">
-                All Jobs ({jobsList.length})
+                {t('allJobsBtn')} ({jobsList.length})
               </Link>
               <Link to="/scholarships" className="btn btn-primary">
-                All Scholarships ({scholarshipsList.length})
+                {t('allScholarshipsBtn')} ({scholarshipsList.length})
               </Link>
             </div>
           </div>
@@ -490,10 +650,10 @@ export function HomePage() {
             <div className="card" style={{ padding: 24 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
                 <span className="badge badge-navy">
-                  <Briefcase size={14} /> Government, Federal &amp; Forces Jobs
+                  <Briefcase size={14} /> {t('govtFederalJobs')}
                 </span>
                 <Link to="/jobs" style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--mountain-blue)' }}>
-                  View Portal →
+                  {t('viewPortalLink')}
                 </Link>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -523,7 +683,7 @@ export function HomePage() {
                         rel="noopener noreferrer"
                         style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--mountain-blue)', display: 'inline-flex', alignItems: 'center', gap: 4 }}
                       >
-                        Official Link <ExternalLink size={13} />
+                        {t('officialLinkText')} <ExternalLink size={13} />
                       </a>
                     </div>
                   </div>
@@ -535,10 +695,10 @@ export function HomePage() {
             <div className="card" style={{ padding: 24 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
                 <span className="badge badge-gold">
-                  <Award size={14} /> Scholarships &amp; University Admissions
+                  <Award size={14} /> {t('scholarshipsAdmissions')}
                 </span>
                 <Link to="/education" style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--mountain-blue)' }}>
-                  Universities →
+                  {t('universitiesLink')}
                 </Link>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -568,7 +728,7 @@ export function HomePage() {
                         rel="noopener noreferrer"
                         style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--mountain-blue)', display: 'inline-flex', alignItems: 'center', gap: 4 }}
                       >
-                        Apply / Verify <ExternalLink size={13} />
+                        {t('applyVerifyText')} <ExternalLink size={13} />
                       </a>
                     </div>
                   </div>
@@ -588,13 +748,11 @@ export function HomePage() {
         <div className="container">
           <div className="section-header">
             <div>
-              <span className="section-eyebrow">Live Civic Infrastructure</span>
+              <span className="section-eyebrow">{t('opsEyebrow')}</span>
               <h2 id="city-ops-heading" className="section-title">
-                Weather, Traffic, Utilities, Tech &amp; Emergency Hub
+                {t('opsTitle')}
               </h2>
-              <p className="section-desc">
-                Daily Quetta conditions, official utility portals, highway advisories, university R&amp;D hubs, community events, and 24/7 dispatch lines.
-              </p>
+              <p className="section-desc">{t('opsDesc')}</p>
             </div>
           </div>
 
@@ -767,16 +925,14 @@ export function HomePage() {
         <div className="container">
           <div className="section-header">
             <div>
-              <span className="section-eyebrow">Landmarks, Valleys &amp; Heritage</span>
+              <span className="section-eyebrow">{t('landmarksEyebrow')}</span>
               <h2 id="landmarks-gallery-heading" className="section-title">
-                Popular Places &amp; City Guide
+                {t('landmarksTitle')}
               </h2>
-              <p className="section-desc">
-                From Hanna Lake and Hazarganji-Chiltan National Park to Liaquat Bazaar and Quaid-e-Azam Residency in Ziarat.
-              </p>
+              <p className="section-desc">{t('landmarksDesc')}</p>
             </div>
             <Link to="/explore" className="btn btn-primary">
-              Full Explore Directory <ArrowRight size={16} />
+              {t('fullExploreBtn')} <ArrowRight size={16} />
             </Link>
           </div>
 
@@ -804,7 +960,7 @@ export function HomePage() {
                   </div>
                   <div className="card-footer">
                     <Link to={`/explore?item=${loc.id}`} className="btn btn-outline">
-                      View Details
+                      {t('viewDetailsBtn')}
                     </Link>
                     <a
                       href={`https://www.google.com/maps/search/?api=1&query=${loc.latitude},${loc.longitude}`}
@@ -812,7 +968,7 @@ export function HomePage() {
                       rel="noopener noreferrer"
                       className="btn btn-primary"
                     >
-                      <Navigation size={14} /> Map
+                      <Navigation size={14} /> {t('mapBtn')}
                     </a>
                   </div>
                 </div>
@@ -827,13 +983,11 @@ export function HomePage() {
         <div className="container">
           <div className="section-header">
             <div>
-              <span className="section-eyebrow">Every Civic Pillar</span>
+              <span className="section-eyebrow">{t('pillarsEyebrow')}</span>
               <h2 id="city-pillars-heading" className="section-title">
-                Explore Digital Quetta by Category
+                {t('pillarsTitle')}
               </h2>
-              <p className="section-desc">
-                Direct entry points across tourism, public safety, higher education, scholarships, careers, and Quetta commerce.
-              </p>
+              <p className="section-desc">{t('pillarsDesc')}</p>
             </div>
           </div>
 
@@ -842,12 +996,12 @@ export function HomePage() {
               const Icon = item.icon;
               return (
                 <Link key={item.title} to={item.to} className="card card-interactive">
-                  <div style={{ position: 'relative', height: 142 }}>
+                  <div style={{ position: 'relative', aspectRatio: '16 / 9' }}>
                     <img
                       src={item.image}
                       alt={`${item.title} — Digital Quetta ${item.badge}`}
                       width={1200}
-                      height={896}
+                      height={675}
                       loading="lazy"
                       decoding="async"
                       style={{ width: '100%', height: '100%', objectFit: 'cover' }}
@@ -856,7 +1010,7 @@ export function HomePage() {
                       style={{
                         position: 'absolute',
                         inset: 0,
-                        background: 'linear-gradient(to top, rgba(10, 25, 47, 0.85), rgba(10, 25, 47, 0.1))',
+                        background: 'linear-gradient(to top, rgba(10, 25, 47, 0.82), rgba(10, 25, 47, 0.08))',
                       }}
                     />
                     <span
@@ -864,8 +1018,8 @@ export function HomePage() {
                       style={{
                         position: 'absolute',
                         bottom: 10,
-                        left: 12,
-                        background: 'rgba(255,255,255,0.92)',
+                        insetInlineStart: 12,
+                        background: 'rgba(255,255,255,0.95)',
                         color: 'var(--navy-deep)',
                       }}
                     >
@@ -877,7 +1031,7 @@ export function HomePage() {
                     <p className="card-text" style={{ fontSize: '0.86rem' }}>{item.desc}</p>
                     <div className="card-footer">
                       <span style={{ fontWeight: 600, fontSize: '0.84rem', color: 'var(--mountain-blue)', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                        Open Section <ArrowRight size={14} />
+                        {t('openSectionBtn')} <ArrowRight size={14} />
                       </span>
                     </div>
                   </div>
@@ -893,16 +1047,14 @@ export function HomePage() {
         <div className="container">
           <div className="section-header">
             <div>
-              <span className="section-eyebrow">Local Economy &amp; Hospitality</span>
+              <span className="section-eyebrow">{t('bizEyebrow')}</span>
               <h2 id="businesses-home-heading" className="section-title">
-                Featured Quetta Businesses &amp; Dining
+                {t('bizTitle')}
               </h2>
-              <p className="section-desc">
-                Trusted hospitality, cuisine, and commercial establishments across Shahrah-e-Zarghoon, Jinnah Road, and Model Town.
-              </p>
+              <p className="section-desc">{t('bizDesc')}</p>
             </div>
             <Link to="/businesses" className="btn btn-outline">
-              All Businesses <ArrowRight size={16} />
+              {t('allBizBtn')} <ArrowRight size={16} />
             </Link>
           </div>
 
@@ -936,7 +1088,7 @@ export function HomePage() {
                   </div>
                   <div className="card-footer">
                     <Link to={`/businesses?item=${biz.id}`} className="btn btn-outline">
-                      View Profile
+                      {t('viewProfileBtn')}
                     </Link>
                     <a
                       href={`https://www.google.com/maps/search/?api=1&query=${biz.latitude},${biz.longitude}`}
@@ -944,7 +1096,7 @@ export function HomePage() {
                       rel="noopener noreferrer"
                       className="btn btn-primary"
                     >
-                      <Navigation size={14} /> Directions
+                      <Navigation size={14} /> {t('directionsBtn')}
                     </a>
                   </div>
                 </div>
@@ -954,6 +1106,9 @@ export function HomePage() {
         </div>
       </section>
 
+      {/* Useful Government Apps & Official Portals */}
+      <UsefulAppsSection compactHeader />
+
       {/* Android Feature Showcase */}
       <AndroidShowcase />
 
@@ -962,26 +1117,9 @@ export function HomePage() {
         <div className="container grid-2" style={{ alignItems: 'center' }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 14 }}>
-              <div
-                style={{
-                  width: 56,
-                  height: 56,
-                  borderRadius: 16,
-                  background: 'linear-gradient(135deg, #1d5b9b 0%, #d97706 100%)',
-                  color: '#fff',
-                  display: 'grid',
-                  placeItems: 'center',
-                  fontFamily: 'var(--font-display)',
-                  fontWeight: 800,
-                  fontSize: '1.2rem',
-                  border: '1px solid rgba(255,255,255,0.28)',
-                  flexShrink: 0,
-                }}
-              >
-                HS
-              </div>
+              <BrandMark size={56} />
               <div>
-                <span className="badge" style={{ background: 'rgba(217,119,6,0.24)', color: '#FDE68A' }}>
+                <span className="badge" style={{ background: 'rgba(213,168,75,0.22)', color: '#FDE68A' }}>
                   {FOUNDER_PROFILE.title}
                 </span>
                 <div style={{ fontSize: '0.82rem', color: 'rgba(255,255,255,0.74)', marginTop: 4 }}>
@@ -1002,8 +1140,8 @@ export function HomePage() {
               {FOUNDER_PROFILE.bio}
             </p>
             <div style={{ marginTop: 22, display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-              <Link to="/founder" className="btn btn-accent">
-                Read Founder Profile <ArrowRight size={16} />
+              <Link to="/founder/harsh-sanam/" className="btn btn-accent">
+                {t('readFounderProfile')} <ArrowRight size={16} />
               </Link>
               <a
                 href={FOUNDER_PROFILE.whatsappUrl}
@@ -1011,10 +1149,10 @@ export function HomePage() {
                 rel="noopener noreferrer"
                 className="btn btn-whatsapp"
               >
-                <MessageCircle size={16} /> Chat with Founder on WhatsApp
+                <MessageCircle size={16} /> {t('chatWhatsApp')}
               </a>
               <Link to="/about" className="btn btn-ghost-light">
-                About Digital Quetta
+                {t('aboutDigitalQuetta')}
               </Link>
             </div>
           </div>
@@ -1023,12 +1161,12 @@ export function HomePage() {
             style={{
               background: 'rgba(255,255,255,0.06)',
               border: '1px solid rgba(255,255,255,0.14)',
-              borderRadius: 24,
+              borderRadius: 'var(--radius-xl)',
               padding: 26,
             }}
           >
             <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#fde68a', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
-              Quetta Profile &amp; Platform Facts
+              {t('quettaFactsHeading')}
             </div>
             <ul style={{ listStyle: 'none', padding: 0, margin: '14px 0 0', display: 'flex', flexDirection: 'column', gap: 14 }}>
               {CITY_QUICK_FACTS.map((fact) => (
@@ -1050,11 +1188,9 @@ export function HomePage() {
         <div className="container">
           <div className="section-header">
             <div>
-              <span className="section-eyebrow">Transparent Roadmap</span>
-              <h2 className="section-title">Coming Next to Digital Quetta</h2>
-              <p className="section-desc">
-                Capabilities below are clearly marked as upcoming releases, separate from currently verified live services.
-              </p>
+              <span className="section-eyebrow">{t('roadmapEyebrow')}</span>
+              <h2 className="section-title">{t('roadmapTitle')}</h2>
+              <p className="section-desc">{t('roadmapDesc')}</p>
             </div>
           </div>
 
@@ -1078,7 +1214,7 @@ export function HomePage() {
                       >
                         <Icon size={20} />
                       </div>
-                      <span className="badge badge-planned">Upcoming Release</span>
+                      <span className="badge badge-planned">{t('upcomingReleaseBadge')}</span>
                     </div>
                     <h3 className="card-title" style={{ marginTop: 4 }}>{feat.title}</h3>
                     <p className="card-text">{feat.desc}</p>

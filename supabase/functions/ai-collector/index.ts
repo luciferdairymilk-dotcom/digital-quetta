@@ -25,12 +25,61 @@ interface ExtractedItem {
   location: string;
   qualification: string | null;
   eligibility: string | null;
+  age_limit: string | null;
+  application_procedure: string | null;
   published_at: string | null;
   deadline: string | null;
   deadline_date: string | null;
   source_url: string;
   is_uncertain: boolean;
   is_expired: boolean;
+}
+
+function resolvePosterKey(
+  kind: ExtractedItem['kind'],
+  category: string,
+  title: string,
+): string {
+  const cat = category.toLowerCase();
+  const txt = `${cat} ${title.toLowerCase()}`;
+  if (kind === 'job' || cat === 'jobs') return 'jobs';
+  if (kind === 'education' || kind === 'scholarship' || cat.includes('educat') || cat.includes('scholar')) {
+    return 'education';
+  }
+  if (txt.includes('polio') || txt.includes('hospital') || txt.includes('health') || txt.includes('medical')) {
+    return 'health';
+  }
+  if (txt.includes('cricket') || txt.includes('stadium') || txt.includes('sport') || txt.includes('tournament')) {
+    return 'sports';
+  }
+  if (txt.includes('qesco') || txt.includes('electric') || txt.includes('220kv') || txt.includes('feeder') || txt.includes('power')) {
+    return 'electricity';
+  }
+  if (txt.includes('water') || txt.includes('wasa') || txt.includes('phed')) {
+    return 'water';
+  }
+  if (txt.includes('traffic') || txt.includes('flyover') || txt.includes('n-25') || txt.includes('highway') || txt.includes('road')) {
+    return 'traffic';
+  }
+  if (txt.includes('weather') || txt.includes('rain') || txt.includes('snow') || txt.includes('frost') || txt.includes('pmd')) {
+    return 'weather';
+  }
+  if (txt.includes('emergency') || txt.includes('1122') || txt.includes('pdma') || txt.includes('explosion') || txt.includes('rescue')) {
+    return 'emergency';
+  }
+  if (txt.includes('tech') || txt.includes('software') || txt.includes('digital') || txt.includes('ai') || txt.includes('oric')) {
+    return 'technology';
+  }
+  if (txt.includes('business') || txt.includes('market') || txt.includes('trade')) {
+    return 'business';
+  }
+  if (txt.includes('event') || txt.includes('culture') || txt.includes('seminar')) {
+    return 'events';
+  }
+  if (kind === 'announcement' || cat.includes('gov')) {
+    return 'gov';
+  }
+  return 'news';
 }
 
 const ALLOWED_CORS_ORIGIN = Deno.env.get('ALLOWED_CORS_ORIGIN') ?? '';
@@ -155,6 +204,8 @@ STRICT RULES:
      "location": string,
      "qualification": string | null,
      "eligibility": string | null,
+     "age_limit": string | null,
+     "application_procedure": string | null,
      "published_at": string | null,
      "deadline": string | null,
      "deadline_date": "YYYY-MM-DD" | null,
@@ -293,7 +344,7 @@ Deno.serve(async (req) => {
 
       try {
         const res = await fetch(source.url, {
-          headers: { 'User-Agent': 'DigitalQuettaCollector/1.1 (+https://digitalquetta.pages.dev)' },
+          headers: { 'User-Agent': 'DigitalQuettaCollector/1.1 (+https://digital-quetta.pages.dev)' },
         });
         if (!res.ok) {
           throw new Error(`HTTP ${res.status}`);
@@ -328,17 +379,23 @@ Deno.serve(async (req) => {
                 ? 'verified'
                 : 'pending_review';
 
+          const itemCategory = item.category || source.default_category;
+          const itemKind = item.kind || source.default_kind;
+          const posterKey = resolvePosterKey(itemKind, itemCategory, item.title);
+
           const { error: upsertError } = await supabase.from('city_updates').upsert(
             {
-              kind: item.kind || source.default_kind,
+              kind: itemKind,
               title: item.title,
               summary: item.summary,
               body: item.body || item.summary,
-              category: item.category || source.default_category,
+              category: itemCategory,
               organization: item.organization ?? source.name,
               location: item.location || 'Quetta, Balochistan',
               qualification: item.qualification,
               eligibility: item.eligibility,
+              age_limit: item.age_limit ?? null,
+              application_procedure: item.application_procedure ?? null,
               published_at: item.published_at,
               deadline: item.deadline,
               deadline_date: item.deadline_date,
@@ -349,6 +406,7 @@ Deno.serve(async (req) => {
               verification_status: verificationStatus,
               is_published: canAutoPublish,
               created_by_ai: true,
+              image_key: posterKey,
             },
             { onConflict: 'source_hash', ignoreDuplicates: true },
           );

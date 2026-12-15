@@ -82,9 +82,9 @@ The `/web` project includes `public/_redirects` (for client-side routes like `/g
 
 ### Publishing a Signed Android APK on `/get-app`
 By default, `web/public/app-release.json` sets `"apkAvailable": false`, so `/get-app` honestly displays **"Android App Coming Soon"** without broken links. When ready to publish:
-1. Build a signed release APK (`./gradlew :app:assembleRelease`) using your upload keystore.
-2. Upload the signed APK to `web/public/downloads/digital-quetta-latest.apk` (or host on GitHub Releases / Cloudflare R2 and set `VITE_ANDROID_APK_URL`).
-3. Update `web/public/app-release.json` with `"apkAvailable": true`, the new `"latestVersion"`, `"versionCode"`, and `"releaseNotes"`.
+1. Run the GitHub Actions workflow `.github/workflows/release-apk.yml` (with repository secrets `ANDROID_KEYSTORE_BASE64`, `STORE_PASSWORD`, and `KEY_PASSWORD` for key alias `upload`), **or** build `./gradlew :app:assembleRelease` locally with your upload keystore.
+2. Upload the signed APK to `web/public/downloads/DigitalQuetta.apk` (or host on GitHub Releases / Cloudflare R2 and set `VITE_ANDROID_APK_URL`).
+3. Ensure `web/public/app-release.json` has `"apkAvailable": true`, exact `"fileSize"`, `"sha256"`, `"latestVersion"`, `"versionCode"`, and `"releaseNotes"`.
 
 ---
 

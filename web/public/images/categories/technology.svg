@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-label="Quetta Technology, Startups &amp; University R&amp;D Poster">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#090D16"/>
+      <stop offset="55%" stop-color="#1E1B4B"/>
+      <stop offset="100%" stop-color="#3730A3"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <circle cx="1010" cy="170" r="220" fill="#818CF8" opacity="0.16"/>
+  <g transform="translate(865 180)" fill="none" stroke="#C7D2FE" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="54" y="54" width="142" height="142" rx="22"/>
+    <rect x="92" y="92" width="66" height="66" rx="10" fill="#818CF8" fill-opacity="0.3"/>
+    <path d="M90 22V54M160 22V54M90 196V228M160 196V228M22 90H54M22 160H54M196 90H228M196 160H228"/>
+  </g>
+  <rect x="84" y="128" width="295" height="40" rx="20" fill="#6366F1" fill-opacity="0.24" stroke="#A5B4FC" stroke-opacity="0.5"/>
+  <text x="110" y="154" fill="#C7D2FE" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="700" letter-spacing="1.8">TECH &amp; INNOVATION</text>
+  <text x="84" y="258" fill="#FFFFFF" font-family="system-ui, -apple-system, sans-serif" font-size="60" font-weight="800">Technology, ORIC</text>
+  <text x="84" y="330" fill="#A5B4FC" font-family="system-ui, -apple-system, sans-serif" font-size="60" font-weight="800">&amp; Digital Skills</text>
+  <text x="84" y="405" fill="#E0E7FF" font-family="system-ui, -apple-system, sans-serif" font-size="25" font-weight="500">BUITEMS ORIC · NIC Quetta Startups · Balochistan Youth Skills Program</text>
+  <line x1="84" y1="470" x2="735" y2="470" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2"/>
+  <text x="84" y="520" fill="#EEF2FF" font-family="system-ui, -apple-system, sans-serif" font-size="21" font-weight="600">Digital Quetta · Provincial Tech &amp; Startup Wire</text>
+</svg>

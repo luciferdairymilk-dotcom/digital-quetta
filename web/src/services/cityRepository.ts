@@ -31,12 +31,72 @@ export interface CityDirectoryBundle {
   dataSourceMode: 'Verified Baseline (Local)' | 'Live Supabase (Connected)';
 }
 
+export function inferUpdatePoster(
+  kind: CityUpdate['kind'],
+  category: string,
+  title: string,
+): string {
+  const cat = category.toLowerCase();
+  const txt = `${cat} ${title.toLowerCase()}`;
+  if (txt.includes('emergency') || txt.includes('1122') || txt.includes('pdma') || txt.includes('gas leakage') || txt.includes('explosion') || txt.includes('rescue')) {
+    return '/images/categories/emergency.svg';
+  }
+  if (txt.includes('polio') || txt.includes('hospital') || txt.includes('health') || txt.includes('medical') || txt.includes('clinic')) {
+    return '/images/editorial/health-clinic.jpg';
+  }
+  if (txt.includes('cricket') || txt.includes('stadium') || txt.includes('sport') || txt.includes('tournament')) {
+    return '/images/editorial/cricket-quetta.jpg';
+  }
+  if (txt.includes('qesco') || txt.includes('electric') || txt.includes('220kv') || txt.includes('feeder') || txt.includes('power') || txt.includes('grid')) {
+    return '/images/editorial/qesco-grid.jpg';
+  }
+  if (txt.includes('traffic') || txt.includes('flyover') || txt.includes('n-25') || txt.includes('highway') || txt.includes('road')) {
+    return '/images/editorial/infra-flyover.jpg';
+  }
+  if (txt.includes('buitems') || txt.includes('uob') || txt.includes('sbkwu') || txt.includes('university')) {
+    return '/images/education-civic.jpg';
+  }
+  if (kind === 'education' || kind === 'scholarship' || cat.includes('educat') || cat.includes('scholar')) {
+    return '/images/categories/education.svg';
+  }
+  if (txt.includes('bpsc') || txt.includes('fpsc') || txt.includes('njp') || kind === 'job' || cat.includes('job') || cat.includes('career')) {
+    return '/images/editorial/civic-secretariat.jpg';
+  }
+  if (txt.includes('water') || txt.includes('wasa') || txt.includes('phed')) {
+    return '/images/categories/water.svg';
+  }
+  if (txt.includes('weather') || txt.includes('rain') || txt.includes('snow') || txt.includes('frost') || txt.includes('pmd')) {
+    return '/images/categories/weather.svg';
+  }
+  if (txt.includes('tech') || txt.includes('software') || txt.includes('digital') || txt.includes('oric')) {
+    return '/images/categories/technology.svg';
+  }
+  if (txt.includes('business') || txt.includes('market') || txt.includes('trade')) {
+    return '/images/explore-bazaar.jpg';
+  }
+  if (txt.includes('event') || txt.includes('culture') || txt.includes('seminar')) {
+    return '/images/categories/events.svg';
+  }
+  if (kind === 'announcement' || cat.includes('gov') || cat.includes('notice')) {
+    return '/images/editorial/civic-secretariat.jpg';
+  }
+  return '/images/editorial/civic-secretariat.jpg';
+}
+
+function isSafeImageUrl(url?: string | null): url is string {
+  if (!url) return false;
+  const trimmed = url.trim();
+  return trimmed.startsWith('https://') || trimmed.startsWith('/');
+}
+
 function resolveImage(imageKey?: string | null): string {
   switch (imageKey) {
     case 'hanna':
       return '/images/explore-hanna.jpg';
-    case 'education':
+    case 'education-campus':
       return '/images/education-civic.jpg';
+    case 'education':
+      return '/images/categories/education.svg';
     case 'murdar':
       return '/images/quetta-murdar.jpg';
     case 'ziarat':
@@ -45,35 +105,85 @@ function resolveImage(imageKey?: string | null): string {
       return '/images/explore-bazaar.jpg';
     case 'hero':
       return '/images/quetta-hero.jpg';
+    case 'infra-flyover':
+      return '/images/editorial/infra-flyover.jpg';
+    case 'qesco-grid':
+      return '/images/editorial/qesco-grid.jpg';
+    case 'health-clinic':
+      return '/images/editorial/health-clinic.jpg';
+    case 'cricket-quetta':
+      return '/images/editorial/cricket-quetta.jpg';
+    case 'civic-secretariat':
+      return '/images/editorial/civic-secretariat.jpg';
+    case 'gov':
+      return '/images/editorial/civic-secretariat.jpg';
+    case 'jobs':
+      return '/images/categories/jobs.svg';
+    case 'health':
+      return '/images/editorial/health-clinic.jpg';
+    case 'sports':
+      return '/images/editorial/cricket-quetta.jpg';
+    case 'traffic':
+      return '/images/editorial/infra-flyover.jpg';
+    case 'weather':
+      return '/images/categories/weather.svg';
+    case 'electricity':
+      return '/images/editorial/qesco-grid.jpg';
+    case 'water':
+      return '/images/categories/water.svg';
+    case 'business':
+      return '/images/explore-bazaar.jpg';
+    case 'emergency':
+      return '/images/categories/emergency.svg';
+    case 'technology':
+      return '/images/categories/technology.svg';
+    case 'events':
+      return '/images/categories/events.svg';
+    case 'news':
+      return '/images/categories/news.svg';
     default:
       return '/images/explore-heritage.jpg';
   }
 }
 
 function mapSupabaseUpdate(row: Record<string, unknown>): CityUpdate {
+  const kind = (row.kind as CityUpdate['kind']) ?? 'news';
+  const category = String(row.category ?? 'General');
+  const title = String(row.title ?? '');
+  const rawImageUrl = row.image_url as string | null | undefined;
+  const rawKey = row.image_key as string | null | undefined;
+  const resolvedPoster = isSafeImageUrl(rawImageUrl)
+    ? rawImageUrl.trim()
+    : !rawKey || rawKey === 'heritage' || rawKey === 'hero' || rawKey === 'murdar' || rawKey === 'hanna'
+      ? inferUpdatePoster(kind, category, title)
+      : resolveImage(rawKey);
+
   return {
     id: String(row.id),
-    kind: (row.kind as CityUpdate['kind']) ?? 'news',
-    title: String(row.title ?? ''),
+    kind,
+    title,
     summary: String(row.summary ?? ''),
     body: String(row.body ?? ''),
-    category: String(row.category ?? 'General'),
+    category,
     organization: (row.organization as string | null) ?? null,
     location: String(row.location ?? 'Quetta, Balochistan'),
     qualification: (row.qualification as string | null) ?? null,
     eligibility: (row.eligibility as string | null) ?? null,
+    ageLimit: (row.age_limit as string | null) ?? null,
+    applicationProcedure: (row.application_procedure as string | null) ?? null,
     publishedAt: (row.published_at as string | null) ?? null,
     deadline: (row.deadline as string | null) ?? null,
     deadlineDate: (row.deadline_date as string | null) ?? null,
-    lastCheckedAt: String(row.last_checked_at ?? '').slice(0, 10) || '2026-12-13',
+    lastCheckedAt: String(row.last_checked_at ?? '').slice(0, 10) || '2026-12-14',
     sourceName: String(row.source_name ?? 'Official Source'),
     sourceUrl: String(row.source_url ?? '#'),
     verificationStatus: (row.verification_status as VerificationStatus) ?? 'verified',
     isFeatured: Boolean(row.is_featured),
     isTrending: Boolean(row.is_trending),
+    isBreaking: Boolean(row.is_breaking ?? row.is_trending),
     isPublished: Boolean(row.is_published),
     createdByAi: Boolean(row.created_by_ai),
-    imageUrl: resolveImage(row.image_key as string | null),
+    imageUrl: resolvedPoster,
   };
 }
 

@@ -149,6 +149,20 @@ fun LocationDetailScreen(
             title = "Location Details",
             onBack = onBack,
             actions = {
+                IconButton(
+                    onClick = {
+                        CityIntents.shareText(
+                            context,
+                            location.name,
+                            "${location.description}\n${location.address}\nSource: ${location.sourceUrl}"
+                        )
+                    }
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Share,
+                        contentDescription = "Share location"
+                    )
+                }
                 IconButton(onClick = onToggleSave) {
                     Icon(
                         imageVector = if (isSaved) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
@@ -174,7 +188,7 @@ fun LocationDetailScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(220.dp)
-                        .clip(RoundedCornerShape(22.dp))
+                        .clip(RoundedCornerShape(16.dp))
                 )
             }
 
@@ -309,7 +323,7 @@ fun NewsDetailScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(210.dp)
-                        .clip(RoundedCornerShape(22.dp))
+                        .clip(RoundedCornerShape(16.dp))
                 )
             }
 
@@ -391,7 +405,23 @@ fun EducationDetailScreen(
             .background(MaterialTheme.colorScheme.background),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        DetailTopBar(title = "Institution Details", onBack = onBack)
+        DetailTopBar(
+            title = "Institution Details",
+            onBack = onBack,
+            actions = {
+                IconButton(
+                    onClick = {
+                        CityIntents.shareText(
+                            context,
+                            institution.name,
+                            "${institution.admissionsStatus} — ${institution.websiteUrl}"
+                        )
+                    }
+                ) {
+                    Icon(Icons.Rounded.Share, contentDescription = "Share institution")
+                }
+            }
+        )
 
         LazyColumn(
             modifier = Modifier
@@ -408,7 +438,7 @@ fun EducationDetailScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(200.dp)
-                        .clip(RoundedCornerShape(22.dp))
+                        .clip(RoundedCornerShape(16.dp))
                 )
             }
 
@@ -487,7 +517,23 @@ fun JobDetailScreen(
             .background(MaterialTheme.colorScheme.background),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        DetailTopBar(title = "Job & Recruitment Notice", onBack = onBack)
+        DetailTopBar(
+            title = "Job & Recruitment Notice",
+            onBack = onBack,
+            actions = {
+                IconButton(
+                    onClick = {
+                        CityIntents.shareText(
+                            context,
+                            job.title,
+                            "${job.organization} · ${job.qualification}\nApply: ${job.applicationUrl}"
+                        )
+                    }
+                ) {
+                    Icon(Icons.Rounded.Share, contentDescription = "Share job notice")
+                }
+            }
+        )
 
         LazyColumn(
             modifier = Modifier
@@ -522,6 +568,12 @@ fun JobDetailScreen(
                     InfoRowCard(Icons.Rounded.WorkOutline, "Qualification", job.qualification)
                     if (job.eligibility != null) {
                         InfoRowCard(Icons.Rounded.VerifiedUser, "Eligibility", job.eligibility)
+                    }
+                    if (job.ageLimit != null) {
+                        InfoRowCard(Icons.Rounded.Schedule, "Age Limit", job.ageLimit)
+                    }
+                    if (job.applicationProcedure != null) {
+                        InfoRowCard(Icons.Rounded.Language, "Application Procedure", job.applicationProcedure)
                     }
                     InfoRowCard(
                         Icons.Rounded.CalendarMonth,
@@ -638,6 +690,9 @@ fun ScholarshipDetailScreen(
                     if (update.eligibility != null) {
                         InfoRowCard(Icons.Rounded.VerifiedUser, "Eligibility", update.eligibility)
                     }
+                    if (update.applicationProcedure != null) {
+                        InfoRowCard(Icons.Rounded.Language, "Application Procedure", update.applicationProcedure)
+                    }
                     InfoRowCard(
                         Icons.Rounded.CalendarMonth,
                         "Window / Deadline",
@@ -713,6 +768,17 @@ fun BusinessDetailScreen(
             title = "Business Profile",
             onBack = onBack,
             actions = {
+                IconButton(
+                    onClick = {
+                        CityIntents.shareText(
+                            context,
+                            business.name,
+                            "${business.description}\n${business.address}\n${business.websiteOrSocial}"
+                        )
+                    }
+                ) {
+                    Icon(Icons.Rounded.Share, contentDescription = "Share business")
+                }
                 IconButton(onClick = onToggleSave) {
                     Icon(
                         imageVector = if (isSaved) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
@@ -738,7 +804,7 @@ fun BusinessDetailScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(210.dp)
-                        .clip(RoundedCornerShape(22.dp))
+                        .clip(RoundedCornerShape(16.dp))
                 )
             }
 

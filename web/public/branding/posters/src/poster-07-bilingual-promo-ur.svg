@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350" direction="rtl">
+  <rect width="1080" height="1350" fill="#101D35"/>
+  <rect y="440" width="1080" height="12" fill="#2676B8"/>
+  <rect x="700" y="492" width="308" height="52" rx="8" fill="#2676B8"/>
+  <text x="980" y="528" text-anchor="end" fill="#FFFFFF" font-family="Noto Sans Arabic, sans-serif" font-size="24" font-weight="700">انگریزی و اردو</text>
+  <text x="1008" y="640" text-anchor="end" fill="#FFFFFF" font-family="Noto Nastaliq Urdu, Noto Sans Arabic, sans-serif" font-size="68" font-weight="700">ہر شہری کے لیے</text>
+  <text x="1008" y="725" text-anchor="end" fill="#D5A84B" font-family="Noto Nastaliq Urdu, Noto Sans Arabic, sans-serif" font-size="68" font-weight="700">آسان اور دو لسانی</text>
+  <text x="1008" y="786" text-anchor="end" fill="#CBD5E1" font-family="Noto Sans Arabic, sans-serif" font-size="28">بانی: ہرش صنم — کوئٹہ کے لیے جدید ڈیجیٹل قدم</text>
+  <rect x="72" y="824" width="936" height="340" rx="14" fill="#172A4D" stroke="#2676B8" stroke-width="2"/>
+  <text x="72" y="1296" fill="#D5A84B" font-family="Inter, sans-serif" font-size="24">https://digital-quetta.pages.dev/</text>
+</svg>

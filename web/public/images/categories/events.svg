@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-label="Quetta Community Events, Seminars &amp; Culture Poster">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2E1065"/>
+      <stop offset="55%" stop-color="#5B21B6"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <circle cx="1010" cy="490" r="240" fill="#DDD6FE" opacity="0.14"/>
+  <g transform="translate(865 180)" fill="none" stroke="#EDE9FE" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="28" y="48" width="194" height="170" rx="22"/>
+    <path d="M76 22V70M174 22V70M28 106H222"/>
+    <circle cx="96" cy="152" r="10" fill="#EDE9FE"/>
+    <circle cx="154" cy="152" r="10" fill="#FDE68A"/>
+  </g>
+  <rect x="84" y="128" width="295" height="40" rx="20" fill="#8B5CF6" fill-opacity="0.24" stroke="#DDD6FE" stroke-opacity="0.5"/>
+  <text x="110" y="154" fill="#EDE9FE" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="700" letter-spacing="1.8">EVENTS &amp; CULTURE</text>
+  <text x="84" y="258" fill="#FFFFFF" font-family="system-ui, -apple-system, sans-serif" font-size="60" font-weight="800">Community Events</text>
+  <text x="84" y="330" fill="#DDD6FE" font-family="system-ui, -apple-system, sans-serif" font-size="60" font-weight="800">&amp; Cultural Desk</text>
+  <text x="84" y="405" fill="#F5F3FF" font-family="system-ui, -apple-system, sans-serif" font-size="25" font-weight="500">University Seminars · Exhibitions · Civic Notices &amp; Community Reports</text>
+  <line x1="84" y1="470" x2="735" y2="470" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2"/>
+  <text x="84" y="520" fill="#F5F3FF" font-family="system-ui, -apple-system, sans-serif" font-size="21" font-weight="600">Digital Quetta · Verified Cultural &amp; Civic Calendar</text>
+</svg>

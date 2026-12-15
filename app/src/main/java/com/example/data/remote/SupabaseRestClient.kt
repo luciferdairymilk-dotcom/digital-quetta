@@ -130,12 +130,18 @@ class SupabaseRestClient {
                     location = u.location,
                     qualification = u.qualification ?: "Check official advertisement",
                     eligibility = u.eligibility,
+                    ageLimit = u.ageLimit,
+                    applicationProcedure = u.applicationProcedure,
                     deadline = u.deadline,
                     lastCheckedAt = u.lastCheckedAt,
                     description = u.body,
                     sourceName = u.sourceName,
                     applicationUrl = u.sourceUrl,
-                    employmentType = "Official Portal",
+                    employmentType = if (u.verificationStatus == VerificationStatus.EXPIRED) {
+                        "Archived / Closed"
+                    } else {
+                        "Official Portal"
+                    },
                     verificationStatus = u.verificationStatus,
                     isTrending = u.isTrending
                 )
@@ -177,11 +183,70 @@ class SupabaseRestClient {
         }
     }
 
-    private fun resolveDrawable(imageKey: String?): Int = when (imageKey) {
-        "hanna" -> R.drawable.img_explore_hanna_1797176512452
-        "education" -> R.drawable.img_education_civic_1797176511812
-        "hero" -> R.drawable.img_quetta_hero_1797176511643
-        else -> R.drawable.img_explore_heritage_1797176512050
+    private fun inferUpdatePoster(kind: UpdateKind, category: String, title: String): Int {
+        val cat = category.lowercase()
+        val txt = "$cat ${title.lowercase()}"
+        if (txt.contains("emergency") || txt.contains("1122") || txt.contains("gas leakage") || txt.contains("explosion")) {
+            return R.drawable.poster_emergency
+        }
+        if (kind == UpdateKind.JOB || cat.contains("job")) return R.drawable.editorial_civic_secretariat
+        if (kind == UpdateKind.EDUCATION || kind == UpdateKind.SCHOLARSHIP || cat.contains("educat")) {
+            return R.drawable.img_education_civic_1797176511812
+        }
+        if (txt.contains("polio") || txt.contains("hospital") || txt.contains("health")) {
+            return R.drawable.editorial_health_clinic
+        }
+        if (txt.contains("cricket") || txt.contains("stadium") || txt.contains("sport")) {
+            return R.drawable.editorial_cricket_quetta
+        }
+        if (txt.contains("qesco") || txt.contains("220kv") || txt.contains("electric") || txt.contains("power")) {
+            return R.drawable.editorial_qesco_grid
+        }
+        if (txt.contains("water") || txt.contains("wasa")) return R.drawable.img_explore_hanna_1797176512452
+        if (txt.contains("traffic") || txt.contains("flyover") || txt.contains("n-25") || txt.contains("road")) {
+            return R.drawable.editorial_infra_flyover
+        }
+        if (txt.contains("weather") || txt.contains("rain") || txt.contains("snow") || txt.contains("pmd")) {
+            return R.drawable.img_quetta_hero_1797176511643
+        }
+        if (txt.contains("business") || txt.contains("market") || txt.contains("economy")) {
+            return R.drawable.img_explore_heritage_1797176512050
+        }
+        if (kind == UpdateKind.ANNOUNCEMENT || cat.contains("gov") || txt.contains("reko diq")) {
+            return R.drawable.editorial_civic_secretariat
+        }
+        return R.drawable.img_quetta_hero_1797176511643
+    }
+
+    private fun resolveDrawable(imageKey: String?, imageUrl: String? = null, updateFallback: Int? = null): Int {
+        val url = imageUrl?.lowercase().orEmpty()
+        if (url.contains("infra-flyover")) return R.drawable.editorial_infra_flyover
+        if (url.contains("qesco-grid")) return R.drawable.editorial_qesco_grid
+        if (url.contains("health-clinic")) return R.drawable.editorial_health_clinic
+        if (url.contains("cricket-quetta")) return R.drawable.editorial_cricket_quetta
+        if (url.contains("civic-secretariat")) return R.drawable.editorial_civic_secretariat
+        if (url.contains("education-civic")) return R.drawable.img_education_civic_1797176511812
+        if (url.contains("explore-hanna")) return R.drawable.img_explore_hanna_1797176512452
+        if (url.contains("explore-bazaar") || url.contains("explore-heritage")) return R.drawable.img_explore_heritage_1797176512050
+        if (url.contains("emergency")) return R.drawable.poster_emergency
+
+        return when (imageKey) {
+            "hanna" -> R.drawable.img_explore_hanna_1797176512452
+            "hero" -> updateFallback ?: R.drawable.img_quetta_hero_1797176511643
+            "education", "education-civic", "education-campus" -> R.drawable.img_education_civic_1797176511812
+            "jobs", "gov", "civic-secretariat" -> R.drawable.editorial_civic_secretariat
+            "health", "health-clinic" -> R.drawable.editorial_health_clinic
+            "emergency" -> R.drawable.poster_emergency
+            "electricity", "qesco-grid" -> R.drawable.editorial_qesco_grid
+            "traffic", "infra-flyover" -> R.drawable.editorial_infra_flyover
+            "weather" -> R.drawable.img_quetta_hero_1797176511643
+            "water" -> R.drawable.img_explore_hanna_1797176512452
+            "sports", "cricket-quetta" -> R.drawable.editorial_cricket_quetta
+            "business" -> R.drawable.img_explore_heritage_1797176512050
+            "technology", "tech" -> R.drawable.poster_tech
+            "news" -> updateFallback ?: R.drawable.img_quetta_hero_1797176511643
+            else -> updateFallback ?: R.drawable.img_explore_heritage_1797176512050
+        }
     }
 
     private fun JSONObject.optStringOrNull(key: String): String? =
@@ -190,28 +255,39 @@ class SupabaseRestClient {
     private fun mapUpdates(arr: JSONArray): List<CityUpdate> = buildList {
         for (i in 0 until arr.length()) {
             val obj = arr.getJSONObject(i)
+            val kind = UpdateKind.fromDb(obj.optString("kind"))
+            val category = obj.optString("category", "Civic Updates")
+            val title = obj.optString("title")
+            val fallbackPoster = inferUpdatePoster(kind, category, title)
             add(
                 CityUpdate(
                     id = obj.optString("id"),
-                    kind = UpdateKind.fromDb(obj.optString("kind")),
-                    title = obj.optString("title"),
+                    kind = kind,
+                    title = title,
                     summary = obj.optString("summary"),
                     body = obj.optString("body"),
-                    category = obj.optString("category", "Civic Updates"),
+                    category = category,
                     organization = obj.optStringOrNull("organization"),
                     location = obj.optString("location", "Quetta, Balochistan"),
                     qualification = obj.optStringOrNull("qualification"),
                     eligibility = obj.optStringOrNull("eligibility"),
+                    ageLimit = obj.optStringOrNull("age_limit"),
+                    applicationProcedure = obj.optStringOrNull("application_procedure"),
                     publishedAt = obj.optStringOrNull("published_at"),
                     deadline = obj.optStringOrNull("deadline"),
-                    lastCheckedAt = obj.optString("last_checked_at").take(10).ifBlank { "2026-12-13" },
+                    lastCheckedAt = obj.optString("last_checked_at").take(10).ifBlank { "2026-12-14" },
                     sourceName = obj.optString("source_name", "Official Source"),
                     sourceUrl = obj.optString("source_url"),
                     verificationStatus = VerificationStatus.fromDb(obj.optString("verification_status")),
                     isFeatured = obj.optBoolean("is_featured", false),
                     isTrending = obj.optBoolean("is_trending", false),
+                    isBreaking = obj.optBoolean("is_breaking", obj.optBoolean("is_trending", false)),
                     createdByAi = obj.optBoolean("created_by_ai", false),
-                    imageRes = resolveDrawable(obj.optStringOrNull("image_key"))
+                    imageRes = resolveDrawable(
+                        imageKey = obj.optStringOrNull("image_key"),
+                        imageUrl = obj.optStringOrNull("image_url"),
+                        updateFallback = fallbackPoster
+                    )
                 )
             )
         }

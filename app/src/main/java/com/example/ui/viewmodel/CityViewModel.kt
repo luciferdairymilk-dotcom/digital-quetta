@@ -13,6 +13,8 @@ import com.example.data.model.GlobalSearchResult
 import com.example.data.model.JobCategory
 import com.example.data.model.NewsCategory
 import com.example.data.model.SearchResultType
+import com.example.data.remote.AppReleaseChecker
+import com.example.data.remote.AppUpdateCheckState
 import com.example.data.remote.CityDirectoryBundle
 import com.example.data.remote.CityRepository
 import com.example.data.repository.CityRepositoryImpl
@@ -47,7 +49,9 @@ data class CityAppUiState(
     val savedBusinessIds: Set<String> = emptySet(),
     val filters: CityFilters = CityFilters(),
     val searchState: SearchState = SearchState(),
-    val isRefreshing: Boolean = false
+    val isRefreshing: Boolean = false,
+    val appLanguage: String = "en",
+    val updateState: AppUpdateCheckState = AppUpdateCheckState.Idle
 )
 
 class CityViewModel(application: Application) : AndroidViewModel(application) {
@@ -60,6 +64,7 @@ class CityViewModel(application: Application) : AndroidViewModel(application) {
     private val _filters = MutableStateFlow(CityFilters())
     private val _searchState = MutableStateFlow(SearchState())
     private val _isRefreshing = MutableStateFlow(false)
+    private val _updateState = MutableStateFlow<AppUpdateCheckState>(AppUpdateCheckState.Idle)
 
     val uiState: StateFlow<CityAppUiState> = combine(
         _directoryState,
@@ -67,7 +72,9 @@ class CityViewModel(application: Application) : AndroidViewModel(application) {
         repository.savedBusinessIds,
         _filters,
         _searchState,
-        _isRefreshing
+        _isRefreshing,
+        repository.appLanguage,
+        _updateState
     ) { values ->
         @Suppress("UNCHECKED_CAST")
         CityAppUiState(
@@ -76,7 +83,9 @@ class CityViewModel(application: Application) : AndroidViewModel(application) {
             savedBusinessIds = values[2] as Set<String>,
             filters = values[3] as CityFilters,
             searchState = values[4] as SearchState,
-            isRefreshing = values[5] as Boolean
+            isRefreshing = values[5] as Boolean,
+            appLanguage = values[6] as String,
+            updateState = values[7] as AppUpdateCheckState
         )
     }.stateIn(
         scope = viewModelScope,
@@ -87,6 +96,7 @@ class CityViewModel(application: Application) : AndroidViewModel(application) {
     init {
         loadDirectory()
         startAutoSyncLoop()
+        checkForAppUpdate()
     }
 
     private fun startAutoSyncLoop() {
@@ -123,6 +133,19 @@ class CityViewModel(application: Application) : AndroidViewModel(application) {
                     refreshSearchResults()
                 }
             if (!silent) _isRefreshing.value = false
+        }
+    }
+
+    fun checkForAppUpdate() {
+        viewModelScope.launch {
+            _updateState.value = AppUpdateCheckState.Checking
+            _updateState.value = AppReleaseChecker.checkForUpdates()
+        }
+    }
+
+    fun setLanguage(languageCode: String) {
+        viewModelScope.launch {
+            repository.setLanguage(languageCode)
         }
     }
 

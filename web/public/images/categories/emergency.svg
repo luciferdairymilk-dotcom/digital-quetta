@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-label="Quetta Emergency Alerts &amp; Public Safety Poster">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#450A0A"/>
+      <stop offset="55%" stop-color="#7F1D1D"/>
+      <stop offset="100%" stop-color="#B91C1C"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <circle cx="1010" cy="160" r="220" fill="#FCA5A5" opacity="0.14"/>
+  <g transform="translate(865 180)" fill="none" stroke="#FEE2E2" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M125 22L22 208H228L125 22Z"/>
+    <line x1="125" y1="92" x2="125" y2="148" stroke-width="14"/>
+    <circle cx="125" cy="178" r="8" fill="#FEE2E2"/>
+  </g>
+  <rect x="84" y="128" width="290" height="40" rx="20" fill="#FFFFFF" fill-opacity="0.16" stroke="#FECACA" stroke-opacity="0.5"/>
+  <text x="110" y="154" fill="#FEE2E2" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="700" letter-spacing="1.8">SAFETY &amp; EMERGENCY</text>
+  <text x="84" y="258" fill="#FFFFFF" font-family="system-ui, -apple-system, sans-serif" font-size="60" font-weight="800">Emergency Alerts</text>
+  <text x="84" y="330" fill="#FECACA" font-family="system-ui, -apple-system, sans-serif" font-size="60" font-weight="800">&amp; Public Safety</text>
+  <text x="84" y="405" fill="#FEE2E2" font-family="system-ui, -apple-system, sans-serif" font-size="25" font-weight="500">Rescue 1122 · Police 15 · PDMA Warnings · Winter Gas Safety Advisories</text>
+  <line x1="84" y1="470" x2="735" y2="470" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="2"/>
+  <text x="84" y="520" fill="#FEF2F2" font-family="system-ui, -apple-system, sans-serif" font-size="21" font-weight="600">Digital Quetta · 24/7 Civic Safety &amp; Rapid Response Wire</text>
+</svg>

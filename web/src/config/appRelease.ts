@@ -19,10 +19,10 @@ export const CENTRAL_APP_RELEASE_DEFAULT: AppReleaseInfo = {
   packageId: 'com.aistudio.digitalquetta.qtblpk',
   latestVersion: '1.0.0',
   versionCode: 1,
-  releaseDate: '2026-12-13',
+  releaseDate: '2026-12-14',
   fileSize: 'Pending signed release',
   apkAvailable: false,
-  apkUrl: import.meta.env.VITE_ANDROID_APK_URL?.trim() || '/downloads/digital-quetta-latest.apk',
+  apkUrl: import.meta.env.VITE_ANDROID_APK_URL?.trim() || '/downloads/DigitalQuetta.apk',
   sha256: null,
   minAndroidVersion: 'Android 7.0 (API 24)+',
   releaseNotes: [

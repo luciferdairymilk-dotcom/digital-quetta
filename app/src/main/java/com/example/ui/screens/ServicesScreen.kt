@@ -18,23 +18,38 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.CardMembership
+import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.LocalHospital
+import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Storefront
 import androidx.compose.material.icons.rounded.WorkOutline
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.example.data.local.SampleCityDataSource
+import com.example.data.model.UsefulAppService
+import com.example.data.model.UsefulServiceChannelType
 import com.example.data.remote.CityDirectoryBundle
+import com.example.ui.components.CategoryChipBadge
+import com.example.ui.components.CityIntents
 import com.example.ui.components.DisclaimerBanner
 import com.example.ui.theme.CrimsonEmergency
 import com.example.ui.theme.CrimsonSoft
@@ -55,6 +70,17 @@ fun ServicesHubScreen(
     onOpenBusinesses: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
+    var channelFilter by remember { mutableStateOf("all") }
+    val allUsefulServices = SampleCityDataSource.usefulAppsAndServices
+    val filteredUsefulServices = remember(allUsefulServices, channelFilter) {
+        when (channelFilter) {
+            "apps" -> allUsefulServices.filter { it.channelType == UsefulServiceChannelType.ANDROID_APP }
+            "websites" -> allUsefulServices.filter { it.channelType == UsefulServiceChannelType.OFFICIAL_WEBSITE }
+            else -> allUsefulServices
+        }
+    }
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -158,6 +184,125 @@ fun ServicesHubScreen(
                     title = "Shared Sync Status: ${bundle.dataSourceMode}",
                     message = "All directories carry source attribution and verification status. Last synced: ${bundle.lastSyncedAt}."
                 )
+            }
+
+            item {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.padding(top = 6.dp)
+                ) {
+                    Text(
+                        text = "Useful Apps & Official Citizen Portals",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+                    Text(
+                        text = "Verified Google Play apps for Balochistan & Pakistan alongside official civic websites.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(
+                            selected = channelFilter == "all",
+                            onClick = { channelFilter = "all" },
+                            label = { Text("All (${allUsefulServices.size})") }
+                        )
+                        FilterChip(
+                            selected = channelFilter == "apps",
+                            onClick = { channelFilter = "apps" },
+                            label = { Text("Android Apps") }
+                        )
+                        FilterChip(
+                            selected = channelFilter == "websites",
+                            onClick = { channelFilter = "websites" },
+                            label = { Text("Websites") }
+                        )
+                    }
+                }
+            }
+
+            items(filteredUsefulServices.size) { index ->
+                val svc = filteredUsefulServices[index]
+                UsefulServiceItemCard(
+                    service = svc,
+                    onOpen = { CityIntents.openUrl(context, svc.url) }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun UsefulServiceItemCard(
+    service: UsefulAppService,
+    onOpen: () -> Unit
+) {
+    val isPlayApp = service.channelType == UsefulServiceChannelType.ANDROID_APP
+    Surface(
+        shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                CategoryChipBadge(
+                    text = service.channelType.label,
+                    containerColor = if (isPlayApp) EmeraldSoft else IceBlueSurface,
+                    contentColor = if (isPlayApp) EmeraldVerified else NavyDeep
+                )
+                CategoryChipBadge(text = service.category)
+            }
+            Text(
+                text = service.name,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = "${service.provider} · ${service.description}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            if (isPlayApp) {
+                Button(
+                    onClick = onOpen,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.PhoneAndroid,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(
+                        text = "Open on Google Play",
+                        modifier = Modifier.padding(start = 6.dp),
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                }
+            } else {
+                OutlinedButton(
+                    onClick = onOpen,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Language,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(
+                        text = "Visit Official Website",
+                        modifier = Modifier.padding(start = 6.dp),
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                }
             }
         }
     }

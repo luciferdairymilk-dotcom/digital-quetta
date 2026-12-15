@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ExternalLink, MapPin, Phone } from 'lucide-react';
+import { Archive, ExternalLink, MapPin, Phone } from 'lucide-react';
 import { DetailModal } from '../components/DetailModal';
 import { PageHero } from '../components/PageHero';
 import { VerificationBadge } from '../components/VerificationBadge';
@@ -8,10 +8,12 @@ import { buildEducationSchemas } from '../config/seo';
 import { EDUCATION_CATEGORIES } from '../data/sampleCityData';
 import { useCityDirectory } from '../hooks/useCityDirectory';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { EducationCategory, EducationInstitution } from '../types/city';
+import { useLanguage } from '../contexts/LanguageContext';
+import { CityUpdate, EducationCategory, EducationInstitution } from '../types/city';
 
 export function EducationPage() {
   const { bundle } = useCityDirectory();
+  const { t } = useLanguage();
 
   usePageMeta(
     'Quetta Education & Universities — BUITEMS, UoB, SBKWU & BUMHS | Digital Quetta',
@@ -45,11 +47,24 @@ export function EducationPage() {
   );
   const [searchParams, setSearchParams] = useSearchParams();
   const [selectedCategory, setSelectedCategory] = useState<EducationCategory>('All');
+  const [showArchivedUpdates, setShowArchivedUpdates] = useState(false);
   const [activeInst, setActiveInst] = useState<EducationInstitution | null>(null);
+  const [activeUpdate, setActiveUpdate] = useState<CityUpdate | null>(null);
 
   const educationUpdates = useMemo(
     () => bundle.updates.filter((u) => u.kind === 'education'),
     [bundle.updates],
+  );
+  const expiredEduCount = useMemo(
+    () => educationUpdates.filter((u) => u.verificationStatus === 'expired').length,
+    [educationUpdates],
+  );
+  const visibleEduUpdates = useMemo(
+    () =>
+      educationUpdates.filter((u) =>
+        showArchivedUpdates ? u.verificationStatus === 'expired' : u.verificationStatus !== 'expired',
+      ),
+    [educationUpdates, showArchivedUpdates],
   );
 
   useEffect(() => {
@@ -71,9 +86,9 @@ export function EducationPage() {
   return (
     <>
       <PageHero
-        eyebrow="Academic Hub"
-        title="Education Directory"
-        description="BUITEMS, University of Balochistan (UoB), Sardar Bahadur Khan Women's University (SBKWU), Bolan University of Medical & Health Sciences (BUMHS), and official admissions notices."
+        eyebrow={t('eduHeroEyebrow')}
+        title={t('eduHeroTitle')}
+        description={t('eduHeroDesc')}
         badgeText={bundle.dataSourceMode}
         imageUrl="/images/education-civic.jpg"
       >
@@ -95,13 +110,43 @@ export function EducationPage() {
         <div className="container" style={{ display: 'flex', flexDirection: 'column', gap: 36 }}>
           {educationUpdates.length > 0 && (
             <div>
-              <h2 style={{ fontSize: '1.35rem', marginBottom: 14 }}>Latest Admissions &amp; Campus Bulletins</h2>
+              <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 14 }}>
+                <h2 style={{ fontSize: '1.35rem' }}>Admissions, BBISE Quetta &amp; Campus Bulletins</h2>
+                {expiredEduCount > 0 && (
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      className={`chip ${!showArchivedUpdates ? 'active' : ''}`}
+                      onClick={() => setShowArchivedUpdates(false)}
+                    >
+                      Active Bulletins
+                    </button>
+                    <button
+                      type="button"
+                      className={`chip ${showArchivedUpdates ? 'active' : ''}`}
+                      onClick={() => setShowArchivedUpdates(true)}
+                    >
+                      <Archive size={14} /> Expired Archive ({expiredEduCount})
+                    </button>
+                  </div>
+                )}
+              </div>
               <div className="grid-cards">
-                {educationUpdates.map((upd) => (
+                {visibleEduUpdates.map((upd) => (
                   <article key={upd.id} className="card card-interactive">
+                    <img
+                      src={upd.imageUrl}
+                      alt={`${upd.title} — ${upd.organization ?? upd.sourceName}`}
+                      width={1200}
+                      height={896}
+                      className="card-img"
+                      loading="lazy"
+                      decoding="async"
+                      style={{ height: 150 }}
+                    />
                     <div className="card-body">
                       <div className="card-meta-row">
-                        <span className="badge badge-latest">Education Update</span>
+                        <span className="badge badge-latest">{upd.category}</span>
                         <VerificationBadge status={upd.verificationStatus} />
                       </div>
                       <h3 className="card-title">{upd.title}</h3>
@@ -110,8 +155,15 @@ export function EducationPage() {
                         Checked {upd.lastCheckedAt} · {upd.sourceName}
                       </div>
                       <div className="card-footer">
+                        <button
+                          type="button"
+                          className="btn btn-outline"
+                          onClick={() => setActiveUpdate(upd)}
+                        >
+                          Details
+                        </button>
                         <a href={upd.sourceUrl} target="_blank" rel="noreferrer" className="btn btn-primary">
-                          <ExternalLink size={15} /> Official Admissions Portal
+                          <ExternalLink size={15} /> Official Portal
                         </a>
                       </div>
                     </div>
@@ -221,6 +273,40 @@ export function EducationPage() {
             </div>
             <a href={activeInst.websiteUrl} target="_blank" rel="noreferrer" className="btn btn-primary">
               <ExternalLink size={16} /> Visit Official Website
+            </a>
+          </div>
+        )}
+      </DetailModal>
+
+      <DetailModal
+        isOpen={activeUpdate !== null}
+        title={activeUpdate?.title ?? 'Education Bulletin'}
+        onClose={() => setActiveUpdate(null)}
+      >
+        {activeUpdate && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <img
+              src={activeUpdate.imageUrl}
+              alt={activeUpdate.title}
+              style={{ width: '100%', height: 190, objectFit: 'cover', borderRadius: 16 }}
+            />
+            <div className="card-meta-row">
+              <span className="badge badge-latest">{activeUpdate.category}</span>
+              <VerificationBadge status={activeUpdate.verificationStatus} />
+            </div>
+            <div style={{ display: 'grid', gap: 8, padding: 14, background: 'var(--mist-surface)', borderRadius: 14 }}>
+              <div><strong>Organization:</strong> {activeUpdate.organization ?? activeUpdate.sourceName}</div>
+              {activeUpdate.qualification && <div><strong>Level / Programs:</strong> {activeUpdate.qualification}</div>}
+              {activeUpdate.eligibility && <div><strong>Eligibility:</strong> {activeUpdate.eligibility}</div>}
+              {activeUpdate.applicationProcedure && (
+                <div><strong>Procedure:</strong> {activeUpdate.applicationProcedure}</div>
+              )}
+              <div><strong>Deadline / Window:</strong> {activeUpdate.deadline ?? 'Check official portal'}</div>
+              <div><strong>Last Checked:</strong> {activeUpdate.lastCheckedAt}</div>
+            </div>
+            <p style={{ color: 'var(--ink-secondary)', lineHeight: 1.68 }}>{activeUpdate.body}</p>
+            <a href={activeUpdate.sourceUrl} target="_blank" rel="noreferrer" className="btn btn-primary">
+              <ExternalLink size={16} /> Open {activeUpdate.sourceName}
             </a>
           </div>
         )}

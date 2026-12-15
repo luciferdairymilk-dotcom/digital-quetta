@@ -3,7 +3,7 @@ import path from 'node:path';
 import { defineConfig, loadEnv, Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
-const DEFAULT_ORIGIN = 'https://digitalquetta.pages.dev';
+const DEFAULT_ORIGIN = 'https://digital-quetta.pages.dev';
 
 function escapeHtmlAttr(value: string): string {
   return value

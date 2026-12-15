@@ -100,6 +100,8 @@ export interface CityUpdate {
   location: string;
   qualification: string | null;
   eligibility: string | null;
+  ageLimit?: string | null;
+  applicationProcedure?: string | null;
   publishedAt: string | null;
   deadline: string | null;
   deadlineDate: string | null;
@@ -109,9 +111,23 @@ export interface CityUpdate {
   verificationStatus: VerificationStatus;
   isFeatured: boolean;
   isTrending: boolean;
+  isBreaking?: boolean;
   isPublished: boolean;
   createdByAi: boolean;
   imageUrl: string;
+}
+
+export type UsefulServiceType = 'android_app' | 'official_website';
+
+export interface UsefulAppService {
+  id: string;
+  name: string;
+  category: 'Citizen Services' | 'Jobs & Careers' | 'Education & Boards' | 'Utilities & Safety' | 'Travel & Identity';
+  type: UsefulServiceType;
+  badgeLabel: 'Android App (Google Play)' | 'Official Website';
+  description: string;
+  url: string;
+  provider: string;
 }
 
 export interface QuettaPulseItem {
@@ -208,6 +224,8 @@ export interface JobListing {
   location: string;
   qualification: string;
   eligibility?: string | null;
+  ageLimit?: string | null;
+  applicationProcedure?: string | null;
   publishedAt: string | null;
   deadline: string | null;
   lastCheckedAt: string;

@@ -8,8 +8,8 @@ import {
 } from '../types/city';
 
 export const SITE_NAME = 'Digital Quetta';
-export const SITE_TAGLINE = 'Your City. One Digital Platform.';
-export const DEFAULT_SITE_URL = 'https://digitalquetta.pages.dev';
+export const SITE_TAGLINE = 'Quetta, Connected.';
+export const DEFAULT_SITE_URL = 'https://digital-quetta.pages.dev';
 
 export function getSiteBaseUrl(): string {
   const envUrl = (import.meta.env.VITE_SITE_URL as string | undefined)?.trim();
@@ -23,9 +23,9 @@ export function toAbsoluteUrl(pathOrUrl: string): string {
   return `${getSiteBaseUrl()}${normalized}`;
 }
 
-export const DEFAULT_OG_IMAGE = '/images/quetta-murdar.jpg';
+export const DEFAULT_OG_IMAGE = '/images/og-digital-quetta.png';
 export const DEFAULT_OG_IMAGE_ALT =
-  'Quetta city boulevards beneath Murdar and Chiltan mountain peaks at golden dusk';
+  'Digital Quetta — Official Civic Platform for Quetta, Balochistan';
 
 export interface BreadcrumbItem {
   name: string;
@@ -53,19 +53,19 @@ export function buildOrganizationSchema(): Record<string, unknown> {
     url: baseUrl,
     logo: {
       '@type': 'ImageObject',
-      url: `${baseUrl}/images/quetta-murdar.jpg`,
-      width: 1376,
-      height: 768,
+      url: `${baseUrl}/branding/dq-logo-icon.png`,
+      width: 512,
+      height: 512,
     },
     description:
       'Digital Quetta is an Android-first digital city platform connecting citizens, businesses, healthcare, universities, scholarships, careers, and civic updates across Quetta, Balochistan, Pakistan.',
     slogan: FOUNDER_PROFILE.tagline,
     founder: {
       '@type': 'Person',
-      '@id': `${baseUrl}/founder#person`,
+      '@id': `${baseUrl}/founder/harsh-sanam/#person`,
       name: FOUNDER_PROFILE.name,
       jobTitle: FOUNDER_PROFILE.title,
-      url: `${baseUrl}/founder`,
+      url: `${baseUrl}/founder/harsh-sanam/`,
     },
     address: {
       '@type': 'PostalAddress',

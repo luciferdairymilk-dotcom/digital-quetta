@@ -6,12 +6,14 @@ import {
   Clock,
   Database,
   ExternalLink,
+  Image as ImageIcon,
   LogOut,
   Megaphone,
   Plus,
   RefreshCw,
   Shield,
   Trash2,
+  Upload,
   X,
 } from 'lucide-react';
 import { VerificationBadge } from '../components/VerificationBadge';
@@ -56,6 +58,33 @@ interface RawCityUpdateRow {
   is_trending: boolean;
   is_published: boolean;
   created_by_ai: boolean;
+  image_url: string | null;
+  image_key: string | null;
+}
+
+const PRESET_CITY_MEDIA = [
+  { label: 'Auto (Infer from Category)', value: '' },
+  { label: 'Civic Secretariat / Government', value: '/images/editorial/civic-secretariat.jpg' },
+  { label: 'Quetta Flyover & Roads', value: '/images/editorial/infra-flyover.jpg' },
+  { label: 'QESCO Power Grid & Energy', value: '/images/editorial/qesco-grid.jpg' },
+  { label: 'Public Health & Polio Clinic', value: '/images/editorial/health-clinic.jpg' },
+  { label: 'Bugti Stadium / Cricket', value: '/images/editorial/cricket-quetta.jpg' },
+  { label: 'Universities & Education', value: '/images/education-civic.jpg' },
+  { label: 'Hanna Lake & Tourism', value: '/images/explore-hanna.jpg' },
+  { label: 'Quetta Bazaar & Economy', value: '/images/explore-bazaar.jpg' },
+  { label: 'Emergency / Safety Alert Icon', value: '/images/categories/emergency.svg' },
+];
+
+function isValidAdminImageInput(url: string): boolean {
+  const trimmed = url.trim();
+  if (!trimmed) return true;
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return true;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
 }
 
 type AdminTab = 'updates' | 'sources' | 'automation' | 'ads';
@@ -118,6 +147,8 @@ export function AdminPage() {
   const [deadlineDate, setDeadlineDate] = useState('');
   const [sourceName, setSourceName] = useState('');
   const [sourceUrl, setSourceUrl] = useState('');
+  const [imageUrl, setImageUrl] = useState('');
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [isFeatured, setIsFeatured] = useState(false);
   const [isTrending, setIsTrending] = useState(false);
   const [isPublished, setIsPublished] = useState(true);
@@ -235,6 +266,7 @@ export function AdminPage() {
     setDeadlineDate('');
     setSourceName('');
     setSourceUrl('');
+    setImageUrl('');
     setIsFeatured(false);
     setIsTrending(false);
     setIsPublished(true);
@@ -255,10 +287,31 @@ export function AdminPage() {
     setDeadlineDate(row.deadline_date ?? '');
     setSourceName(row.source_name);
     setSourceUrl(row.source_url);
+    setImageUrl(row.image_url ?? '');
     setIsFeatured(row.is_featured);
     setIsTrending(row.is_trending);
     setIsPublished(row.is_published);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleImageUpload = async (file: File) => {
+    if (!supabase) return;
+    setUploadingImage(true);
+    setStatusMessage(null);
+    const ext = file.name.split('.').pop()?.replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'jpg';
+    const path = `updates/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    const { error: uploadErr } = await supabase.storage
+      .from('city-media')
+      .upload(path, file, { upsert: false, contentType: file.type || 'image/jpeg' });
+    if (uploadErr) {
+      setUploadingImage(false);
+      setStatusMessage(`Image upload failed: ${uploadErr.message}`);
+      return;
+    }
+    const { data: pub } = supabase.storage.from('city-media').getPublicUrl(path);
+    setImageUrl(pub.publicUrl);
+    setUploadingImage(false);
+    setStatusMessage('Image uploaded to Supabase city-media bucket.');
   };
 
   const handleSaveUpdate = async (e: FormEvent) => {
@@ -267,8 +320,13 @@ export function AdminPage() {
     setStatusMessage(null);
     const cleanTitle = title.trim();
     const cleanUrl = sourceUrl.trim();
+    const cleanImg = imageUrl.trim();
     if (!cleanTitle || !cleanUrl) {
       setStatusMessage('Title and original source URL are required.');
+      return;
+    }
+    if (!isValidAdminImageInput(cleanImg)) {
+      setStatusMessage('Image URL must be a valid https:// URL or site-relative /images/... path.');
       return;
     }
 
@@ -287,6 +345,7 @@ export function AdminPage() {
       deadline_date: deadlineDate.trim() || null,
       source_name: sourceName.trim() || 'Official Source',
       source_url: cleanUrl,
+      image_url: cleanImg || null,
       source_hash: sourceHash,
       verification_status: 'verified' as VerificationStatus,
       is_featured: isFeatured,
@@ -806,7 +865,7 @@ export function AdminPage() {
                 </div>
                 <h2 style={{ fontSize: '1.2rem', marginBottom: 8 }}>Activation Checklist</h2>
                 <ol style={{ paddingLeft: 20, color: 'var(--ink-secondary)', display: 'grid', gap: 8 }}>
-                  <li>Create a Supabase project and apply <code>202612130001_digital_quetta_schema.sql</code>, <code>202612130002_pg_cron_schedule.sql</code>, and <code>202612130003_ads_and_expanded_sources.sql</code>.</li>
+                  <li>Create a Supabase project and apply <code>202612130001_digital_quetta_schema.sql</code>, <code>202612130002_pg_cron_schedule.sql</code>, <code>202612130003_ads_and_expanded_sources.sql</code>, <code>202612140001_update_metadata_and_posters.sql</code>, <code>202612140002_analytics_and_audit_logs.sql</code>, and <code>202612140003_city_updates_image_url.sql</code>.</li>
                   <li>Seed real Quetta data via <code>supabase/seed.sql</code>.</li>
                   <li>Deploy Edge Function <code>ai-collector</code> with server-side <code>GEMINI_API_KEY</code> and <code>CRON_SECRET</code> secrets.</li>
                   <li>Sign up an account in Supabase Auth and set <code>role = &apos;admin&apos;</code> in <code>public.profiles</code>.</li>
@@ -1151,6 +1210,98 @@ export function AdminPage() {
                         />
                       </div>
 
+                      <div
+                        style={{
+                          gridColumn: '1 / -1',
+                          padding: 16,
+                          borderRadius: 'var(--radius-md)',
+                          background: 'var(--mist-surface)',
+                          border: '1px solid var(--border-subtle)',
+                          display: 'grid',
+                          gap: 12,
+                        }}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700, color: 'var(--navy-deep)', fontSize: '0.92rem' }}>
+                          <ImageIcon size={16} /> Editorial Visual / Thumbnail Control
+                        </div>
+                        <div className="grid-2" style={{ gap: 12 }}>
+                          <div>
+                            <label style={{ display: 'block', fontWeight: 600, fontSize: '0.82rem', marginBottom: 4 }}>
+                              Select Verified Civic Visual
+                            </label>
+                            <select
+                              className="search-input"
+                              style={{ paddingLeft: 12 }}
+                              value={PRESET_CITY_MEDIA.some((p) => p.value === imageUrl) ? imageUrl : ''}
+                              onChange={(e) => setImageUrl(e.target.value)}
+                            >
+                              {PRESET_CITY_MEDIA.map((preset) => (
+                                <option key={preset.label} value={preset.value}>
+                                  {preset.label}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                          <div>
+                            <label style={{ display: 'block', fontWeight: 600, fontSize: '0.82rem', marginBottom: 4 }}>
+                              Or Upload Image to Supabase Storage (<code>city-media</code>)
+                            </label>
+                            <label className="btn btn-outline" style={{ width: '100%', cursor: uploadingImage ? 'wait' : 'pointer' }}>
+                              <Upload size={15} /> {uploadingImage ? 'Uploading…' : 'Choose Image File (JPG/PNG/WebP)'}
+                              <input
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp"
+                                disabled={uploadingImage}
+                                style={{ display: 'none' }}
+                                onChange={(e) => {
+                                  const file = e.target.files?.[0];
+                                  if (file) void handleImageUpload(file);
+                                  e.target.value = '';
+                                }}
+                              />
+                            </label>
+                          </div>
+                        </div>
+                        <div>
+                          <label style={{ display: 'block', fontWeight: 600, fontSize: '0.82rem', marginBottom: 4 }}>
+                            Image URL (https://… or /images/…)
+                          </label>
+                          <div style={{ display: 'flex', gap: 8 }}>
+                            <input
+                              type="text"
+                              className="search-input"
+                              style={{ paddingLeft: 12 }}
+                              placeholder="/images/editorial/civic-secretariat.jpg or https://..."
+                              value={imageUrl}
+                              onChange={(e) => setImageUrl(e.target.value)}
+                            />
+                            {imageUrl && (
+                              <button type="button" className="btn btn-outline" onClick={() => setImageUrl('')}>
+                                Clear
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                        {imageUrl && isValidAdminImageInput(imageUrl) && (
+                          <div style={{ maxWidth: 320 }}>
+                            <div style={{ fontSize: '0.76rem', color: 'var(--ink-muted)', marginBottom: 4 }}>
+                              16:9 Live Preview
+                            </div>
+                            <img
+                              src={imageUrl}
+                              alt="Selected update visual preview"
+                              style={{
+                                width: '100%',
+                                aspectRatio: '16 / 9',
+                                objectFit: 'cover',
+                                borderRadius: 'var(--radius-md)',
+                                border: '1px solid var(--border-subtle)',
+                              }}
+                            />
+                          </div>
+                        )}
+                      </div>
+
                       <div style={{ gridColumn: '1 / -1', display: 'flex', flexWrap: 'wrap', gap: 18 }}>
                         <label style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }}>
                           <input type="checkbox" checked={isPublished} onChange={(e) => setIsPublished(e.target.checked)} />
@@ -1210,18 +1361,34 @@ export function AdminPage() {
                             alignItems: 'center',
                           }}
                         >
-                          <div style={{ maxWidth: 680 }}>
-                            <div className="card-meta-row" style={{ marginBottom: 4 }}>
-                              <span className="badge badge-navy">{row.kind}</span>
-                              <span className="badge badge-navy">{row.category}</span>
-                              <VerificationBadge status={row.verification_status} />
-                              {row.created_by_ai && <span className="badge badge-planned">AI Collected</span>}
-                              {row.is_trending && <span className="badge badge-trending">Trending</span>}
-                              {!row.is_published && <span className="badge badge-sample">Draft / Hidden</span>}
-                            </div>
-                            <div style={{ fontWeight: 700 }}>{row.title}</div>
-                            <div style={{ fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
-                              {row.source_name} · Checked {row.last_checked_at.slice(0, 10)}
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 14, maxWidth: 680 }}>
+                            {row.image_url && isValidAdminImageInput(row.image_url) && (
+                              <img
+                                src={row.image_url}
+                                alt=""
+                                style={{
+                                  width: 84,
+                                  aspectRatio: '16 / 9',
+                                  objectFit: 'cover',
+                                  borderRadius: 'var(--radius-sm)',
+                                  border: '1px solid var(--border-subtle)',
+                                  flexShrink: 0,
+                                }}
+                              />
+                            )}
+                            <div>
+                              <div className="card-meta-row" style={{ marginBottom: 4 }}>
+                                <span className="badge badge-navy">{row.kind}</span>
+                                <span className="badge badge-navy">{row.category}</span>
+                                <VerificationBadge status={row.verification_status} />
+                                {row.created_by_ai && <span className="badge badge-planned">AI Collected</span>}
+                                {row.is_trending && <span className="badge badge-trending">Trending</span>}
+                                {!row.is_published && <span className="badge badge-sample">Draft / Hidden</span>}
+                              </div>
+                              <div style={{ fontWeight: 700 }}>{row.title}</div>
+                              <div style={{ fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
+                                {row.source_name} · Checked {row.last_checked_at.slice(0, 10)}
+                              </div>
                             </div>
                           </div>
 

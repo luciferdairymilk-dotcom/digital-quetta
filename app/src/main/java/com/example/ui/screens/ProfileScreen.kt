@@ -19,17 +19,23 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Chat
 import androidx.compose.material.icons.rounded.Bookmark
-import androidx.compose.material.icons.rounded.Chat
 import androidx.compose.material.icons.rounded.CloudSync
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.PersonOutline
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Storefront
+import androidx.compose.material.icons.rounded.SystemUpdate
+import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material.icons.rounded.UploadFile
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,12 +47,17 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.example.BuildConfig
 import com.example.data.model.ExploreLocation
 import com.example.data.model.LocalBusiness
+import com.example.data.remote.AppReleaseChecker
+import com.example.data.remote.AppUpdateCheckState
 import com.example.ui.components.CategoryChipBadge
 import com.example.ui.components.CityIntents
 import com.example.ui.components.DigitalQuettaEmblem
 import com.example.ui.components.EmptyDirectoryState
+import com.example.ui.theme.EmeraldSoft
+import com.example.ui.theme.EmeraldVerified
 import com.example.ui.theme.IceBlueSurface
 import com.example.ui.theme.NavyDeep
 import com.example.ui.theme.SaffronAccent
@@ -60,6 +71,10 @@ fun ProfileScreen(
     savedBusinesses: List<LocalBusiness>,
     dataSourceMode: String,
     lastSyncedAt: String,
+    isUrdu: Boolean,
+    updateState: AppUpdateCheckState,
+    onSelectLanguage: (String) -> Unit,
+    onCheckForUpdate: () -> Unit,
     onOpenLocationDetail: (String) -> Unit,
     onOpenBusinessDetail: (String) -> Unit,
     modifier: Modifier = Modifier
@@ -84,7 +99,7 @@ fun ProfileScreen(
                 DigitalQuettaEmblem(size = 52.dp)
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
-                        text = "Citizen Profile & About",
+                        text = if (isUrdu) "شہری پروفائل اور ترتیبات" else "Citizen Profile & Settings",
                         style = MaterialTheme.typography.headlineSmall,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -104,9 +119,181 @@ fun ProfileScreen(
             contentPadding = PaddingValues(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            // Bilingual English / Urdu RTL Switcher Card
+            item {
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("language_toggle_card")
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Translate,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                            Column {
+                                Text(
+                                    text = if (isUrdu) "ایپ کی زبان (English / اردو)" else "App Language (English / اردو)",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = if (isUrdu) "اردو (دائیں سے بائیں RTL) فعال ہے" else "Switch between English (LTR) and Urdu (RTL layout)",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            FilterChip(
+                                selected = !isUrdu,
+                                onClick = { onSelectLanguage("en") },
+                                label = { Text("English (LTR)") },
+                                modifier = Modifier.testTag("lang_en_chip")
+                            )
+                            FilterChip(
+                                selected = isUrdu,
+                                onClick = { onSelectLanguage("ur") },
+                                label = { Text("اردو (RTL)") },
+                                modifier = Modifier.testTag("lang_ur_chip")
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Official App Update & Version Card (Google Play Compliant)
+            item {
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("app_update_card")
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.SystemUpdate,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.secondary
+                                )
+                                Column {
+                                    Text(
+                                        text = if (isUrdu) "ایپ ورژن اور اپڈیٹس" else "App Version & Updates",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Text(
+                                        text = "Installed: v${BuildConfig.VERSION_NAME} (Build ${BuildConfig.VERSION_CODE})",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                            if (updateState is AppUpdateCheckState.UpdateAvailable) {
+                                CategoryChipBadge(
+                                    text = "v${updateState.manifest.latestVersion} Ready",
+                                    containerColor = EmeraldSoft,
+                                    contentColor = EmeraldVerified
+                                )
+                            } else if (updateState is AppUpdateCheckState.UpToDate) {
+                                CategoryChipBadge(
+                                    text = "Up to date",
+                                    containerColor = IceBlueSurface,
+                                    contentColor = NavyDeep
+                                )
+                            }
+                        }
+
+                        when (updateState) {
+                            is AppUpdateCheckState.Checking -> {
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                                    Text(
+                                        text = "Checking https://digital-quetta.pages.dev/app-release.json…",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                            is AppUpdateCheckState.UpdateAvailable -> {
+                                Text(
+                                    text = "Version ${updateState.manifest.latestVersion} is published. ${updateState.manifest.releaseNotes.firstOrNull() ?: ""}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = EmeraldVerified
+                                )
+                            }
+                            is AppUpdateCheckState.UpToDate -> {
+                                Text(
+                                    text = "Official release v${updateState.manifest.latestVersion} (${updateState.manifest.releaseDate}) matches your installed build.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            is AppUpdateCheckState.Error -> {
+                                Text(
+                                    text = "Unable to reach release manifest right now (${updateState.message}).",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            AppUpdateCheckState.Idle -> Unit
+                        }
+
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            OutlinedButton(
+                                onClick = onCheckForUpdate,
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.size(6.dp))
+                                Text("Check Updates")
+                            }
+                            Button(
+                                onClick = {
+                                    CityIntents.openUrl(context, AppReleaseChecker.OFFICIAL_GET_APP_URL)
+                                },
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text("Release Page")
+                            }
+                        }
+                    }
+                }
+            }
+
             item {
                 Text(
-                    text = "Saved Places (${savedLocations.size})",
+                    text = if (isUrdu) "محفوظ مقامات (${savedLocations.size})" else "Saved Places (${savedLocations.size})",
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onBackground
                 )
@@ -132,7 +319,7 @@ fun ProfileScreen(
 
             item {
                 Text(
-                    text = "Favorite Businesses (${savedBusinesses.size})",
+                    text = if (isUrdu) "پسندیدہ کاروبار (${savedBusinesses.size})" else "Favorite Businesses (${savedBusinesses.size})",
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onBackground
                 )
@@ -194,7 +381,7 @@ fun ProfileScreen(
                                 .testTag("profile_whatsapp_button")
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.Chat,
+                                imageVector = Icons.AutoMirrored.Rounded.Chat,
                                 contentDescription = null,
                                 tint = Color.White
                             )

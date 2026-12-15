@@ -3,15 +3,18 @@ import { useSearchParams } from 'react-router-dom';
 import { Archive, Award, Bookmark, Calendar, ExternalLink, MapPin, Search } from 'lucide-react';
 import { DetailModal } from '../components/DetailModal';
 import { PageHero } from '../components/PageHero';
+import { ShareActionButton } from '../components/ShareActionButton';
 import { VerificationBadge } from '../components/VerificationBadge';
 import { toAbsoluteUrl } from '../config/seo';
 import { useBookmarks } from '../hooks/useBookmarks';
 import { useCityDirectory } from '../hooks/useCityDirectory';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { useLanguage } from '../contexts/LanguageContext';
 import { CityUpdate } from '../types/city';
 
 export function ScholarshipsPage() {
   const { bundle } = useCityDirectory();
+  const { t } = useLanguage();
 
   const scholarships = useMemo(
     () => bundle.updates.filter((u) => u.kind === 'scholarship'),
@@ -99,15 +102,15 @@ export function ScholarshipsPage() {
   return (
     <>
       <PageHero
-        eyebrow="Student Financial Aid"
-        title="Scholarships & Endowments"
-        description="Provincial Balochistan Education Endowment Fund (BEEF), Higher Education Commission (HEC), and university scholarship portals."
+        eyebrow={t('schHeroEyebrow')}
+        title={t('schHeroTitle')}
+        description={t('schHeroDesc')}
         badgeText={bundle.dataSourceMode}
         imageUrl="/images/education-civic.jpg"
       >
         <div style={{ marginTop: 18, maxWidth: 520 }}>
           <div className="search-bar-wrap">
-            <Search size={18} style={{ position: 'absolute', left: 14, color: 'var(--navy-deep)' }} />
+            <Search size={18} style={{ position: 'absolute', insetInlineStart: 14, color: 'var(--navy-deep)' }} />
             <input
               type="search"
               className="search-input"
@@ -192,15 +195,23 @@ export function ScholarshipsPage() {
                           {item.isTrending && <span className="badge badge-trending">Trending</span>}
                           <VerificationBadge status={item.verificationStatus} />
                         </div>
-                        <button
-                          type="button"
-                          className="icon-btn"
-                          style={{ minWidth: 36, minHeight: 36 }}
-                          onClick={() => toggleSaved(item.id)}
-                          aria-label={isSaved ? `Remove ${item.title} from bookmarks` : `Bookmark ${item.title}`}
-                        >
-                          <Bookmark size={16} fill={isSaved ? 'var(--navy-deep)' : 'none'} />
-                        </button>
+                        <div style={{ display: 'flex', gap: 6 }}>
+                          <ShareActionButton
+                            compact
+                            title={item.title}
+                            text={item.summary}
+                            relativePath={`/scholarships?item=${encodeURIComponent(item.id)}`}
+                          />
+                          <button
+                            type="button"
+                            className="icon-btn"
+                            style={{ minWidth: 36, minHeight: 36 }}
+                            onClick={() => toggleSaved(item.id)}
+                            aria-label={isSaved ? `Remove ${item.title} from bookmarks` : `Bookmark ${item.title}`}
+                          >
+                            <Bookmark size={16} fill={isSaved ? 'var(--navy-deep)' : 'none'} />
+                          </button>
+                        </div>
                       </div>
 
                       <h2 className="card-title">{item.title}</h2>
@@ -265,13 +276,23 @@ export function ScholarshipsPage() {
               <div><strong>Coverage:</strong> {activeItem.location}</div>
               <div><strong>Qualification:</strong> {activeItem.qualification ?? 'Check official notice'}</div>
               <div><strong>Eligibility:</strong> {activeItem.eligibility ?? 'Check official notice'}</div>
+              {activeItem.applicationProcedure && (
+                <div><strong>How to Apply:</strong> {activeItem.applicationProcedure}</div>
+              )}
               <div><strong>Application Window:</strong> {activeItem.deadline ?? 'Verify on official portal'}</div>
               <div><strong>Last Checked:</strong> {activeItem.lastCheckedAt}</div>
             </div>
             <p style={{ color: 'var(--ink-secondary)', lineHeight: 1.65 }}>{activeItem.body}</p>
-            <a href={activeItem.sourceUrl} target="_blank" rel="noreferrer" className="btn btn-primary">
-              <ExternalLink size={16} /> Open {activeItem.sourceName}
-            </a>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+              <a href={activeItem.sourceUrl} target="_blank" rel="noreferrer" className="btn btn-primary">
+                <ExternalLink size={16} /> Open {activeItem.sourceName}
+              </a>
+              <ShareActionButton
+                title={activeItem.title}
+                text={activeItem.summary}
+                relativePath={`/scholarships?item=${encodeURIComponent(activeItem.id)}`}
+              />
+            </div>
           </div>
         )}
       </DetailModal>

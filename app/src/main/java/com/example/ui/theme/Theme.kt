@@ -7,6 +7,9 @@ import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 
 private val LightColorScheme = lightColorScheme(
@@ -14,7 +17,7 @@ private val LightColorScheme = lightColorScheme(
     onPrimary = PureWhite,
     primaryContainer = IceBlueSurface,
     onPrimaryContainer = NavyDeep,
-    secondary = SkyBlue,
+    secondary = MountainBlue,
     onSecondary = PureWhite,
     secondaryContainer = MistSurface,
     onSecondaryContainer = NavyPrimary,
@@ -43,7 +46,7 @@ private val DarkColorScheme = darkColorScheme(
     onPrimary = NavyDeep,
     primaryContainer = DarkSurfaceVariant,
     onPrimaryContainer = DarkInkPrimary,
-    secondary = SkyBlue,
+    secondary = MountainBlue,
     onSecondary = PureWhite,
     secondaryContainer = DarkSurface,
     onSecondaryContainer = DarkInkSecondary,
@@ -66,23 +69,27 @@ private val DarkColorScheme = darkColorScheme(
 )
 
 val DigitalQuettaShapes = Shapes(
-    small = RoundedCornerShape(10.dp),
-    medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(22.dp),
-    extraLarge = RoundedCornerShape(28.dp)
+    small = RoundedCornerShape(6.dp),
+    medium = RoundedCornerShape(10.dp),
+    large = RoundedCornerShape(12.dp),
+    extraLarge = RoundedCornerShape(16.dp)
 )
 
 @Composable
 fun DigitalQuettaTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
+    isUrdu: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
+    val layoutDirection = if (isUrdu) LayoutDirection.Rtl else LayoutDirection.Ltr
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = DigitalQuettaTypography,
-        shapes = DigitalQuettaShapes,
-        content = content
-    )
+    CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = digitalQuettaTypography(isUrdu = isUrdu),
+            shapes = DigitalQuettaShapes,
+            content = content
+        )
+    }
 }

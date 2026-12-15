@@ -22,6 +22,7 @@ class CityRepositoryImpl(
 
     override val savedLocationIds: Flow<Set<String>> = favoritesStore.savedLocationIds
     override val savedBusinessIds: Flow<Set<String>> = favoritesStore.savedBusinessIds
+    override val appLanguage: Flow<String> = favoritesStore.appLanguage
 
     override suspend fun loadCityDirectory(): Result<CityDirectoryBundle> =
         withContext(Dispatchers.IO) {
@@ -36,6 +37,10 @@ class CityRepositoryImpl(
 
     override suspend fun toggleSavedBusiness(businessId: String) {
         favoritesStore.toggleBusiness(businessId)
+    }
+
+    override suspend fun setLanguage(languageCode: String) {
+        favoritesStore.setLanguage(languageCode)
     }
 
     override suspend fun searchAll(

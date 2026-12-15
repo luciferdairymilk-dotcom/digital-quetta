@@ -38,6 +38,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -68,6 +69,7 @@ import com.example.data.model.EmergencyFacility
 import com.example.data.model.JobCategory
 import com.example.data.model.JobListing
 import com.example.data.model.LocalBusiness
+import com.example.data.model.VerificationStatus
 import com.example.ui.components.CategoryChipBadge
 import com.example.ui.components.CategoryFilterBar
 import com.example.ui.components.CityIntents
@@ -434,15 +436,24 @@ fun JobsPortalScreen(
     modifier: Modifier = Modifier
 ) {
     var query by remember { mutableStateOf("") }
-    val filtered = remember(jobs, selectedCategory, query) {
+    var showExpiredArchive by remember { mutableStateOf(false) }
+    val expiredCount = remember(jobs) {
+        jobs.count { it.verificationStatus == VerificationStatus.EXPIRED }
+    }
+    val filtered = remember(jobs, selectedCategory, query, showExpiredArchive) {
         jobs.filter { job ->
+            val archiveMatch = if (showExpiredArchive) {
+                job.verificationStatus == VerificationStatus.EXPIRED
+            } else {
+                job.verificationStatus != VerificationStatus.EXPIRED
+            }
             val matchesCat = selectedCategory == JobCategory.ALL || job.category == selectedCategory
             val q = query.trim().lowercase()
             val matchesQ = q.isEmpty() ||
                 job.title.lowercase().contains(q) ||
                 job.organization.lowercase().contains(q) ||
                 job.qualification.lowercase().contains(q)
-            matchesCat && matchesQ
+            archiveMatch && matchesCat && matchesQ
         }
     }
 
@@ -492,8 +503,25 @@ fun JobsPortalScreen(
             item {
                 DisclaimerBanner(
                     title = "Verified Official Portals & Automated Alerts",
-                    message = "All vacancies link directly to official portals (BPSC, Join ASF, departmental boards). Dates not explicitly published by the source are marked Date Unconfirmed."
+                    message = "All vacancies link directly to official portals (BPSC, FPSC, NJP, Join ASF, BUITEMS). Expired listings are archived separately."
                 )
+            }
+
+            if (expiredCount > 0) {
+                item {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(
+                            selected = !showExpiredArchive,
+                            onClick = { showExpiredArchive = false },
+                            label = { Text("Active Opportunities") }
+                        )
+                        FilterChip(
+                            selected = showExpiredArchive,
+                            onClick = { showExpiredArchive = true },
+                            label = { Text("Expired Archive ($expiredCount)") }
+                        )
+                    }
+                }
             }
 
             if (filtered.isEmpty()) {
@@ -542,6 +570,13 @@ fun JobsPortalScreen(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+                            if (job.ageLimit != null) {
+                                Text(
+                                    text = "Age Limit: ${job.ageLimit}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,

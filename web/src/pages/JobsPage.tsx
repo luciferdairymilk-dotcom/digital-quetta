@@ -3,16 +3,19 @@ import { useSearchParams } from 'react-router-dom';
 import { Archive, Bookmark, Calendar, ExternalLink, Info, MapPin, Search } from 'lucide-react';
 import { DetailModal } from '../components/DetailModal';
 import { PageHero } from '../components/PageHero';
+import { ShareActionButton } from '../components/ShareActionButton';
 import { VerificationBadge } from '../components/VerificationBadge';
 import { JOB_CATEGORIES } from '../data/sampleCityData';
 import { useBookmarks } from '../hooks/useBookmarks';
 import { useCityDirectory } from '../hooks/useCityDirectory';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { toAbsoluteUrl } from '../config/seo';
+import { useLanguage } from '../contexts/LanguageContext';
 import { CityUpdate } from '../types/city';
 
 export function JobsPage() {
   const { bundle } = useCityDirectory();
+  const { t } = useLanguage();
 
   const jobs = useMemo(
     () => bundle.updates.filter((u) => u.kind === 'job'),
@@ -60,6 +63,7 @@ export function JobsPage() {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [query, setQuery] = useState('');
   const [showExpired, setShowExpired] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(9);
   const [activeJob, setActiveJob] = useState<CityUpdate | null>(null);
   const { savedIds, toggleSaved } = useBookmarks('dq_saved_jobs');
 
@@ -101,15 +105,15 @@ export function JobsPage() {
   return (
     <>
       <PageHero
-        eyebrow="Careers Portal"
-        title="Jobs & Careers"
-        description="Balochistan Public Service Commission (BPSC), FPSC, National Job Portal (NJP), ASF, and verified career notices synced from the shared backend."
+        eyebrow={t('jobsHeroEyebrow')}
+        title={t('jobsHeroTitle')}
+        description={t('jobsHeroDesc')}
         badgeText={bundle.dataSourceMode}
         imageUrl="/images/explore-heritage.jpg"
       >
         <div style={{ marginTop: 18, maxWidth: 520 }}>
           <div className="search-bar-wrap">
-            <Search size={18} style={{ position: 'absolute', left: 14, color: 'var(--navy-deep)' }} />
+            <Search size={18} style={{ position: 'absolute', insetInlineStart: 14, color: 'var(--navy-deep)' }} />
             <input
               type="search"
               className="search-input"
@@ -182,38 +186,47 @@ export function JobsPage() {
               </div>
             </div>
           ) : (
-            <div className="grid-cards">
-              {filtered.map((job) => {
-                const isSaved = savedIds.includes(job.id);
-                return (
-                  <article key={job.id} className="card card-interactive">
-                    <img
-                      src={job.imageUrl}
-                      alt={`${job.title} — ${job.organization ?? job.sourceName} recruitment in Quetta`}
-                      width={1200}
-                      height={896}
-                      className="card-img"
-                      loading="lazy"
-                      decoding="async"
-                      style={{ height: 156 }}
-                    />
-                    <div className="card-body">
-                      <div className="card-meta-row" style={{ justifyContent: 'space-between' }}>
-                        <div className="card-meta-row">
-                          <span className="badge badge-navy">{job.category}</span>
-                          {job.isTrending && <span className="badge badge-trending">Trending</span>}
-                          <VerificationBadge status={job.verificationStatus} />
+            <>
+              <div className="grid-cards">
+                {filtered.slice(0, visibleCount).map((job) => {
+                  const isSaved = savedIds.includes(job.id);
+                  return (
+                    <article key={job.id} className="card card-interactive">
+                      <img
+                        src={job.imageUrl}
+                        alt={`${job.title} — ${job.organization ?? job.sourceName} recruitment in Quetta`}
+                        width={1200}
+                        height={896}
+                        className="card-img"
+                        loading="lazy"
+                        decoding="async"
+                        style={{ height: 156 }}
+                      />
+                      <div className="card-body">
+                        <div className="card-meta-row" style={{ justifyContent: 'space-between' }}>
+                          <div className="card-meta-row">
+                            <span className="badge badge-navy">{job.category}</span>
+                            {job.isTrending && <span className="badge badge-trending">Trending</span>}
+                            <VerificationBadge status={job.verificationStatus} />
+                          </div>
+                          <div style={{ display: 'flex', gap: 6 }}>
+                            <ShareActionButton
+                              compact
+                              title={job.title}
+                              text={job.summary}
+                              relativePath={`/jobs?item=${encodeURIComponent(job.id)}`}
+                            />
+                            <button
+                              type="button"
+                              className="icon-btn"
+                              style={{ minWidth: 36, minHeight: 36 }}
+                              onClick={() => toggleSaved(job.id)}
+                              aria-label={isSaved ? `Remove ${job.title} from bookmarks` : `Bookmark ${job.title}`}
+                            >
+                              <Bookmark size={16} fill={isSaved ? 'var(--navy-deep)' : 'none'} />
+                            </button>
+                          </div>
                         </div>
-                        <button
-                          type="button"
-                          className="icon-btn"
-                          style={{ minWidth: 36, minHeight: 36 }}
-                          onClick={() => toggleSaved(job.id)}
-                          aria-label={isSaved ? `Remove ${job.title} from bookmarks` : `Bookmark ${job.title}`}
-                        >
-                          <Bookmark size={16} fill={isSaved ? 'var(--navy-deep)' : 'none'} />
-                        </button>
-                      </div>
                       <h2 className="card-title">{job.title}</h2>
                       <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--navy-primary)' }}>
                         {job.organization ?? job.sourceName}
@@ -223,6 +236,11 @@ export function JobsPage() {
                         <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                           <MapPin size={14} /> {job.location}
                         </span>
+                        {job.ageLimit && (
+                          <span>
+                            <strong>Age Limit:</strong> {job.ageLimit}
+                          </span>
+                        )}
                         <span style={{ display: 'flex', alignItems: 'center', gap: 6, color: job.verificationStatus === 'expired' ? 'var(--crimson)' : 'var(--navy-primary)' }}>
                           <Calendar size={14} /> Deadline: {job.deadline ?? 'Verify on official portal'}
                         </span>
@@ -247,7 +265,19 @@ export function JobsPage() {
                   </article>
                 );
               })}
-            </div>
+              </div>
+              {filtered.length > visibleCount && (
+                <div style={{ display: 'flex', justifyContent: 'center', marginTop: 8 }}>
+                  <button
+                    type="button"
+                    className="btn btn-outline"
+                    onClick={() => setVisibleCount((c) => c + 9)}
+                  >
+                    {t('loadMore')} ({filtered.length - visibleCount})
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </div>
       </section>
@@ -274,13 +304,24 @@ export function JobsPage() {
               <div><strong>Location:</strong> {activeJob.location}</div>
               <div><strong>Qualification:</strong> {activeJob.qualification ?? 'Verify in advertisement'}</div>
               {activeJob.eligibility && <div><strong>Eligibility:</strong> {activeJob.eligibility}</div>}
+              {activeJob.ageLimit && <div><strong>Age Limit:</strong> {activeJob.ageLimit}</div>}
+              {activeJob.applicationProcedure && (
+                <div><strong>Application Procedure:</strong> {activeJob.applicationProcedure}</div>
+              )}
               <div><strong>Deadline:</strong> {activeJob.deadline ?? 'Check active advertisement on portal'}</div>
               <div><strong>Last Checked:</strong> {activeJob.lastCheckedAt}</div>
             </div>
             <p style={{ color: 'var(--ink-secondary)', lineHeight: 1.65 }}>{activeJob.body}</p>
-            <a href={activeJob.sourceUrl} target="_blank" rel="noreferrer" className="btn btn-primary">
-              <ExternalLink size={16} /> Open {activeJob.sourceName}
-            </a>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+              <a href={activeJob.sourceUrl} target="_blank" rel="noreferrer" className="btn btn-primary">
+                <ExternalLink size={16} /> Open {activeJob.sourceName}
+              </a>
+              <ShareActionButton
+                title={activeJob.title}
+                text={activeJob.summary}
+                relativePath={`/jobs?item=${encodeURIComponent(activeJob.id)}`}
+              />
+            </div>
           </div>
         )}
       </DetailModal>

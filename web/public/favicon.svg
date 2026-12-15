@@ -1,8 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="16" fill="#0A192F" />
-  <circle cx="32" cy="14" r="4" fill="#D97706" />
-  <path d="M21 16.5C27.2 11.8 36.8 11.8 43 16.5" stroke="#FDE68A" stroke-width="2.4" stroke-linecap="round" />
-  <path d="M9 50L22 29L33 43L44 31L55 50H9Z" fill="#1D5B9B" />
-  <path d="M13 50L32 20L51 50H13Z" fill="#FFFFFF" />
-  <rect x="13" y="51.5" width="38" height="2.5" rx="1.25" fill="#D97706" />
+  <rect width="64" height="64" rx="16" fill="#101D35" />
+  <path d="M19 33 A14 14 0 0 1 45 33" stroke="#C88A22" stroke-width="2.6" stroke-linecap="round" />
+  <path d="M23.5 34 A9 9 0 0 1 40.5 34" stroke="#C88A22" stroke-width="2.2" stroke-linecap="round" opacity="0.85" />
+  <circle cx="32" cy="23.5" r="2.8" fill="#C88A22" />
+  <line x1="32" y1="26" x2="32" y2="30" stroke="#C88A22" stroke-width="2" stroke-linecap="round" />
+  <path d="M12 46 L23 32 L30 41 L32 30 L42 46 Z" fill="#2676B8" />
+  <path d="M22 46 L32 29 L43 46 Z" fill="#2676B8" />
+  <path d="M36 46 L42.5 34.5 L52 46 Z" fill="#1D5A8E" />
+  <path d="M32 33 L39.5 46 H34.5 L30.8 39 L29 41.5 Z" fill="#FFFFFF" />
+  <path d="M23 35 L25.5 39 L23.5 40.5 Z" fill="#FFFFFF" opacity="0.9" />
+  <path d="M42.5 37.5 L47 46 H43.8 L41.5 41 Z" fill="#FFFFFF" opacity="0.9" />
 </svg>

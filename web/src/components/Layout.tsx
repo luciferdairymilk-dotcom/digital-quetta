@@ -6,6 +6,7 @@ import {
   Compass,
   Download,
   FileText,
+  Globe,
   Hospital,
   Info,
   Layers,
@@ -14,6 +15,7 @@ import {
   MessageCircle,
   Newspaper,
   Phone,
+  Scale,
   School,
   Search,
   Shield,
@@ -26,43 +28,14 @@ import {
 import { BrandMark } from './BrandMark';
 import { SearchModal } from './SearchModal';
 import { SponsoredBanner } from './SponsoredBanner';
+import { useLanguage } from '../contexts/LanguageContext';
 import { FOUNDER_PROFILE } from '../data/sampleCityData';
+import { useAppRelease } from '../hooks/useAppRelease';
 import { useSponsoredCampaigns } from '../hooks/useSponsoredCampaigns';
 
 interface LayoutProps {
   children: ReactNode;
 }
-
-const PRIMARY_NAV = [
-  { to: '/', label: 'Home', icon: Compass },
-  { to: '/explore', label: 'Explore', icon: MapPin },
-  { to: '/news', label: 'News', icon: Newspaper },
-  { to: '/jobs', label: 'Jobs', icon: Briefcase },
-  { to: '/education', label: 'Education', icon: School },
-  { to: '/scholarships', label: 'Scholarships', icon: Award },
-  { to: '/emergency', label: 'Emergency', icon: Hospital },
-  { to: '/businesses', label: 'Businesses', icon: Store },
-  { to: '/services', label: 'Services', icon: Layers },
-  { to: '/founder', label: 'Founder', icon: UserCheck },
-];
-
-const MOBILE_DRAWER_LINKS = [
-  { to: '/', label: 'Home', icon: Compass },
-  { to: '/explore', label: 'Explore Quetta', icon: MapPin },
-  { to: '/news', label: 'News & Pulse', icon: Newspaper },
-  { to: '/jobs', label: 'Jobs & Careers', icon: Briefcase },
-  { to: '/education', label: 'Education', icon: School },
-  { to: '/scholarships', label: 'Scholarships', icon: Award },
-  { to: '/emergency', label: 'Emergency 1122', icon: Hospital },
-  { to: '/businesses', label: 'Businesses', icon: Store },
-  { to: '/services', label: 'City Services', icon: Layers },
-  { to: '/about', label: 'About Platform', icon: Info },
-  { to: '/founder', label: 'Founder Profile', icon: UserCheck },
-  { to: '/contact', label: 'Contact & Tips', icon: Phone },
-  { to: '/privacy', label: 'Privacy Policy', icon: ShieldCheck },
-  { to: '/terms', label: 'Terms of Use', icon: FileText },
-  { to: '/admin', label: 'Admin Console', icon: Shield },
-];
 
 export function Layout({ children }: LayoutProps) {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -70,6 +43,37 @@ export function Layout({ children }: LayoutProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(Boolean(initialQueryParam));
   const { campaigns } = useSponsoredCampaigns();
+  const { releaseInfo, isDirectApkDownloadReady } = useAppRelease();
+  const { isUrdu, toggleLanguage, t } = useLanguage();
+
+  const primaryNav = [
+    { to: '/', label: t('navHome'), icon: Compass },
+    { to: '/explore', label: t('navExplore'), icon: MapPin },
+    { to: '/news', label: t('navNews'), icon: Newspaper },
+    { to: '/jobs', label: t('navJobs'), icon: Briefcase },
+    { to: '/education', label: t('navEducation'), icon: School },
+    { to: '/services', label: t('navServices'), icon: Layers },
+    { to: '/about', label: t('navAbout'), icon: Info },
+  ];
+
+  const mobileDrawerLinks = [
+    { to: '/', label: t('navHome'), icon: Compass },
+    { to: '/explore', label: t('navExplore'), icon: MapPin },
+    { to: '/news', label: t('navNews'), icon: Newspaper },
+    { to: '/jobs', label: t('navJobs'), icon: Briefcase },
+    { to: '/education', label: t('navEducation'), icon: School },
+    { to: '/scholarships', label: t('navScholarships'), icon: Award },
+    { to: '/emergency', label: t('navEmergency'), icon: Hospital },
+    { to: '/businesses', label: t('navBusinesses'), icon: Store },
+    { to: '/services', label: t('navServices'), icon: Layers },
+    { to: '/about', label: t('navAbout'), icon: Info },
+    { to: '/founder/harsh-sanam/', label: t('navFounder'), icon: UserCheck },
+    { to: '/contact', label: t('navContact'), icon: Phone },
+    { to: '/privacy', label: t('privacyPolicy'), icon: ShieldCheck },
+    { to: '/terms', label: t('termsOfUse'), icon: FileText },
+    { to: '/disclaimer', label: t('navDisclaimer'), icon: Scale },
+    { to: '/admin', label: 'Admin Console', icon: Shield },
+  ];
 
   useEffect(() => {
     if (initialQueryParam) {
@@ -80,7 +84,7 @@ export function Layout({ children }: LayoutProps) {
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <a href="#main-content" className="skip-link">
-        Skip to content
+        {t('skipToContent')}
       </a>
 
       {/* Civic Utility Bar */}
@@ -92,18 +96,18 @@ export function Layout({ children }: LayoutProps) {
             </span>
             <span aria-hidden="true" style={{ opacity: 0.4 }}>·</span>
             <span lang="ur" dir="rtl" className="urdu-inline" style={{ fontSize: '0.8rem', color: '#E2E8F0' }}>
-              ڈیجیٹل کوئٹہ — آپ کا شہر، ایک پلیٹ فارم
+              ڈیجیٹل کوئٹہ — کوئٹہ، منسلک
             </span>
           </div>
           <div className="civic-topbar-links">
             <a href="tel:1122" className="civic-topbar-pill">
-              <Phone size={12} /> Rescue 1122
+              <Phone size={12} /> {t('qaRescue')}
             </a>
             <a href="tel:15" className="civic-topbar-pill">
-              <Shield size={12} /> Police 15
+              <Shield size={12} /> {t('qaPolice')}
             </a>
             <Link to="/contact" style={{ color: 'rgba(255,255,255,0.85)' }}>
-              Submit Update
+              {t('navContact')}
             </Link>
           </div>
         </div>
@@ -115,13 +119,13 @@ export function Layout({ children }: LayoutProps) {
           <Link to="/" className="brand-link" onClick={() => setMobileOpen(false)}>
             <BrandMark size={38} />
             <span>
-              <span className="brand-title">Digital Quetta</span>
-              <span className="brand-subtitle">Your City. One Digital Platform.</span>
+              <span className="brand-title">{t('brandName')}</span>
+              <span className="brand-subtitle">{t('brandTagline')}</span>
             </span>
           </Link>
 
           <nav className="desktop-nav" aria-label="Main navigation">
-            {PRIMARY_NAV.map((item) => {
+            {primaryNav.map((item) => {
               const Icon = item.icon;
               return (
                 <NavLink
@@ -139,15 +143,39 @@ export function Layout({ children }: LayoutProps) {
           </nav>
 
           <div className="header-actions">
-            <Link
-              to="/get-app"
-              className="btn btn-get-app"
-              style={{ minHeight: 40, padding: '7px 13px', fontSize: '0.84rem' }}
-              aria-label="Download Digital Quetta Android App"
+            <button
+              type="button"
+              className="lang-toggle-btn"
+              onClick={toggleLanguage}
+              aria-label={t('langSwitchAria')}
+              title={isUrdu ? 'Switch to English' : 'اردو میں تبدیل کریں'}
             >
-              <Download size={15} />
-              <span className="header-get-app-label">Get App</span>
-            </Link>
+              <Globe size={15} color="var(--mountain-blue)" />
+              <span className={isUrdu ? '' : 'urdu-inline'}>{isUrdu ? 'EN' : 'اردو'}</span>
+            </button>
+
+            {isDirectApkDownloadReady ? (
+              <a
+                href={releaseInfo.apkUrl}
+                download="DigitalQuetta.apk"
+                className="btn btn-get-app"
+                style={{ minHeight: 40, padding: '7px 13px', fontSize: '0.84rem' }}
+                aria-label="Download Digital Quetta Android App APK"
+              >
+                <Download size={15} />
+                <span className="header-get-app-label">{t('getApp')}</span>
+              </a>
+            ) : (
+              <Link
+                to="/get-app"
+                className="btn btn-get-app"
+                style={{ minHeight: 40, padding: '7px 13px', fontSize: '0.84rem' }}
+                aria-label="Download Digital Quetta Android App"
+              >
+                <Download size={15} />
+                <span className="header-get-app-label">{t('getApp')}</span>
+              </Link>
+            )}
             <Link
               to="/admin"
               className="icon-btn header-admin-link"
@@ -181,13 +209,24 @@ export function Layout({ children }: LayoutProps) {
           <nav className="mobile-drawer" aria-label="Mobile navigation">
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 8 }}>
-                <Link
-                  to="/get-app"
-                  className="btn btn-get-app"
-                  onClick={() => setMobileOpen(false)}
-                >
-                  <Smartphone size={17} /> Get Android App
-                </Link>
+                {isDirectApkDownloadReady ? (
+                  <a
+                    href={releaseInfo.apkUrl}
+                    download="DigitalQuetta.apk"
+                    className="btn btn-get-app"
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    <Smartphone size={17} /> {t('getAndroidApp')}
+                  </a>
+                ) : (
+                  <Link
+                    to="/get-app"
+                    className="btn btn-get-app"
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    <Smartphone size={17} /> {t('getAndroidApp')}
+                  </Link>
+                )}
                 <a
                   href={FOUNDER_PROFILE.whatsappUrl}
                   target="_blank"
@@ -200,7 +239,7 @@ export function Layout({ children }: LayoutProps) {
               </div>
 
               <div className="mobile-drawer-grid">
-                {MOBILE_DRAWER_LINKS.map((item) => {
+                {mobileDrawerLinks.map((item) => {
                   const Icon = item.icon;
                   return (
                     <NavLink
@@ -237,10 +276,10 @@ export function Layout({ children }: LayoutProps) {
                 <BrandMark size={42} />
                 <div>
                   <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, color: '#fff', fontSize: '1.12rem' }}>
-                    Digital Quetta
+                    {t('brandName')}
                   </div>
                   <div style={{ fontSize: '0.78rem', color: 'rgba(255,255,255,0.72)' }}>
-                    Quetta, Balochistan, Pakistan
+                    Quetta, Balochistan, Pakistan · {t('brandTagline')}
                   </div>
                 </div>
               </div>
@@ -251,13 +290,24 @@ export function Layout({ children }: LayoutProps) {
                 کوئٹہ کے شہریوں، طلباء اور کاروباروں کا معتبر ڈیجیٹل مرکز
               </p>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                <Link
-                  to="/get-app"
-                  className="btn btn-accent"
-                  style={{ minHeight: 40, padding: '7px 14px', fontSize: '0.84rem' }}
-                >
-                  <Download size={15} /> Get App
-                </Link>
+                {isDirectApkDownloadReady ? (
+                  <a
+                    href={releaseInfo.apkUrl}
+                    download="DigitalQuetta.apk"
+                    className="btn btn-accent"
+                    style={{ minHeight: 40, padding: '7px 14px', fontSize: '0.84rem' }}
+                  >
+                    <Download size={15} /> {t('getApp')}
+                  </a>
+                ) : (
+                  <Link
+                    to="/get-app"
+                    className="btn btn-accent"
+                    style={{ minHeight: 40, padding: '7px 14px', fontSize: '0.84rem' }}
+                  >
+                    <Download size={15} /> {t('getApp')}
+                  </Link>
+                )}
                 <a
                   href={FOUNDER_PROFILE.whatsappUrl}
                   target="_blank"
@@ -271,33 +321,34 @@ export function Layout({ children }: LayoutProps) {
             </div>
 
             <div>
-              <div className="footer-heading">City Directories</div>
+              <div className="footer-heading">{t('footerDirectories')}</div>
               <ul className="footer-links">
-                <li><Link to="/explore">Explore Quetta &amp; Landmarks</Link></li>
-                <li><Link to="/news">Quetta Pulse &amp; News</Link></li>
-                <li><Link to="/jobs">Jobs &amp; Careers (BPSC / FPSC / ASF)</Link></li>
-                <li><Link to="/education">Universities &amp; Education</Link></li>
-                <li><Link to="/scholarships">BEEF &amp; HEC Scholarships</Link></li>
-                <li><Link to="/emergency">Emergency 1122 &amp; Hospitals</Link></li>
-                <li><Link to="/businesses">Local Businesses &amp; Markets</Link></li>
+                <li><Link to="/explore">{t('navExplore')}</Link></li>
+                <li><Link to="/news">{t('navNews')}</Link></li>
+                <li><Link to="/jobs">{t('navJobs')} (BPSC / FPSC / ASF)</Link></li>
+                <li><Link to="/education">{t('navEducation')}</Link></li>
+                <li><Link to="/scholarships">{t('navScholarships')} (BEEF / HEC)</Link></li>
+                <li><Link to="/emergency">{t('navEmergency')} 1122</Link></li>
+                <li><Link to="/businesses">{t('navBusinesses')}</Link></li>
               </ul>
             </div>
 
             <div>
-              <div className="footer-heading">Platform, Legal &amp; Founder</div>
+              <div className="footer-heading">{t('footerLegal')}</div>
               <ul className="footer-links">
-                <li><Link to="/get-app">Download Android App</Link></li>
-                <li><Link to="/services">Services &amp; Architecture</Link></li>
-                <li><Link to="/about">About Digital Quetta</Link></li>
-                <li><Link to="/founder">{FOUNDER_PROFILE.name} — {FOUNDER_PROFILE.title}</Link></li>
-                <li><Link to="/privacy">Privacy Policy</Link></li>
-                <li><Link to="/terms">Terms of Use</Link></li>
+                <li><Link to="/get-app">{t('getAndroidApp')}</Link></li>
+                <li><Link to="/services">{t('navServices')}</Link></li>
+                <li><Link to="/about">{t('aboutDigitalQuetta')}</Link></li>
+                <li><Link to="/founder/harsh-sanam/">{FOUNDER_PROFILE.name} — {FOUNDER_PROFILE.title}</Link></li>
+                <li><Link to="/privacy">{t('privacyPolicy')}</Link></li>
+                <li><Link to="/terms">{t('termsOfUse')}</Link></li>
+                <li><Link to="/disclaimer">{t('disclaimerLabel')}</Link></li>
                 <li><Link to="/admin">Admin &amp; AI Console</Link></li>
               </ul>
             </div>
 
             <div>
-              <div className="footer-heading">Community &amp; Contact</div>
+              <div className="footer-heading">{t('footerContact')}</div>
               <ul className="footer-links" style={{ marginBottom: 12 }}>
                 <li>
                   <a href={FOUNDER_PROFILE.whatsappUrl} target="_blank" rel="noopener noreferrer">
@@ -319,8 +370,9 @@ export function Layout({ children }: LayoutProps) {
               &copy; {new Date().getFullYear()} Digital Quetta · <strong>{FOUNDER_PROFILE.name}</strong> — {FOUNDER_PROFILE.title}
             </span>
             <span style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
-              <Link to="/privacy">Privacy Policy</Link>
-              <Link to="/terms">Terms of Use</Link>
+              <Link to="/privacy">{t('privacyPolicy')}</Link>
+              <Link to="/terms">{t('termsOfUse')}</Link>
+              <Link to="/disclaimer">{t('navDisclaimer')}</Link>
               <span>&ldquo;{FOUNDER_PROFILE.tagline}&rdquo;</span>
             </span>
           </div>

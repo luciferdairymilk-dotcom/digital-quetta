@@ -1,7 +1,7 @@
 package com.example.ui.components
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -45,17 +45,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.example.R
 import com.example.ui.theme.CrimsonEmergency
 import com.example.ui.theme.CrimsonSoft
 import com.example.ui.theme.IceBlueSurface
@@ -82,48 +81,12 @@ fun DigitalQuettaEmblem(
             .background(containerColor),
         contentAlignment = Alignment.Center
     ) {
-        Canvas(modifier = Modifier.size(size * 0.72f)) {
-            val w = this.size.width
-            val h = this.size.height
-
-            // Secondary left & right ridges in sky blue
-            val ridgePath = Path().apply {
-                moveTo(w * 0.08f, h * 0.84f)
-                lineTo(w * 0.31f, h * 0.44f)
-                lineTo(w * 0.48f, h * 0.68f)
-                lineTo(w * 0.72f, h * 0.46f)
-                lineTo(w * 0.92f, h * 0.84f)
-                close()
-            }
-            drawPath(path = ridgePath, color = SkyBlue)
-
-            // Primary central Chiltan peak in crisp white
-            val mainPeak = Path().apply {
-                moveTo(w * 0.16f, h * 0.84f)
-                lineTo(w * 0.50f, h * 0.24f)
-                lineTo(w * 0.84f, h * 0.84f)
-                close()
-            }
-            drawPath(path = mainPeak, color = PureWhite)
-
-            // Digital beacon arc above peak
-            drawArc(
-                color = PureWhite,
-                startAngle = -140f,
-                sweepAngle = 100f,
-                useCenter = false,
-                topLeft = Offset(w * 0.25f, h * 0.02f),
-                size = androidx.compose.ui.geometry.Size(w * 0.50f, h * 0.34f),
-                style = Stroke(width = w * 0.075f, cap = StrokeCap.Round)
-            )
-
-            // Saffron gold star dot at summit
-            drawCircle(
-                color = SaffronAccent,
-                radius = w * 0.065f,
-                center = Offset(w * 0.50f, h * 0.16f)
-            )
-        }
+        Image(
+            painter = painterResource(id = R.drawable.dq_brand_emblem),
+            contentDescription = "Digital Quetta official emblem",
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.size(size)
+        )
     }
 }
 

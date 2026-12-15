@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Layout } from './components/Layout';
+import { LanguageProvider } from './contexts/LanguageContext';
 import { HomePage } from './pages/HomePage';
 
 const AboutPage = lazy(() => import('./pages/AboutPage').then((m) => ({ default: m.AboutPage })));
@@ -10,6 +11,9 @@ const BusinessesPage = lazy(() =>
 );
 const ContactPage = lazy(() =>
   import('./pages/ContactPage').then((m) => ({ default: m.ContactPage })),
+);
+const DisclaimerPage = lazy(() =>
+  import('./pages/DisclaimerPage').then((m) => ({ default: m.DisclaimerPage })),
 );
 const EducationPage = lazy(() =>
   import('./pages/EducationPage').then((m) => ({ default: m.EducationPage })),
@@ -62,32 +66,37 @@ function PageLoadingFallback() {
 
 export function App() {
   return (
-    <BrowserRouter>
-      <ScrollToTop />
-      <Layout>
-        <Suspense fallback={<PageLoadingFallback />}>
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/about" element={<AboutPage />} />
-            <Route path="/explore" element={<ExplorePage />} />
-            <Route path="/news" element={<NewsPage />} />
-            <Route path="/emergency" element={<EmergencyPage />} />
-            <Route path="/education" element={<EducationPage />} />
-            <Route path="/scholarships" element={<ScholarshipsPage />} />
-            <Route path="/jobs" element={<JobsPage />} />
-            <Route path="/businesses" element={<BusinessesPage />} />
-            <Route path="/services" element={<ServicesPage />} />
-            <Route path="/contact" element={<ContactPage />} />
-            <Route path="/founder" element={<FounderPage />} />
-            <Route path="/get-app" element={<GetAppPage />} />
-            <Route path="/privacy" element={<PrivacyPolicyPage />} />
-            <Route path="/terms" element={<TermsPage />} />
-            <Route path="/admin" element={<AdminPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </Suspense>
-      </Layout>
-    </BrowserRouter>
+    <LanguageProvider>
+      <BrowserRouter>
+        <ScrollToTop />
+        <Layout>
+          <Suspense fallback={<PageLoadingFallback />}>
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/about" element={<AboutPage />} />
+              <Route path="/explore" element={<ExplorePage />} />
+              <Route path="/news" element={<NewsPage />} />
+              <Route path="/emergency" element={<EmergencyPage />} />
+              <Route path="/education" element={<EducationPage />} />
+              <Route path="/scholarships" element={<ScholarshipsPage />} />
+              <Route path="/jobs" element={<JobsPage />} />
+              <Route path="/businesses" element={<BusinessesPage />} />
+              <Route path="/services" element={<ServicesPage />} />
+              <Route path="/contact" element={<ContactPage />} />
+              <Route path="/founder/harsh-sanam" element={<FounderPage />} />
+              <Route path="/founder/harsh-sanam/" element={<FounderPage />} />
+              <Route path="/founder" element={<Navigate to="/founder/harsh-sanam/" replace />} />
+              <Route path="/get-app" element={<GetAppPage />} />
+              <Route path="/privacy" element={<PrivacyPolicyPage />} />
+              <Route path="/terms" element={<TermsPage />} />
+              <Route path="/disclaimer" element={<DisclaimerPage />} />
+              <Route path="/admin" element={<AdminPage />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </Suspense>
+        </Layout>
+      </BrowserRouter>
+    </LanguageProvider>
   );
 }
 

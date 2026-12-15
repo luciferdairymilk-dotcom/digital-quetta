@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-label="WASA Quetta Water Supply &amp; Public Utilities Poster">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#082F49"/>
+      <stop offset="55%" stop-color="#0E7490"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <circle cx="1020" cy="480" r="240" fill="#67E8F9" opacity="0.14"/>
+  <g transform="translate(880 175)" fill="none" stroke="#CFFAFE" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M115 24C115 24 44 114 44 166a71 71 0 0 0 142 0c0-52-71-142-71-142Z" fill="#CFFAFE" fill-opacity="0.16"/>
+    <path d="M84 176a32 32 0 0 0 32 32"/>
+  </g>
+  <rect x="84" y="128" width="295" height="40" rx="20" fill="#06B6D4" fill-opacity="0.24" stroke="#A5F3FC" stroke-opacity="0.5"/>
+  <text x="110" y="154" fill="#CFFAFE" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="700" letter-spacing="1.8">WASA &amp; PHED WATER</text>
+  <text x="84" y="258" fill="#FFFFFF" font-family="system-ui, -apple-system, sans-serif" font-size="60" font-weight="800">Water Supply &amp;</text>
+  <text x="84" y="330" fill="#A5F3FC" font-family="system-ui, -apple-system, sans-serif" font-size="60" font-weight="800">Municipal Advisories</text>
+  <text x="84" y="405" fill="#ECFEFF" font-family="system-ui, -apple-system, sans-serif" font-size="25" font-weight="500">WASA Quetta · PHED Balochistan · Groundwater &amp; Conservation Notices</text>
+  <line x1="84" y1="470" x2="735" y2="470" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2"/>
+  <text x="84" y="520" fill="#ECFEFF" font-family="system-ui, -apple-system, sans-serif" font-size="21" font-weight="600">Digital Quetta · Municipal Civic Infrastructure Desk</text>
+</svg>

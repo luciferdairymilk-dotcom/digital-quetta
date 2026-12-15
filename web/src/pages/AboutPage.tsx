@@ -11,10 +11,12 @@ import {
 } from 'lucide-react';
 import { ContactWhatsAppSection } from '../components/ContactWhatsAppSection';
 import { PageHero } from '../components/PageHero';
+import { useLanguage } from '../contexts/LanguageContext';
 import { FOUNDER_PROFILE } from '../data/sampleCityData';
 import { usePageMeta } from '../hooks/usePageMeta';
 
 export function AboutPage() {
+  const { t } = useLanguage();
   usePageMeta(
     'About Digital Quetta — Founded by Harsh Sanam | Vision & Civic Mission',
     'Building a Connected Digital Future for Quetta. Learn how Digital Quetta, founded by Harsh Sanam, connects citizens, news, jobs, education, and businesses across Quetta.',
@@ -45,8 +47,8 @@ export function AboutPage() {
   return (
     <>
       <PageHero
-        eyebrow="About the Platform"
-        title="About Digital Quetta"
+        eyebrow={t('aboutHeroEyebrow')}
+        title={t('aboutHeroTitle')}
         description={`${FOUNDER_PROFILE.tagline} A long-term civic technology initiative founded by ${FOUNDER_PROFILE.name} (${FOUNDER_PROFILE.title}) for the citizens, students, and enterprises of Quetta, Balochistan.`}
         imageUrl="/images/explore-ziarat.jpg"
       />
@@ -61,7 +63,7 @@ export function AboutPage() {
               height={896}
               loading="lazy"
               decoding="async"
-              style={{ width: '100%', height: 320, objectFit: 'cover', borderRadius: 22 }}
+              style={{ width: '100%', height: 320, objectFit: 'cover', borderRadius: 'var(--radius-xl)' }}
             />
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <h2 className="section-title">Why Digital Quetta Exists</h2>
@@ -73,10 +75,10 @@ export function AboutPage() {
               </p>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 6 }}>
                 <Link to="/get-app" className="btn btn-primary">
-                  <Download size={16} /> Download Android App
+                  <Download size={16} /> {t('getAndroidApp')}
                 </Link>
-                <Link to="/founder" className="btn btn-outline">
-                  Founder Profile <ArrowRight size={16} />
+                <Link to="/founder/harsh-sanam/" className="btn btn-outline">
+                  {t('readFounderProfile')} <ArrowRight size={16} />
                 </Link>
               </div>
             </div>
@@ -86,8 +88,8 @@ export function AboutPage() {
             className="card"
             style={{
               padding: 28,
-              background: 'linear-gradient(135deg, #f3f6fa 0%, #eaf2fb 100%)',
-              borderColor: 'rgba(10, 25, 47, 0.14)',
+              background: 'var(--mist-surface)',
+              borderColor: 'var(--border-subtle)',
             }}
           >
             <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 20 }}>
@@ -106,8 +108,8 @@ export function AboutPage() {
                 </p>
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-                <Link to="/founder" className="btn btn-primary">
-                  View Founder Profile <ArrowRight size={16} />
+                <Link to="/founder/harsh-sanam/" className="btn btn-primary">
+                  {t('readFounderProfile')} <ArrowRight size={16} />
                 </Link>
                 <a
                   href={FOUNDER_PROFILE.whatsappUrl}
@@ -115,7 +117,7 @@ export function AboutPage() {
                   rel="noopener noreferrer"
                   className="btn btn-whatsapp"
                 >
-                  <MessageCircle size={16} /> Chat on WhatsApp
+                  <MessageCircle size={16} /> {t('chatWhatsApp')}
                 </a>
               </div>
             </div>

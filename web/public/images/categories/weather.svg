@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-label="Quetta &amp; Balochistan Mountain Weather Poster">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0C4A6E"/>
+      <stop offset="55%" stop-color="#0284C7"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <circle cx="1015" cy="175" r="220" fill="#FEF08A" opacity="0.16"/>
+  <g transform="translate(855 180)" fill="none" stroke="#E0F2FE" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="155" cy="78" r="34" fill="#FDE047" stroke="#FDE047"/>
+    <path d="M55 190H188a36 36 0 0 0 8-71 52 52 0 0 0-99-14 38 38 0 0 0-42 85Z" fill="#E0F2FE" fill-opacity="0.22"/>
+  </g>
+  <rect x="84" y="128" width="295" height="40" rx="20" fill="#0EA5E9" fill-opacity="0.28" stroke="#BAE6FD" stroke-opacity="0.6"/>
+  <text x="110" y="154" fill="#E0F2FE" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="700" letter-spacing="1.8">PMD WEATHER DESK</text>
+  <text x="84" y="258" fill="#FFFFFF" font-family="system-ui, -apple-system, sans-serif" font-size="60" font-weight="800">Weather &amp;</text>
+  <text x="84" y="330" fill="#FEF08A" font-family="system-ui, -apple-system, sans-serif" font-size="60" font-weight="800">Mountain Forecasts</text>
+  <text x="84" y="405" fill="#E0F2FE" font-family="system-ui, -apple-system, sans-serif" font-size="25" font-weight="500">Quetta Valley (1,680 m) · Ziarat Frost · Rain &amp; Cold Wave Alerts</text>
+  <line x1="84" y1="470" x2="735" y2="470" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="2"/>
+  <text x="84" y="520" fill="#F0F9FF" font-family="system-ui, -apple-system, sans-serif" font-size="21" font-weight="600">Digital Quetta · Pakistan Meteorological Department Wire</text>
+</svg>

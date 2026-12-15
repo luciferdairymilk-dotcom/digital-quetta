@@ -3,6 +3,7 @@ package com.example.ui.screens
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -46,6 +47,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -68,6 +70,7 @@ import com.example.data.model.JobListing
 import com.example.data.model.LocalBusiness
 import com.example.data.model.NewsArticle
 import com.example.data.model.UpdateKind
+import com.example.data.model.VerificationStatus
 import com.example.data.remote.CityDirectoryBundle
 import com.example.ui.components.CategoryChipBadge
 import com.example.ui.components.DigitalQuettaHeader
@@ -125,6 +128,17 @@ fun HomeScreen(
         QuickShortcut("Businesses", "Local spots", Icons.Rounded.Storefront, EmeraldVerified, "shortcut_businesses", onOpenBusinesses)
     )
 
+    val activeUpdates = remember(bundle.updates) {
+        bundle.updates.filter { it.verificationStatus != VerificationStatus.EXPIRED }
+    }
+    val breakingUpdates = remember(activeUpdates) {
+        val flagged = activeUpdates.filter { it.isBreaking || it.isTrending }
+        (if (flagged.isNotEmpty()) flagged else activeUpdates).take(6)
+    }
+    val activeJobs = remember(bundle.jobs) {
+        bundle.jobs.filter { it.verificationStatus != VerificationStatus.EXPIRED }
+    }
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -137,6 +151,20 @@ fun HomeScreen(
             onRefreshClick = onRefreshClick,
             onSearchClick = onOpenSearch
         )
+
+        if (breakingUpdates.isNotEmpty()) {
+            BreakingNewsTickerBanner(
+                breakingUpdates = breakingUpdates,
+                onHeadlineClick = { upd ->
+                    when (upd.kind) {
+                        UpdateKind.JOB -> onOpenJobDetail(upd.id)
+                        UpdateKind.SCHOLARSHIP -> onOpenScholarshipDetail(upd.id)
+                        UpdateKind.EDUCATION -> onOpenEducation()
+                        UpdateKind.NEWS, UpdateKind.ANNOUNCEMENT -> onOpenNewsDetail(upd.id)
+                    }
+                }
+            )
+        }
 
         LazyColumn(
             modifier = Modifier
@@ -159,7 +187,7 @@ fun HomeScreen(
                 }
             }
 
-            if (bundle.updates.isNotEmpty()) {
+            if (activeUpdates.isNotEmpty()) {
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         SectionHeader(
@@ -173,7 +201,7 @@ fun HomeScreen(
                             modifier = Modifier.padding(horizontal = 20.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            bundle.updates.take(4).forEach { upd ->
+                            activeUpdates.take(4).forEach { upd ->
                                 HomeUnifiedUpdateRow(
                                     update = upd,
                                     onClick = {
@@ -275,7 +303,7 @@ fun HomeScreen(
                         modifier = Modifier.padding(horizontal = 20.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        bundle.jobs.take(3).forEach { job ->
+                        activeJobs.take(3).forEach { job ->
                             HomeJobRow(
                                 job = job,
                                 onClick = { onOpenJobDetail(job.id) }
@@ -340,7 +368,7 @@ private fun HeroSection(onSearchClick: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .height(220.dp)
-                .clip(RoundedCornerShape(24.dp))
+                .clip(RoundedCornerShape(16.dp))
         ) {
             Image(
                 painter = painterResource(id = R.drawable.img_quetta_hero_1797176511643),
@@ -526,46 +554,60 @@ private fun HomeUnifiedUpdateRow(
     onClick: () -> Unit
 ) {
     Surface(
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(14.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(14.dp))
             .clickable(onClick = onClick)
     ) {
-        Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+        Row(
+            modifier = Modifier.padding(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically
+            Image(
+                painter = painterResource(id = update.imageRes),
+                contentDescription = update.title,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(72.dp)
+                    .clip(RoundedCornerShape(10.dp))
+            )
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(5.dp)
             ) {
-                CategoryChipBadge(text = update.kind.label)
-                VerificationStatusPill(status = update.verificationStatus)
-                if (update.isTrending) TrendingBadgePill() else LatestBadgePill()
-                if (update.createdByAi) {
-                    Icon(
-                        imageVector = Icons.Rounded.AutoAwesome,
-                        contentDescription = "Automated AI summary",
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(16.dp)
-                    )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    CategoryChipBadge(text = update.kind.label)
+                    VerificationStatusPill(status = update.verificationStatus)
+                    if (update.isTrending) TrendingBadgePill() else LatestBadgePill()
+                    if (update.createdByAi) {
+                        Icon(
+                            imageVector = Icons.Rounded.AutoAwesome,
+                            contentDescription = "Automated AI summary",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
                 }
+                Text(
+                    text = update.title,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = "${update.sourceName} · Checked ${update.lastCheckedAt}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
-            Text(
-                text = update.title,
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(
-                text = "${update.sourceName} · Checked ${update.lastCheckedAt}",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
     }
 }
@@ -578,12 +620,12 @@ private fun ExploreHighlightCard(
     onClick: () -> Unit
 ) {
     Card(
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         modifier = Modifier
             .width(248.dp)
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(16.dp))
             .clickable(onClick = onClick)
     ) {
         Column {
@@ -720,12 +762,12 @@ private fun HomeEducationCard(
     onClick: () -> Unit
 ) {
     Card(
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         modifier = Modifier
             .width(240.dp)
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(16.dp))
             .clickable(onClick = onClick)
     ) {
         Column(
@@ -828,12 +870,12 @@ private fun HomeBusinessCard(
     onClick: () -> Unit
 ) {
     Card(
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         modifier = Modifier
             .width(236.dp)
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(16.dp))
             .clickable(onClick = onClick)
     ) {
         Column {
@@ -925,7 +967,7 @@ private fun HomePlatformFooter(
     lastSyncedAt: String
 ) {
     Surface(
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
         modifier = Modifier
             .fillMaxWidth()
@@ -953,6 +995,63 @@ private fun HomePlatformFooter(
                     color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun BreakingNewsTickerBanner(
+    breakingUpdates: List<CityUpdate>,
+    onHeadlineClick: (CityUpdate) -> Unit
+) {
+    val lead = breakingUpdates.first()
+    val marqueeLine = remember(breakingUpdates) {
+        breakingUpdates.joinToString(separator = "   •   ") { item ->
+            "${item.category.uppercase()}: ${item.title} (${item.sourceName})"
+        }
+    }
+    Surface(
+        color = NavyDeep,
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("home_breaking_ticker")
+            .clickable { onHeadlineClick(lead) }
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .widthIn(max = 840.dp)
+                .padding(horizontal = 16.dp, vertical = 9.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Surface(
+                shape = RoundedCornerShape(999.dp),
+                color = CrimsonEmergency
+            ) {
+                Text(
+                    text = "BREAKING",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = PureWhite,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                )
+            }
+            Text(
+                text = marqueeLine,
+                style = MaterialTheme.typography.bodySmall,
+                color = PureWhite,
+                maxLines = 1,
+                modifier = Modifier
+                    .weight(1f)
+                    .basicMarquee(iterations = Int.MAX_VALUE)
+            )
+            Icon(
+                imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                contentDescription = "Open breaking bulletin",
+                tint = Color(0xFFFDE68A),
+                modifier = Modifier.size(16.dp)
+            )
         }
     }
 }

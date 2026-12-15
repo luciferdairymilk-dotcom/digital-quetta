@@ -109,6 +109,8 @@ data class CityUpdate(
     val location: String,
     val qualification: String?,
     val eligibility: String?,
+    val ageLimit: String? = null,
+    val applicationProcedure: String? = null,
     val publishedAt: String?,
     val deadline: String?,
     val lastCheckedAt: String,
@@ -117,6 +119,7 @@ data class CityUpdate(
     val verificationStatus: VerificationStatus,
     val isFeatured: Boolean = false,
     val isTrending: Boolean = false,
+    val isBreaking: Boolean = false,
     val createdByAi: Boolean = false,
     @DrawableRes val imageRes: Int
 )
@@ -196,6 +199,8 @@ data class JobListing(
     val location: String,
     val qualification: String,
     val eligibility: String?,
+    val ageLimit: String? = null,
+    val applicationProcedure: String? = null,
     val deadline: String?,
     val lastCheckedAt: String,
     val description: String,
@@ -204,6 +209,21 @@ data class JobListing(
     val employmentType: String,
     val verificationStatus: VerificationStatus,
     val isTrending: Boolean = false
+)
+
+enum class UsefulServiceChannelType(val label: String) {
+    ANDROID_APP("Android App (Google Play)"),
+    OFFICIAL_WEBSITE("Official Website")
+}
+
+data class UsefulAppService(
+    val id: String,
+    val name: String,
+    val category: String,
+    val channelType: UsefulServiceChannelType,
+    val description: String,
+    val url: String,
+    val provider: String
 )
 
 data class LocalBusiness(

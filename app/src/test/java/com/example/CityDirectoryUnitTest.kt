@@ -5,8 +5,10 @@ import com.example.data.model.GlobalSearchResult
 import com.example.data.model.SearchResultType
 import com.example.data.model.UpdateKind
 import com.example.data.model.VerificationStatus
+import com.example.data.remote.AppReleaseChecker
 import com.example.data.remote.SupabaseSchema
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -32,11 +34,15 @@ class CityDirectoryUnitTest {
         assertTrue(bundle.emergencyFacilities.any { it.phone == "1122" && it.name.contains("Rescue 1122") })
         assertTrue(bundle.emergencyFacilities.any { it.phone == "15" && it.name.contains("Police") })
         assertTrue(bundle.jobs.any { it.organization.contains("BPSC") })
+        assertTrue(bundle.jobs.any { it.ageLimit != null && it.applicationProcedure != null })
         assertTrue(bundle.scholarships.any { it.title.contains("BEEF") })
         assertTrue(bundle.institutions.any { it.name.contains("BUITEMS") })
+        assertTrue(bundle.institutions.any { it.id == "edu_bbise_quetta" && it.websiteUrl == "https://bbise.edu.pk/" })
         assertTrue(bundle.locations.any { it.name == "Hanna Lake" })
         assertTrue(bundle.businesses.any { it.name == "Quetta Serena Hotel" })
         assertTrue(bundle.updates.all { it.sourceUrl.startsWith("https://") })
+        assertTrue(SampleCityDataSource.usefulAppsAndServices.isNotEmpty())
+        assertTrue(SampleCityDataSource.usefulAppsAndServices.all { it.url.startsWith("https://") })
     }
 
     @Test
@@ -66,6 +72,35 @@ class CityDirectoryUnitTest {
             SupabaseSchema.TABLE_USER_FAVORITES
         )
         assertEquals(10, tables.distinct().size)
+    }
+
+    @Test
+    fun `app release checker parses manifest json and detects newer updates accurately`() {
+        val json = """
+            {
+              "appName": "Digital Quetta",
+              "latestVersion": "1.2.0",
+              "versionCode": 2,
+              "minAndroidSdk": 24,
+              "releaseDate": "2026-12-14",
+              "apkAvailable": true,
+              "apkUrl": "/downloads/DigitalQuetta.apk",
+              "sha256": "abc123",
+              "releaseNotes": ["Added Urdu RTL", "Added Update Checker"]
+            }
+        """.trimIndent()
+
+        val manifest = AppReleaseChecker.parseReleaseManifest(json)
+        assertEquals("Digital Quetta", manifest.appName)
+        assertEquals("1.2.0", manifest.latestVersion)
+        assertEquals(2, manifest.versionCode)
+        assertTrue(manifest.apkAvailable)
+        assertEquals(2, manifest.releaseNotes.size)
+
+        assertTrue(AppReleaseChecker.compareSemver("1.2.0", "1.0.0") > 0)
+        assertEquals(0, AppReleaseChecker.compareSemver("1.0", "1.0.0"))
+        assertTrue(AppReleaseChecker.isNewerRelease(manifest, installedVersionCode = 1, installedVersionName = "1.0"))
+        assertFalse(AppReleaseChecker.isNewerRelease(manifest, installedVersionCode = 2, installedVersionName = "1.2.0"))
     }
 
     @Test

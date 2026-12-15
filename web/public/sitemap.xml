@@ -5,17 +5,21 @@
 >
   <url>
     <loc>https://digital-quetta.pages.dev/</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
     <image:image>
+      <image:loc>https://digital-quetta.pages.dev/images/og-digital-quetta.png</image:loc>
+      <image:title>Digital Quetta — Quetta, Connected.</image:title>
+    </image:image>
+    <image:image>
       <image:loc>https://digital-quetta.pages.dev/images/quetta-murdar.jpg</image:loc>
-      <image:title>Digital Quetta — Murdar Mountains &amp; City Boulevards</image:title>
+      <image:title>Quetta City Boulevards beneath Murdar Mountains</image:title>
     </image:image>
   </url>
   <url>
     <loc>https://digital-quetta.pages.dev/news</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -25,7 +29,7 @@
   </url>
   <url>
     <loc>https://digital-quetta.pages.dev/explore</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -39,7 +43,7 @@
   </url>
   <url>
     <loc>https://digital-quetta.pages.dev/jobs</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -49,7 +53,7 @@
   </url>
   <url>
     <loc>https://digital-quetta.pages.dev/education</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -59,7 +63,7 @@
   </url>
   <url>
     <loc>https://digital-quetta.pages.dev/scholarships</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -69,7 +73,7 @@
   </url>
   <url>
     <loc>https://digital-quetta.pages.dev/emergency</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -79,7 +83,7 @@
   </url>
   <url>
     <loc>https://digital-quetta.pages.dev/businesses</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -89,45 +93,50 @@
   </url>
   <url>
     <loc>https://digital-quetta.pages.dev/services</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://digital-quetta.pages.dev/get-app</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://digital-quetta.pages.dev/about</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://digital-quetta.pages.dev/founder</loc>
-    <lastmod>2026-12-13</lastmod>
+    <loc>https://digital-quetta.pages.dev/founder/harsh-sanam/</loc>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://digital-quetta.pages.dev/contact</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://digital-quetta.pages.dev/privacy</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
   </url>
   <url>
     <loc>https://digital-quetta.pages.dev/terms</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://digital-quetta.pages.dev/disclaimer</loc>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
   </url>
 </urlset>
-

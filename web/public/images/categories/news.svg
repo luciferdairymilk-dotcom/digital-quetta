@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-label="Quetta Verified News Wire Poster">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0A192F"/>
+      <stop offset="55%" stop-color="#102A4C"/>
+      <stop offset="100%" stop-color="#1D5B9B"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <circle cx="1010" cy="170" r="220" fill="#38BDF8" opacity="0.14"/>
+  <g transform="translate(865 180)" fill="none" stroke="#E2E8F0" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="24" y="34" width="174" height="184" rx="20"/>
+    <path d="M198 76H226V192A26 26 0 0 1 198 218M62 82H160M62 124H160M62 166H122"/>
+  </g>
+  <rect x="84" y="128" width="295" height="40" rx="20" fill="#0284C7" fill-opacity="0.24" stroke="#7DD3FC" stroke-opacity="0.5"/>
+  <text x="110" y="154" fill="#BAE6FD" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="700" letter-spacing="1.8">VERIFIED CITY WIRE</text>
+  <text x="84" y="258" fill="#FFFFFF" font-family="system-ui, -apple-system, sans-serif" font-size="60" font-weight="800">Quetta &amp; Balochistan</text>
+  <text x="84" y="330" fill="#93C5FD" font-family="system-ui, -apple-system, sans-serif" font-size="60" font-weight="800">Verified News</text>
+  <text x="84" y="405" fill="#CBD5E1" font-family="system-ui, -apple-system, sans-serif" font-size="25" font-weight="500">Dawn · Express Tribune · ProPakistani · Provincial Government Notices</text>
+  <line x1="84" y1="470" x2="735" y2="470" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2"/>
+  <text x="84" y="520" fill="#F1F5F9" font-family="system-ui, -apple-system, sans-serif" font-size="21" font-weight="600">Digital Quetta · Zero Fabricated Reports · Original Source Linked</text>
+</svg>

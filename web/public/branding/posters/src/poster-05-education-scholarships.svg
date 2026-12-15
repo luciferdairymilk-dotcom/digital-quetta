@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350">
+  <rect width="1080" height="1350" fill="#101D35"/>
+  <rect y="440" width="1080" height="12" fill="#D5A84B"/>
+  <rect x="72" y="492" width="308" height="52" rx="8" fill="#D5A84B"/>
+  <text x="96" y="526" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="22" font-weight="700">EDUCATION &amp; GRANTS</text>
+  <text x="72" y="642" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="76" font-weight="800">ADMISSIONS &amp;</text>
+  <text x="72" y="726" fill="#D5A84B" font-family="Inter, sans-serif" font-size="76" font-weight="800">SCHOLARSHIPS</text>
+  <text x="72" y="786" fill="#CBD5E1" font-family="Inter, sans-serif" font-size="28">Empowering Quetta Students &amp; Scholars</text>
+  <rect x="72" y="832" width="936" height="332" rx="14" fill="#172A4D" stroke="#2676B8" stroke-width="2"/>
+  <text x="72" y="1256" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="25" font-weight="700">DIGITAL QUETTA · QUETTA, CONNECTED.</text>
+  <text x="72" y="1296" fill="#D5A84B" font-family="Inter, sans-serif" font-size="24">https://digital-quetta.pages.dev/</text>
+</svg>

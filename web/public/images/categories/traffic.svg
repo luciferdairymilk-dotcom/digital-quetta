@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-label="Quetta Traffic, Flyovers &amp; N-25 Highways Poster">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="55%" stop-color="#1E3A5F"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <circle cx="1010" cy="170" r="210" fill="#60A5FA" opacity="0.16"/>
+  <g transform="translate(860 185)" fill="none" stroke="#BFDBFE" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M40 205L85 35M205 205L160 35"/>
+    <path d="M122 50V82M122 108V140M122 166V198" stroke="#FDE68A" stroke-width="9"/>
+  </g>
+  <rect x="84" y="128" width="295" height="40" rx="20" fill="#3B82F6" fill-opacity="0.22" stroke="#93C5FD" stroke-opacity="0.5"/>
+  <text x="110" y="154" fill="#BFDBFE" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="700" letter-spacing="1.8">ROADS &amp; CORRIDORS</text>
+  <text x="84" y="258" fill="#FFFFFF" font-family="system-ui, -apple-system, sans-serif" font-size="60" font-weight="800">Traffic, Flyovers</text>
+  <text x="84" y="330" fill="#93C5FD" font-family="system-ui, -apple-system, sans-serif" font-size="60" font-weight="800">&amp; N-25 Highways</text>
+  <text x="84" y="405" fill="#DBEAFE" font-family="system-ui, -apple-system, sans-serif" font-size="25" font-weight="500">Custom Chowk &amp; Aalmo Chowk Works · Bolan &amp; Khojak Pass NHMP Notices</text>
+  <line x1="84" y1="470" x2="735" y2="470" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="2"/>
+  <text x="84" y="520" fill="#EFF6FF" font-family="system-ui, -apple-system, sans-serif" font-size="21" font-weight="600">Digital Quetta · Road Infrastructure &amp; Travel Advisories</text>
+</svg>

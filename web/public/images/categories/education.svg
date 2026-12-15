@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-label="Quetta Education, Universities &amp; Scholarships Poster">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0F2942"/>
+      <stop offset="60%" stop-color="#145374"/>
+      <stop offset="100%" stop-color="#1E6F5C"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <circle cx="1020" cy="170" r="230" fill="#34D399" opacity="0.13"/>
+  <g transform="translate(860 185)" fill="none" stroke="#A7F3D0" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M125 30L15 85L125 140L235 85L125 30Z"/>
+    <path d="M55 106V175C55 202 88 218 125 218C162 218 195 202 195 175V106"/>
+    <path d="M235 85V175"/>
+  </g>
+  <rect x="84" y="128" width="315" height="40" rx="20" fill="#10B981" fill-opacity="0.22" stroke="#A7F3D0" stroke-opacity="0.45"/>
+  <text x="110" y="154" fill="#A7F3D0" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="700" letter-spacing="1.8">ACADEMICS &amp; GRANTS</text>
+  <text x="84" y="258" fill="#FFFFFF" font-family="system-ui, -apple-system, sans-serif" font-size="60" font-weight="800">Education, BBISE</text>
+  <text x="84" y="330" fill="#6EE7B7" font-family="system-ui, -apple-system, sans-serif" font-size="60" font-weight="800">&amp; Scholarships</text>
+  <text x="84" y="405" fill="#D1FAE5" font-family="system-ui, -apple-system, sans-serif" font-size="25" font-weight="500">BUITEMS · UoB · SBKWU · BUMHS · BBISE Quetta · BEEF &amp; HEC Grants</text>
+  <line x1="84" y1="470" x2="735" y2="470" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="2"/>
+  <text x="84" y="520" fill="#ECFDF5" font-family="system-ui, -apple-system, sans-serif" font-size="21" font-weight="600">Digital Quetta · Verified Admissions, Results &amp; Financial Aid</text>
+</svg>

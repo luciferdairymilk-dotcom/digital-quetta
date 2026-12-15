@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { DetailModal } from './DetailModal';
 import { VerificationBadge } from './VerificationBadge';
+import { useLanguage } from '../contexts/LanguageContext';
 import { QUETTA_PULSE_CATEGORIES } from '../data/sampleCityData';
 import { buildQuettaPulseFeed, CityDirectoryBundle } from '../services/cityRepository';
 import { QuettaPulseCategory, QuettaPulseItem } from '../types/city';
@@ -71,6 +72,7 @@ export function getPulseCategoryIcon(category: QuettaPulseCategory) {
 export function QuettaPulseSection({ bundle, loading, onRefresh }: QuettaPulseSectionProps) {
   const [selectedCategory, setSelectedCategory] = useState<QuettaPulseCategory>('All');
   const [activeItem, setActiveItem] = useState<QuettaPulseItem | null>(null);
+  const { t } = useLanguage();
 
   const pulseItems = useMemo(() => buildQuettaPulseFeed(bundle), [bundle]);
 
@@ -84,12 +86,12 @@ export function QuettaPulseSection({ bundle, loading, onRefresh }: QuettaPulseSe
       <div className="container">
         <div className="section-header">
           <div>
-            <span className="section-eyebrow">Signature Civic Wire</span>
+            <span className="section-eyebrow">{t('pulseEyebrow')}</span>
             <h2 id="quetta-pulse-heading" className="section-title">
-              Quetta Pulse — Multi-Source City Intelligence
+              {t('pulseTitle')}
             </h2>
             <p className="section-desc">
-              Verified bulletins across News, Jobs, Education, Scholarships, Government Notices, Traffic, Weather, Electricity, Water, Business, Technology, Events, and Emergency Alerts.
+              {t('pulseDesc')}
             </p>
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
@@ -99,10 +101,10 @@ export function QuettaPulseSection({ bundle, loading, onRefresh }: QuettaPulseSe
               onClick={onRefresh}
               disabled={loading}
             >
-              <RefreshCw size={15} /> {loading ? 'Syncing…' : 'Refresh Feed'}
+              <RefreshCw size={15} /> {loading ? t('syncingBtn') : t('refreshFeedBtn')}
             </button>
             <Link to="/news" className="btn btn-primary">
-              All Sources &amp; Wire
+              {t('allSourcesBtn')}
             </Link>
           </div>
         </div>
@@ -180,24 +182,22 @@ export function QuettaPulseSection({ bundle, loading, onRefresh }: QuettaPulseSe
                       src={item.imageUrl}
                       alt={`${item.title} — ${item.pulseCategory} in ${item.location}`}
                       width={1200}
-                      height={896}
+                      height={675}
                       className="card-img"
                       loading="lazy"
                       decoding="async"
-                      style={{ height: 164 }}
                     />
                     <span
                       className="badge"
                       style={{
                         position: 'absolute',
                         top: 12,
-                        left: 12,
-                        background: 'rgba(10, 25, 47, 0.88)',
+                        insetInlineStart: 12,
+                        background: '#101D35',
                         color: '#ffffff',
-                        backdropFilter: 'blur(6px)',
                       }}
                     >
-                      <Icon size={13} color="#FDE68A" /> {item.pulseCategory}
+                      <Icon size={13} color="#D5A84B" /> {item.pulseCategory}
                     </span>
                   </div>
                   <div className="card-body">
@@ -247,7 +247,7 @@ export function QuettaPulseSection({ bundle, loading, onRefresh }: QuettaPulseSe
                         className="btn btn-outline"
                         onClick={() => setActiveItem(item)}
                       >
-                        Read Brief
+                        {t('readBriefBtn')}
                       </button>
                       <a
                         href={item.sourceUrl}
@@ -255,7 +255,7 @@ export function QuettaPulseSection({ bundle, loading, onRefresh }: QuettaPulseSe
                         rel="noopener noreferrer"
                         className="btn btn-primary"
                       >
-                        <ExternalLink size={14} /> Official Source
+                        <ExternalLink size={14} /> {t('officialSourceBtn')}
                       </a>
                     </div>
                   </div>
@@ -310,7 +310,7 @@ export function QuettaPulseSection({ bundle, loading, onRefresh }: QuettaPulseSe
                 className="btn btn-outline"
                 onClick={() => setActiveItem(null)}
               >
-                Explore Full Section
+                {t('exploreFullSectionBtn')}
               </Link>
             </div>
           </div>

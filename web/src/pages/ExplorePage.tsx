@@ -3,16 +3,19 @@ import { useSearchParams } from 'react-router-dom';
 import { Bookmark, Clock, ExternalLink, MapPin, Navigation, Phone, Search } from 'lucide-react';
 import { DetailModal } from '../components/DetailModal';
 import { PageHero } from '../components/PageHero';
+import { ShareActionButton } from '../components/ShareActionButton';
 import { VerificationBadge } from '../components/VerificationBadge';
 import { buildPlaceSchemas } from '../config/seo';
 import { EXPLORE_CATEGORIES } from '../data/sampleCityData';
 import { useBookmarks } from '../hooks/useBookmarks';
 import { useCityDirectory } from '../hooks/useCityDirectory';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { useLanguage } from '../contexts/LanguageContext';
 import { ExploreCategory, ExploreLocation } from '../types/city';
 
 export function ExplorePage() {
   const { bundle } = useCityDirectory();
+  const { t } = useLanguage();
 
   usePageMeta(
     'Quetta City Guide & Places to Visit — Hanna Lake, Ziarat & Heritage | Digital Quetta',
@@ -85,15 +88,15 @@ export function ExplorePage() {
   return (
     <>
       <PageHero
-        eyebrow="Locations & Heritage"
-        title="Explore Quetta & Balochistan"
-        description="Lakes, wildlife sanctuaries, historic residencies, bazaars, dining, hospitality, and regional heritage landmarks."
+        eyebrow={t('expHeroEyebrow')}
+        title={t('expHeroTitle')}
+        description={t('expHeroDesc')}
         badgeText={bundle.dataSourceMode}
         imageUrl="/images/explore-hanna.jpg"
       >
         <div style={{ marginTop: 18, maxWidth: 520 }}>
           <div className="search-bar-wrap">
-            <Search size={18} style={{ position: 'absolute', left: 14, color: 'var(--navy-deep)' }} />
+            <Search size={18} style={{ position: 'absolute', insetInlineStart: 14, color: 'var(--navy-deep)' }} />
             <input
               type="search"
               className="search-input"
@@ -160,15 +163,23 @@ export function ExplorePage() {
                           <span className="badge badge-navy">{loc.category}</span>
                           <VerificationBadge status={loc.verificationStatus} />
                         </div>
-                        <button
-                          type="button"
-                          className="icon-btn"
-                          style={{ minWidth: 36, minHeight: 36 }}
-                          onClick={() => toggleSaved(loc.id)}
-                          aria-label={isSaved ? `Remove ${loc.name} from saved` : `Save ${loc.name}`}
-                        >
-                          <Bookmark size={16} fill={isSaved ? 'var(--navy-deep)' : 'none'} />
-                        </button>
+                        <div style={{ display: 'flex', gap: 6 }}>
+                          <ShareActionButton
+                            compact
+                            title={loc.name}
+                            text={loc.description}
+                            relativePath={`/explore?item=${encodeURIComponent(loc.id)}`}
+                          />
+                          <button
+                            type="button"
+                            className="icon-btn"
+                            style={{ minWidth: 36, minHeight: 36 }}
+                            onClick={() => toggleSaved(loc.id)}
+                            aria-label={isSaved ? `Remove ${loc.name} from saved` : `Save ${loc.name}`}
+                          >
+                            <Bookmark size={16} fill={isSaved ? 'var(--navy-deep)' : 'none'} />
+                          </button>
+                        </div>
                       </div>
 
                       <h2 className="card-title">{loc.name}</h2>
@@ -256,6 +267,11 @@ export function ExplorePage() {
               >
                 <ExternalLink size={16} /> Source ({activeLocation.sourceName})
               </a>
+              <ShareActionButton
+                title={activeLocation.name}
+                text={activeLocation.description}
+                relativePath={`/explore?item=${encodeURIComponent(activeLocation.id)}`}
+              />
               <button
                 type="button"
                 className="btn btn-outline"

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-label="QESCO Electricity &amp; Power Grid Updates Poster">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1E1B4B"/>
+      <stop offset="60%" stop-color="#312E81"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <circle cx="1010" cy="490" r="240" fill="#FBBF24" opacity="0.16"/>
+  <g transform="translate(865 170)" fill="none" stroke="#FDE68A" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M138 20L44 142H122L106 238L204 114H126L138 20Z" fill="#FDE68A" fill-opacity="0.18"/>
+  </g>
+  <rect x="84" y="128" width="290" height="40" rx="20" fill="#F59E0B" fill-opacity="0.22" stroke="#FDE68A" stroke-opacity="0.5"/>
+  <text x="110" y="154" fill="#FDE68A" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="700" letter-spacing="1.8">QESCO POWER GRID</text>
+  <text x="84" y="258" fill="#FFFFFF" font-family="system-ui, -apple-system, sans-serif" font-size="60" font-weight="800">Electricity &amp; Grid</text>
+  <text x="84" y="330" fill="#FCD34D" font-family="system-ui, -apple-system, sans-serif" font-size="60" font-weight="800">Feeder Advisories</text>
+  <text x="84" y="405" fill="#E0E7FF" font-family="system-ui, -apple-system, sans-serif" font-size="25" font-weight="500">220kV Transmission Bulletins · QESCO Maintenance · Online Bill Portals</text>
+  <line x1="84" y1="470" x2="735" y2="470" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="2"/>
+  <text x="84" y="520" fill="#FEF3C7" font-family="system-ui, -apple-system, sans-serif" font-size="21" font-weight="600">Digital Quetta · Official Utility &amp; Grid Restoration Desk</text>
+</svg>

@@ -4,6 +4,7 @@ import { Bookmark, Clock, ExternalLink, MapPin, Navigation, Phone, Search } from
 import { DetailModal } from '../components/DetailModal';
 import { PageHero } from '../components/PageHero';
 import { SponsoredBanner } from '../components/SponsoredBanner';
+import { ShareActionButton } from '../components/ShareActionButton';
 import { VerificationBadge } from '../components/VerificationBadge';
 import { buildLocalBusinessSchemas } from '../config/seo';
 import { BUSINESS_CATEGORIES } from '../data/sampleCityData';
@@ -11,11 +12,13 @@ import { useBookmarks } from '../hooks/useBookmarks';
 import { useCityDirectory } from '../hooks/useCityDirectory';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { useSponsoredCampaigns } from '../hooks/useSponsoredCampaigns';
+import { useLanguage } from '../contexts/LanguageContext';
 import { BusinessCategory, LocalBusiness } from '../types/city';
 
 export function BusinessesPage() {
   const { bundle } = useCityDirectory();
   const { campaigns } = useSponsoredCampaigns();
+  const { t } = useLanguage();
 
   usePageMeta(
     'Quetta Businesses, Hotels & Restaurants — Local Directory | Digital Quetta',
@@ -77,15 +80,15 @@ export function BusinessesPage() {
   return (
     <>
       <PageHero
-        eyebrow="Local Economy & Markets"
-        title="Local Businesses"
-        description="Verified Quetta hospitality, traditional Balochi cuisine, and established commercial destinations synced with the shared directory."
+        eyebrow={t('bizHeroEyebrow')}
+        title={t('bizHeroTitle')}
+        description={t('bizHeroDesc')}
         badgeText={bundle.dataSourceMode}
         imageUrl="/images/explore-bazaar.jpg"
       >
         <div style={{ marginTop: 18, maxWidth: 520 }}>
           <div className="search-bar-wrap">
-            <Search size={18} style={{ position: 'absolute', left: 14, color: 'var(--navy-deep)' }} />
+            <Search size={18} style={{ position: 'absolute', insetInlineStart: 14, color: 'var(--navy-deep)' }} />
             <input
               type="search"
               className="search-input"
@@ -153,15 +156,23 @@ export function BusinessesPage() {
                           <span className="badge badge-navy">{biz.category}</span>
                           <VerificationBadge status={biz.verificationStatus} />
                         </div>
-                        <button
-                          type="button"
-                          className="icon-btn"
-                          style={{ minWidth: 36, minHeight: 36 }}
-                          onClick={() => toggleSaved(biz.id)}
-                          aria-label={isSaved ? `Remove ${biz.name} from favorites` : `Save ${biz.name}`}
-                        >
-                          <Bookmark size={16} fill={isSaved ? 'var(--navy-deep)' : 'none'} />
-                        </button>
+                        <div style={{ display: 'flex', gap: 6 }}>
+                          <ShareActionButton
+                            compact
+                            title={biz.name}
+                            text={biz.description}
+                            relativePath={`/businesses?item=${encodeURIComponent(biz.id)}`}
+                          />
+                          <button
+                            type="button"
+                            className="icon-btn"
+                            style={{ minWidth: 36, minHeight: 36 }}
+                            onClick={() => toggleSaved(biz.id)}
+                            aria-label={isSaved ? `Remove ${biz.name} from favorites` : `Save ${biz.name}`}
+                          >
+                            <Bookmark size={16} fill={isSaved ? 'var(--navy-deep)' : 'none'} />
+                          </button>
+                        </div>
                       </div>
                       <h2 className="card-title">{biz.name}</h2>
                       <p className="card-text">{biz.description}</p>
@@ -246,6 +257,11 @@ export function BusinessesPage() {
               <a href={activeBiz.websiteOrSocial} target="_blank" rel="noreferrer" className="btn btn-outline">
                 <ExternalLink size={16} /> Website / Listing
               </a>
+              <ShareActionButton
+                title={activeBiz.name}
+                text={activeBiz.description}
+                relativePath={`/businesses?item=${encodeURIComponent(activeBiz.id)}`}
+              />
             </div>
           </div>
         )}

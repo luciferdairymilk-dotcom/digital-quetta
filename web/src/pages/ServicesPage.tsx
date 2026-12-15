@@ -12,11 +12,14 @@ import {
   Store,
 } from 'lucide-react';
 import { PageHero } from '../components/PageHero';
+import { UsefulAppsSection } from '../components/UsefulAppsSection';
 import { PLATFORM_ROADMAP } from '../data/sampleCityData';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { useLanguage } from '../contexts/LanguageContext';
 import { SUPABASE_TABLES, getSupabaseConfig } from '../services/supabaseClient';
 
 export function ServicesPage() {
+  const { t } = useLanguage();
   usePageMeta(
     'Quetta City Services Directory & Digital Platform Architecture | Digital Quetta',
     'Access all Quetta city services in one place: emergency hospitals, universities, scholarships, jobs, local businesses, and automated civic updates.',
@@ -53,14 +56,16 @@ export function ServicesPage() {
   return (
     <>
       <PageHero
-        eyebrow="Civic Portal"
-        title="Services & Platform Capabilities"
-        description="Direct access to Quetta's essential city directories, Admin publishing controls, and transparent live vs planned capability readiness."
+        eyebrow={t('svcHeroEyebrow')}
+        title={t('svcHeroTitle')}
+        description={t('svcHeroDesc')}
         imageUrl="/images/quetta-murdar.jpg"
       />
 
       <section className="section">
         <div className="container" style={{ display: 'flex', flexDirection: 'column', gap: 36 }}>
+          <UsefulAppsSection />
+
           <div className="grid-2">
             {[
               {

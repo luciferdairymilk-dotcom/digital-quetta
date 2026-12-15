@@ -1,6 +1,7 @@
 import { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface PageHeroProps {
   eyebrow: string;
@@ -19,6 +20,7 @@ export function PageHero({
   imageUrl,
   children,
 }: PageHeroProps) {
+  const { t } = useLanguage();
   const hasPhoto = Boolean(imageUrl);
 
   return (
@@ -40,8 +42,7 @@ export function PageHero({
             className="hero-scrim"
             aria-hidden="true"
             style={{
-              background:
-                'linear-gradient(120deg, rgba(10, 25, 47, 0.96) 0%, rgba(16, 42, 76, 0.88) 65%, rgba(10, 25, 47, 0.84) 100%)',
+              background: 'rgba(16, 29, 53, 0.88)',
             }}
           />
         </>
@@ -59,7 +60,7 @@ export function PageHero({
           }}
         >
           <Link to="/" style={{ fontWeight: 600 }}>
-            Home
+            {t('navHome')}
           </Link>
           <ChevronRight size={14} />
           <span>{eyebrow}</span>

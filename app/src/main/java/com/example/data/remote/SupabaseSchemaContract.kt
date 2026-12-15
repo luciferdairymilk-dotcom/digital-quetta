@@ -56,9 +56,11 @@ data class CityDirectoryBundle(
 interface CityRepository {
     val savedLocationIds: Flow<Set<String>>
     val savedBusinessIds: Flow<Set<String>>
+    val appLanguage: Flow<String>
 
     suspend fun loadCityDirectory(): Result<CityDirectoryBundle>
     suspend fun toggleSavedLocation(locationId: String)
     suspend fun toggleSavedBusiness(businessId: String)
+    suspend fun setLanguage(languageCode: String)
     suspend fun searchAll(query: String, bundle: CityDirectoryBundle): List<GlobalSearchResult>
 }

@@ -25,14 +25,27 @@ import {
   fetchVerifiedReleaseInfo,
 } from '../config/appRelease';
 import { FOUNDER_PROFILE } from '../data/sampleCityData';
+import { useLanguage } from '../contexts/LanguageContext';
 import { usePageMeta } from '../hooks/usePageMeta';
 
 const SAVED_VERSION_STORAGE_KEY = 'dq_known_app_version';
 
+const BRAND_POSTERS = [
+  { slug: 'poster-01-official-launch', en: '1. Official Launch Poster', ur: '1. آفیشل لانچ پوسٹر' },
+  { slug: 'poster-02-android-app', en: '2. Android App Download', ur: '2. اینڈرائیڈ ایپ ڈاؤن لوڈ' },
+  { slug: 'poster-03-breaking-news', en: '3. Breaking News Alert', ur: '3. بریکنگ نیوز الرٹ' },
+  { slug: 'poster-04-jobs-portal', en: '4. Balochistan Jobs Portal', ur: '4. بلوچستان ملازمتیں پورٹل' },
+  { slug: 'poster-05-education-scholarships', en: '5. Education & Scholarships', ur: '5. تعلیم اور وظائف' },
+  { slug: 'poster-06-emergency-helplines', en: '6. Emergency Helplines 1122/15', ur: '6. ایمرجنسی ہیلپ لائن 1122/15' },
+  { slug: 'poster-07-bilingual-promo', en: '7. Bilingual EN & Urdu Promo', ur: '7. دو لسانی تشہیری پوسٹر' },
+];
+
 export function GetAppPage() {
+  const { t, isUrdu } = useLanguage();
   const [searchParams] = useSearchParams();
   const detectedPlatform = useMemo<VisitorPlatform>(() => detectVisitorPlatform(), []);
   const [selectedPlatform, setSelectedPlatform] = useState<VisitorPlatform>(detectedPlatform);
+  const [posterLang, setPosterLang] = useState<'en' | 'ur'>(isUrdu ? 'ur' : 'en');
   const [releaseInfo, setReleaseInfo] = useState<AppReleaseInfo>(CENTRAL_APP_RELEASE_DEFAULT);
   const [checkingRelease, setCheckingRelease] = useState(true);
   const [copiedUrl, setCopiedUrl] = useState(false);
@@ -76,7 +89,7 @@ export function GetAppPage() {
   );
 
   const origin =
-    typeof window !== 'undefined' ? window.location.origin : 'https://digitalquetta.pages.dev';
+    typeof window !== 'undefined' ? window.location.origin : 'https://digital-quetta.pages.dev';
 
   const resolvedApkAbsoluteUrl = useMemo(() => {
     if (!releaseInfo.apkUrl) return '';
@@ -135,8 +148,8 @@ export function GetAppPage() {
   return (
     <>
       <PageHero
-        eyebrow="Official Mobile Distribution"
-        title="Download Digital Quetta App"
+        eyebrow={t('getAppHeroEyebrow')}
+        title={t('getAppHeroTitle')}
         description={`${FOUNDER_PROFILE.tagline} Built natively in Kotlin & Jetpack Compose for Android and unified with the Digital Quetta web platform.`}
         badgeText={platformLabels[detectedPlatform]}
         imageUrl="/images/quetta-murdar.jpg"
@@ -241,8 +254,8 @@ export function GetAppPage() {
                       <div
                         style={{
                           padding: 20,
-                          borderRadius: 16,
-                          background: 'linear-gradient(135deg, #f3f6fa 0%, #eaf2fb 100%)',
+                          borderRadius: 'var(--radius-lg)',
+                          background: 'var(--mist-surface)',
                           border: '1px solid var(--border-subtle)',
                           display: 'flex',
                           flexDirection: 'column',
@@ -349,7 +362,7 @@ export function GetAppPage() {
                             <li>Confirm installation when prompted by Android.</li>
                           </ol>
                           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
-                            <a href={releaseInfo.apkUrl} download="digital-quetta-latest.apk" className="btn btn-primary">
+                            <a href={releaseInfo.apkUrl} download="DigitalQuetta.apk" className="btn btn-primary">
                               <Download size={15} /> Direct APK ({releaseInfo.fileSize})
                             </a>
                             <button type="button" className="btn btn-outline" onClick={() => void handleCopyApkUrl()}>
@@ -365,8 +378,8 @@ export function GetAppPage() {
                       <div
                         style={{
                           padding: 20,
-                          borderRadius: 16,
-                          background: 'linear-gradient(135deg, #f3f6fa 0%, #eaf2fb 100%)',
+                          borderRadius: 'var(--radius-lg)',
+                          background: 'var(--mist-surface)',
                           border: '1px solid var(--border-subtle)',
                           display: 'flex',
                           flexDirection: 'column',
@@ -499,6 +512,120 @@ export function GetAppPage() {
                   <span>Digital Quetta never distributes APK files through unverified third-party mirrors.</span>
                 </div>
               </div>
+            </div>
+          </div>
+
+          {/* Official Brand Kit & 7 Promotional Posters */}
+          <div className="card" style={{ padding: 26, marginTop: 26, gap: 18 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+              <div>
+                <span className="section-eyebrow">Official Brand Identity &amp; Media Kit</span>
+                <h2 style={{ fontSize: '1.35rem' }}>{t('postersTitle')}</h2>
+                <p className="card-text" style={{ marginTop: 4 }}>
+                  {t('postersDesc')}
+                </p>
+              </div>
+              <a
+                href="/branding/dq-logo-icon.png"
+                download="DigitalQuetta-Icon.png"
+                className="btn btn-outline"
+              >
+                <Download size={16} /> Download Brand Emblem (PNG)
+              </a>
+            </div>
+
+            <div className="grid-4">
+              {[
+                { label: 'Square Emblem (PNG)', src: '/branding/dq-logo-icon.png', file: 'dq-logo-icon.png', dark: true },
+                { label: 'Horizontal Light (SVG)', src: '/branding/dq-logo-horizontal-light.svg', file: 'dq-logo-horizontal-light.svg', dark: false },
+                { label: 'Horizontal Navy (SVG)', src: '/branding/dq-logo-horizontal-dark.svg', file: 'dq-logo-horizontal-dark.svg', dark: true },
+                { label: 'Stacked Crest (SVG)', src: '/branding/dq-logo-stacked.svg', file: 'dq-logo-stacked.svg', dark: true },
+              ].map((asset) => (
+                <a
+                  key={asset.file}
+                  href={asset.src}
+                  download={asset.file}
+                  className="card card-interactive"
+                  style={{ padding: 14, gap: 10, background: asset.dark ? '#101D35' : '#FFFFFF', color: asset.dark ? '#FFFFFF' : '#101D35' }}
+                >
+                  <img
+                    src={asset.src}
+                    alt={`Digital Quetta ${asset.label}`}
+                    style={{ width: '100%', height: 96, objectFit: 'contain' }}
+                    loading="lazy"
+                  />
+                  <div style={{ fontSize: '0.8rem', fontWeight: 700, textAlign: 'center' }}>
+                    {asset.label}
+                  </div>
+                </a>
+              ))}
+            </div>
+
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }} role="tablist" aria-label="Poster language">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={posterLang === 'en'}
+                className={`chip ${posterLang === 'en' ? 'active' : ''}`}
+                onClick={() => setPosterLang('en')}
+              >
+                {t('postersEnglishTab')}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={posterLang === 'ur'}
+                className={`chip ${posterLang === 'ur' ? 'active' : ''}`}
+                onClick={() => setPosterLang('ur')}
+              >
+                {t('postersUrduTab')}
+              </button>
+            </div>
+
+            <div className="gallery-track" aria-label="Official Digital Quetta promotional posters">
+              {BRAND_POSTERS.map((poster) => {
+                const suffix = posterLang === 'ur' ? '-ur' : '';
+                const jpgHref = `/branding/posters/${poster.slug}${suffix}.jpg`;
+                const svgHref = `/branding/posters/src/${poster.slug}${suffix}.svg`;
+                const title = posterLang === 'ur' ? poster.ur : poster.en;
+                return (
+                  <article
+                    key={`${poster.slug}-${posterLang}`}
+                    className="card gallery-slide"
+                    style={{ maxWidth: 260 }}
+                  >
+                    <img
+                      src={jpgHref}
+                      alt={title}
+                      style={{ width: '100%', height: 310, objectFit: 'cover' }}
+                      loading="lazy"
+                    />
+                    <div className="card-body" style={{ padding: 12, gap: 8 }}>
+                      <div style={{ fontWeight: 700, fontSize: '0.84rem', color: 'var(--navy-deep)' }}>
+                        {title}
+                      </div>
+                      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                        <a
+                          href={jpgHref}
+                          download
+                          className="btn btn-primary"
+                          style={{ minHeight: 34, padding: '4px 10px', fontSize: '0.75rem' }}
+                        >
+                          <Download size={13} /> {t('downloadJpgBtn')}
+                        </a>
+                        <a
+                          href={svgHref}
+                          download
+                          className="btn btn-outline"
+                          style={{ minHeight: 34, padding: '4px 10px', fontSize: '0.75rem' }}
+                        >
+                          {t('editableSvgBtn')}
+                        </a>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           </div>
         </div>

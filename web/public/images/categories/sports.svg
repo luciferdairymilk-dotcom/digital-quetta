@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-label="Quetta Sports, Bugti Stadium &amp; Youth Athletics Poster">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#052E16"/>
+      <stop offset="55%" stop-color="#14532D"/>
+      <stop offset="100%" stop-color="#15803D"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <circle cx="1015" cy="175" r="230" fill="#86EFAC" opacity="0.14"/>
+  <g transform="translate(865 180)" fill="none" stroke="#DCFCE7" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M55 40H185V105A65 65 0 0 1 55 105V40Z"/>
+    <path d="M55 60H25V95A30 30 0 0 0 55 125M185 60H215V95A30 30 0 0 1 185 125"/>
+    <path d="M120 170V215M78 215H162"/>
+  </g>
+  <rect x="84" y="128" width="295" height="40" rx="20" fill="#22C55E" fill-opacity="0.22" stroke="#86EFAC" stroke-opacity="0.5"/>
+  <text x="110" y="154" fill="#DCFCE7" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="700" letter-spacing="1.8">SPORTS &amp; ATHLETICS</text>
+  <text x="84" y="258" fill="#FFFFFF" font-family="system-ui, -apple-system, sans-serif" font-size="60" font-weight="800">Bugti Stadium &amp;</text>
+  <text x="84" y="330" fill="#86EFAC" font-family="system-ui, -apple-system, sans-serif" font-size="60" font-weight="800">Balochistan Sports</text>
+  <text x="84" y="405" fill="#DCFCE7" font-family="system-ui, -apple-system, sans-serif" font-size="25" font-weight="500">PCB Regional Tournaments · Inter-District Cricket · Youth Athletics</text>
+  <line x1="84" y1="470" x2="735" y2="470" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2"/>
+  <text x="84" y="520" fill="#F0FDF4" font-family="system-ui, -apple-system, sans-serif" font-size="21" font-weight="600">Digital Quetta · Verified Regional Sports Highlights</text>
+</svg>

@@ -1,14 +1,19 @@
 # Hosting Signed Digital Quetta Android Releases
 
-To make the Android APK live on the website without editing application source code:
+To make the signed Android APK live on Digital Quetta without editing website code:
 
-1. Build a **signed release APK** from Android Studio or Gradle (`./gradlew assembleRelease` using your upload keystore).
-2. Upload or copy the signed APK to a stable public location, either:
-   - Place the signed file directly here as `web/public/downloads/digital-quetta-latest.apk`, **or**
-   - Host it on Cloudflare R2 / GitHub Releases and set `VITE_ANDROID_APK_URL` in Cloudflare Pages Environment Variables.
-3. Update `web/public/app-release.json`:
-   - Set `"apkAvailable": true`
-   - Set `"latestVersion"` (e.g. `"1.1.0"`), `"versionCode"`, `"releaseDate"`, `"sha256"`, and `"releaseNotes"`.
-   - Update `"apkUrl"` if hosting externally, or leave `"/downloads/digital-quetta-latest.apk"` when hosted in this folder.
+1. **Automated CI Release (Recommended)**:
+   - Add your private upload keystore secrets in GitHub Repository Settings → Secrets and variables → Actions:
+     - `ANDROID_KEYSTORE_BASE64`: Base64-encoded contents of your `my-upload-key.jks`
+     - `STORE_PASSWORD`: Your keystore password
+     - `KEY_PASSWORD`: Your key alias password
+     - `KEY_ALIAS` (optional, defaults to `upload`)
+   - Run the **Build Signed Release APK** workflow (`Actions` → `Build Signed Release APK` → `Run workflow`), or push a `v*` tag.
+   - The workflow compiles `./gradlew :app:assembleRelease`, signs with your keystore, copies the output to `web/public/downloads/DigitalQuetta.apk`, computes the SHA-256 checksum & file size, and sets `"apkAvailable": true` in `web/public/app-release.json`.
 
-Note: Never commit unsigned debug APKs here as production downloads. When `apkAvailable` is `false` or the file is absent, the website intentionally displays **"Android App Coming Soon"** rather than a broken link.
+2. **Manual Upload**:
+   - Build a signed release APK (`./gradlew :app:assembleRelease` with `KEYSTORE_PATH`, `STORE_PASSWORD`, and `KEY_PASSWORD`).
+   - Copy the signed APK to `web/public/downloads/DigitalQuetta.apk` (or set `VITE_ANDROID_APK_URL` in Cloudflare Pages).
+   - Update `web/public/app-release.json` with `"apkAvailable": true`, `"fileSize"`, `"sha256"`, `"latestVersion"`, `"versionCode"`, and `"releaseDate"`.
+
+Note: Digital Quetta never commits debug or unsigned APKs here as production releases. When `apkAvailable` is `false` or the signed APK file is absent, visitors see an honest pending/coming-soon state instead of a broken or debug download.

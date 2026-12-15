@@ -3,16 +3,19 @@ import { useSearchParams } from 'react-router-dom';
 import { Archive, Bookmark, Calendar, ChevronDown, ChevronUp, ExternalLink, Search, ShieldCheck } from 'lucide-react';
 import { DetailModal } from '../components/DetailModal';
 import { PageHero } from '../components/PageHero';
+import { ShareActionButton } from '../components/ShareActionButton';
 import { VerificationBadge } from '../components/VerificationBadge';
 import { buildNewsSchemas } from '../config/seo';
 import { NEWS_CATEGORIES, TRUSTED_SOURCE_DIRECTORY } from '../data/sampleCityData';
 import { useBookmarks } from '../hooks/useBookmarks';
 import { useCityDirectory } from '../hooks/useCityDirectory';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { useLanguage } from '../contexts/LanguageContext';
 import { CityUpdate } from '../types/city';
 
 export function NewsPage() {
   const { bundle } = useCityDirectory();
+  const { t } = useLanguage();
 
   const articles = useMemo(
     () => bundle.updates.filter((u) => u.kind === 'news' || u.kind === 'announcement'),
@@ -52,6 +55,7 @@ export function NewsPage() {
   const [query, setQuery] = useState('');
   const [showExpired, setShowExpired] = useState(false);
   const [showSources, setShowSources] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(9);
   const [activeArticle, setActiveArticle] = useState<CityUpdate | null>(null);
   const { savedIds, toggleSaved } = useBookmarks('dq_saved_news');
 
@@ -92,19 +96,21 @@ export function NewsPage() {
 
   const featured = filtered.find((a) => a.isFeatured) ?? null;
   const rest = featured ? filtered.filter((a) => a.id !== featured.id) : filtered;
+  const visibleRest = rest.slice(0, visibleCount);
+  const hasMore = rest.length > visibleRest.length;
 
   return (
     <>
       <PageHero
-        eyebrow="Civic Wire"
-        title="News & Announcements"
-        description="Quetta infrastructure projects, QESCO utility portals, Balochistan notifications, and verified news RSS feeds with source attribution and timestamps."
+        eyebrow={t('newsHeroEyebrow')}
+        title={t('newsHeroTitle')}
+        description={t('newsHeroDesc')}
         badgeText={bundle.dataSourceMode}
         imageUrl="/images/quetta-murdar.jpg"
       >
         <div style={{ marginTop: 18, maxWidth: 520 }}>
           <div className="search-bar-wrap">
-            <Search size={18} style={{ position: 'absolute', left: 14, color: 'var(--navy-deep)' }} />
+            <Search size={18} style={{ position: 'absolute', insetInlineStart: 14, color: 'var(--navy-deep)' }} />
             <input
               type="search"
               className="search-input"
@@ -251,7 +257,7 @@ export function NewsPage() {
               )}
 
               <div className="grid-cards">
-                {rest.map((article) => {
+                {visibleRest.map((article) => {
                   const isSaved = savedIds.includes(article.id);
                   return (
                     <article key={article.id} className="card card-interactive">
@@ -271,15 +277,23 @@ export function NewsPage() {
                             {article.isTrending && <span className="badge badge-trending">Trending</span>}
                             <VerificationBadge status={article.verificationStatus} />
                           </div>
-                          <button
-                            type="button"
-                            className="icon-btn"
-                            style={{ minWidth: 36, minHeight: 36 }}
-                            onClick={() => toggleSaved(article.id)}
-                            aria-label={isSaved ? `Remove ${article.title} from bookmarks` : `Bookmark ${article.title}`}
-                          >
-                            <Bookmark size={16} fill={isSaved ? 'var(--navy-deep)' : 'none'} />
-                          </button>
+                          <div style={{ display: 'flex', gap: 6 }}>
+                            <ShareActionButton
+                              compact
+                              title={article.title}
+                              text={article.summary}
+                              relativePath={`/news?item=${encodeURIComponent(article.id)}`}
+                            />
+                            <button
+                              type="button"
+                              className="icon-btn"
+                              style={{ minWidth: 36, minHeight: 36 }}
+                              onClick={() => toggleSaved(article.id)}
+                              aria-label={isSaved ? `Remove ${article.title} from bookmarks` : `Bookmark ${article.title}`}
+                            >
+                              <Bookmark size={16} fill={isSaved ? 'var(--navy-deep)' : 'none'} />
+                            </button>
+                          </div>
                         </div>
                         <h3 className="card-title">{article.title}</h3>
                         <p className="card-text">{article.summary}</p>
@@ -306,6 +320,18 @@ export function NewsPage() {
                   );
                 })}
               </div>
+
+              {hasMore && (
+                <div style={{ display: 'flex', justifyContent: 'center', marginTop: 8 }}>
+                  <button
+                    type="button"
+                    className="btn btn-outline"
+                    onClick={() => setVisibleCount((c) => c + 9)}
+                  >
+                    {t('loadMore')} ({rest.length - visibleRest.length})
+                  </button>
+                </div>
+              )}
             </>
           )}
         </div>
@@ -339,9 +365,16 @@ export function NewsPage() {
             <div style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
               Source: {activeArticle.sourceName} · Last verified check: {activeArticle.lastCheckedAt}
             </div>
-            <a href={activeArticle.sourceUrl} target="_blank" rel="noreferrer" className="btn btn-primary">
-              <ExternalLink size={16} /> Open Original Source ({activeArticle.sourceName})
-            </a>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+              <a href={activeArticle.sourceUrl} target="_blank" rel="noreferrer" className="btn btn-primary">
+                <ExternalLink size={16} /> Open Original Source ({activeArticle.sourceName})
+              </a>
+              <ShareActionButton
+                title={activeArticle.title}
+                text={activeArticle.summary}
+                relativePath={`/news?item=${encodeURIComponent(activeArticle.id)}`}
+              />
+            </div>
           </div>
         )}
       </DetailModal>

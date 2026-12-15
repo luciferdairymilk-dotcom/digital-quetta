@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-label="Quetta Jobs &amp; Recruitment Poster">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B2447"/>
+      <stop offset="55%" stop-color="#19376D"/>
+      <stop offset="100%" stop-color="#0F4C81"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <circle cx="1010" cy="520" r="240" fill="#F59E0B" opacity="0.14"/>
+  <g transform="translate(865 180)" fill="none" stroke="#FDE68A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="20" y="68" width="210" height="150" rx="22"/>
+    <path d="M84 68V42a16 16 0 0 1 16-16h50a16 16 0 0 1 16 16v26M20 132h210"/>
+    <circle cx="125" cy="132" r="12" fill="#FDE68A"/>
+  </g>
+  <rect x="84" y="128" width="286" height="40" rx="20" fill="#F59E0B" fill-opacity="0.22" stroke="#FDE68A" stroke-opacity="0.5"/>
+  <text x="110" y="154" fill="#FDE68A" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="700" letter-spacing="1.8">RECRUITMENT PORTAL</text>
+  <text x="84" y="258" fill="#FFFFFF" font-family="system-ui, -apple-system, sans-serif" font-size="62" font-weight="800">Jobs &amp; Public</text>
+  <text x="84" y="330" fill="#FCD34D" font-family="system-ui, -apple-system, sans-serif" font-size="62" font-weight="800">Service Careers</text>
+  <text x="84" y="405" fill="#CBD5E1" font-family="system-ui, -apple-system, sans-serif" font-size="26" font-weight="500">BPSC · FPSC · National Job Portal (NJP) · ASF &amp; Academic Vacancies</text>
+  <line x1="84" y1="470" x2="730" y2="470" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="2"/>
+  <text x="84" y="520" fill="#E2E8F0" font-family="system-ui, -apple-system, sans-serif" font-size="21" font-weight="600">Digital Quetta · Official Deadline-Verified Listings</text>
+</svg>
